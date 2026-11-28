@@ -656,16 +656,13 @@ def _fmt_ci_plain(ci: Optional[CI], precision: int) -> str:
     return f" [{ci[0]:+.{precision}f}, {ci[1]:+.{precision}f}]"
 
 
-def _fmt_geomean_plain(row: RunSummary, precision: int, show_ci: bool) -> str:
+def _fmt_geomean_plain(row: RunSummary, precision: int) -> str:
     if not row.is_multicore:
-        ci_s = _fmt_ci_plain(row.geomean_best_ci, precision) if show_ci else ""
-        return f"{_fmt_pct(row.geomean_best_pct, precision)}{ci_s}"
-    b_ci = _fmt_ci_plain(row.geomean_best_ci, precision) if show_ci else ""
-    w_ci = _fmt_ci_plain(row.geomean_worst_ci, precision) if show_ci else ""
+        return _fmt_pct(row.geomean_best_pct, precision)
     return (
-        f"{_fmt_pct(row.geomean_best_pct, precision)}{b_ci} (@{row.geomean_best_cores}c)"
+        f"{_fmt_pct(row.geomean_best_pct, precision)} (@{row.geomean_best_cores}c)"
         f" to "
-        f"{_fmt_pct(row.geomean_worst_pct, precision)}{w_ci} (@{row.geomean_worst_cores}c)"
+        f"{_fmt_pct(row.geomean_worst_pct, precision)} (@{row.geomean_worst_cores}c)"
     )
 
 
@@ -707,21 +704,12 @@ def _stack_latex(line1: str, line2: str) -> str:
     return f"\\begin{{tabular}}[t]{{@{{}}l@{{}}}}{line1}\\\\[-1pt]{line2}\\end{{tabular}}"
 
 
-def _fmt_geomean_latex(row: RunSummary, precision: int, show_ci: bool) -> str:
+def _fmt_geomean_latex(row: RunSummary, precision: int) -> str:
     if not row.is_multicore:
-        ci_s = _fmt_ci_latex(row.geomean_best_ci, precision) if show_ci else ""
-        return f"{_fmt_pct_latex(row.geomean_best_pct, precision)}{ci_s}"
-    b_ci = _fmt_ci_latex(row.geomean_best_ci, precision) if show_ci else ""
-    w_ci = _fmt_ci_latex(row.geomean_worst_ci, precision) if show_ci else ""
-    line1 = f"{_fmt_pct_latex(row.geomean_best_pct, precision)}{b_ci} ({row.geomean_best_cores}c)"
-    line2 = f"to {_fmt_pct_latex(row.geomean_worst_pct, precision)}{w_ci} ({row.geomean_worst_cores}c)"
-    if show_ci:
-        return _stack_latex(line1, line2)
-    return (
-        f"{_fmt_pct_latex(row.geomean_best_pct, precision)} ({row.geomean_best_cores}c)"
-        f" -- "
-        f"{_fmt_pct_latex(row.geomean_worst_pct, precision)} ({row.geomean_worst_cores}c)"
-    )
+        return _fmt_pct_latex(row.geomean_best_pct, precision)
+    line1 = f"{_fmt_pct_latex(row.geomean_best_pct, precision)} ({row.geomean_best_cores}c)"
+    line2 = f"to {_fmt_pct_latex(row.geomean_worst_pct, precision)} ({row.geomean_worst_cores}c)"
+    return _stack_latex(line1, line2)
 
 
 def _fmt_extremum_latex(
@@ -857,7 +845,7 @@ def render_csv(
             "Suite",
             "Mode",
             "Configuration",
-            f"Geomean (%){ci_hdr}",
+            "Geomean (%)",
             f"Best Win (%){ci_hdr}",
             f"Worst Regression (%){ci_hdr}",
         ]
@@ -869,7 +857,7 @@ def render_csv(
                 r.suite,
                 r.mode,
                 r.configuration,
-                _fmt_geomean_plain(r, precision, show_ci),
+                _fmt_geomean_plain(r, precision),
                 _fmt_extremum_plain(
                     r.best_win_pct,
                     r.best_win_bench,
@@ -896,33 +884,18 @@ def render_markdown(
 ) -> str:
     ci_hdr = " `[95% CI]`" if show_ci else ""
     lines = [
-        f"| Compiler | Suite | Mode | Configuration | Geomean $\\Delta\\%${ci_hdr} | Best Win $\\Delta\\%${ci_hdr} | Worst Regression $\\Delta\\%${ci_hdr} |",
+        f"| Compiler | Suite | Mode | Configuration | Geomean $\\Delta\\%$ | Best Win $\\Delta\\%${ci_hdr} | Worst Regression $\\Delta\\%${ci_hdr} |",
         "| :--- | :--- | :---: | :--- | :--- | :--- | :--- |",
     ]
     for r in rows:
         cfg_md = f"`{r.configuration}`"
         if not r.is_multicore:
-            gm_ci = (
-                f" `[{r.geomean_best_ci[0]:+.{precision}f}, {r.geomean_best_ci[1]:+.{precision}f}]`"
-                if show_ci and r.geomean_best_ci is not None
-                else ""
-            )
-            gm_md = f"{_fmt_pct(r.geomean_best_pct, precision)}{gm_ci}"
+            gm_md = _fmt_pct(r.geomean_best_pct, precision)
         else:
-            b_ci = (
-                f" `[{r.geomean_best_ci[0]:+.{precision}f}, {r.geomean_best_ci[1]:+.{precision}f}]`"
-                if show_ci and r.geomean_best_ci is not None
-                else ""
-            )
-            w_ci = (
-                f" `[{r.geomean_worst_ci[0]:+.{precision}f}, {r.geomean_worst_ci[1]:+.{precision}f}]`"
-                if show_ci and r.geomean_worst_ci is not None
-                else ""
-            )
             gm_md = (
-                f"{_fmt_pct(r.geomean_best_pct, precision)}{b_ci} (@{r.geomean_best_cores}c)"
+                f"{_fmt_pct(r.geomean_best_pct, precision)} (@{r.geomean_best_cores}c)"
                 f"<br>to "
-                f"{_fmt_pct(r.geomean_worst_pct, precision)}{w_ci} (@{r.geomean_worst_cores}c)"
+                f"{_fmt_pct(r.geomean_worst_pct, precision)} (@{r.geomean_worst_cores}c)"
             )
 
         def _md_ext(pct: float, bench: str, cores: Optional[int], ci: Optional[CI]) -> str:
@@ -957,14 +930,15 @@ def render_latex(
     full_caption = caption
     if show_ci:
         full_caption += (
-            f" Brackets show 95\\% bootstrap confidence intervals ({n_bootstraps:,} resamples);"
+            f" Brackets on Best Win and Worst Regression show 95\\% bootstrap confidence intervals ({n_bootstraps:,} resamples);"
             " the \\texttt{mlton} suite reports single aggregate timings without per-trial CIs."
         )
-    sub_hdr = "{\\scriptsize$\\Delta\\%$ [95\\% CI]}" if show_ci else "{\\scriptsize$\\Delta\\%$}"
+    gm_sub_hdr = "{\\scriptsize$\\Delta\\%$}"
+    ext_sub_hdr = "{\\scriptsize$\\Delta\\%$ [95\\% CI]}" if show_ci else "{\\scriptsize$\\Delta\\%$}"
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
-        "  \\footnotesize",
+        "  \\small",
         "  \\setlength{\\tabcolsep}{5pt}",
         f"  \\caption[{short_caption}]{{{full_caption}}}",
         f"  \\label{{{label}}}",
@@ -972,9 +946,9 @@ def render_latex(
         "    \\toprule",
         (
             "    \\textbf{Mode} & \\textbf{Configuration} & "
-            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Geomean}}\\\\[-2pt]{sub_hdr}\\end{{tabular}} & "
-            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Best Win}}\\\\[-2pt]{sub_hdr}\\end{{tabular}} & "
-            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Worst Regression}}\\\\[-2pt]{sub_hdr}\\end{{tabular}} \\\\"
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Geomean}}\\\\[-2pt]{gm_sub_hdr}\\end{{tabular}} & "
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Best Win}}\\\\[-2pt]{ext_sub_hdr}\\end{{tabular}} & "
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Worst Regression}}\\\\[-2pt]{ext_sub_hdr}\\end{{tabular}} \\\\"
         ),
         "    \\midrule",
     ]
@@ -1002,7 +976,7 @@ def render_latex(
                 [
                     f"\\hspace{{0.6em}}\\texttt{{{_latex_escape(r.mode)}}}",
                     cfg_tex,
-                    _fmt_geomean_latex(r, precision, show_ci),
+                    _fmt_geomean_latex(r, precision),
                     _fmt_extremum_latex(
                         r.best_win_pct,
                         r.best_win_bench,
