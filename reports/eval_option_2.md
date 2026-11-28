@@ -1,6 +1,6 @@
-# Evaluation Layout — Option 2: Compact Distribution Table + 1-Page Paired Controls (`Tuple Flattening`)
+# Evaluation Layout — Option 2: Compact Distribution Table + Runtime-Only Charts (`Tuple Flattening`)
 
-High-level structure using a compact distributional summary table + MPL summary plot for **Default** (fits heading + table + figure on **1 page**, without plotting default MLton bars twice), followed by a mirrored table + 1-page paired comparison composite for **With Controls**.
+High-level structure using a compact distributional summary table (which reports compile time & binary size in two compact columns) + a **runtime-only** MPL summary figure for **Default** (fits heading + table + figure on **1 page** without plotting default MLton bars twice), followed by a mirrored table + 1-page paired runtime composite for **With Controls**.
 
 ---
 
@@ -8,7 +8,7 @@ High-level structure using a compact distributional summary table + MPL summary 
 
 ### 5.3.1 Default Configuration: Summary
 
-#### Full-Page LaTeX Mockup (Heading + Table + MPL Summary on 1 Page)
+#### Full-Page LaTeX Mockup (Heading + Table + Runtime-Only MPL Summary on 1 Page)
 ![Option 2 — Default Configuration 1-page layout](eval_options/option2_page-1.png)
 
 #### Table (Default summary, $\pm 2\%$ Win/Neutral/Loss threshold)
@@ -19,8 +19,8 @@ High-level structure using a compact distributional summary table + MPL summary 
 | MLton / `parallel-ml-bench` | 11/34 | +4.2% | 0 / 4 / 7 | `reverb` (+18.2%, noisy), `ocaml-lu-decomp` (+14.0%) | — | +1.7% |
 | MPL / `parallel-ml-bench` | 21/34 | -0.8% to +0.9% | 4 / 14 / 3 | `bfs` (-3.1%), `msort` (-2.5%); `delaunay` (+5.7%), `dedup` (+2.8%) | — | +2.1% |
 
-#### Figure (MPL geomean across cores + binary size) ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mpl_summary.pdf))
-![MPL / parallel-ml-bench default summary](eval_options/charts/tuple_parallel_bench_mpl_summary.png)
+#### Figure (MPL geomean across cores + per-benchmark runtime spread)
+![MPL / parallel-ml-bench default runtime summary](eval_options/charts/tuple_default_mpl_run_summary.png)
 
 ---
 
@@ -42,9 +42,9 @@ High-level structure using a compact distributional summary table + MPL summary 
 
 ### 5.3.3 With Controls (`-chunkify one`)
 
-#### Full-Page LaTeX Mockups (Table + 1-Page Paired Composite)
+#### Full-Page LaTeX Mockups (Table + 1-Page Paired Runtime Composite)
 ![Option 2 — Controls table](eval_options/option2_page-3.png)
-![Option 2 — With Controls 1-page paired composite](eval_options/option2_page-4.png)
+![Option 2 — With Controls 1-page paired runtime composite](eval_options/option2_page-4.png)
 
 #### Table (Controlled summary, $\pm 2\%$ Win/Neutral/Loss threshold)
 
@@ -66,13 +66,7 @@ High-level structure using a compact distributional summary table + MPL summary 
 
 ---
 
-### Appendix (Full Per-Benchmark Results)
-
-**Default MLton per-benchmark charts (compile time + size + runtime):**
-- MLton / `mlton` ([PDF](../analysis/charts/thesis/tuple_mlton_shared.pdf))
-![Default MLton / mlton shared](eval_options/charts/tuple_mlton_shared.png)
-- MLton / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mlton_shared.pdf))
-![Default MLton / parallel-ml-bench shared](eval_options/charts/tuple_parallel_bench_mlton_shared.png)
+### Appendix (Full Per-Benchmark Trellises + Compile-Time / Binary-Size Data)
 
 **Default MPL 21-benchmark trellis** ([PDF](../analysis/charts/thesis/tuple_parallel_bench_run_mpl_vs_mpl_trellis.pdf))
 ![Default MPL trellis](eval_options/charts/tuple_parallel_bench_run_mpl_vs_mpl_trellis.png)
@@ -80,10 +74,16 @@ High-level structure using a compact distributional summary table + MPL summary 
 **Controlled MPL 21-benchmark trellis** ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf))
 ![Controlled MPL trellis](eval_options/charts/tuple_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.png)
 
-**Controlled compile-time & binary-size charts:**
-- MLton / `mlton` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_mlton_shared.pdf))
+**Compile-time & binary-size charts (default & controlled):**
+- Default MLton / `mlton` ([PDF](../analysis/charts/thesis/tuple_mlton_shared.pdf))
+![Default MLton / mlton shared](eval_options/charts/tuple_mlton_shared.png)
+- Default MLton / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mlton_shared.pdf))
+![Default MLton / parallel-ml-bench shared](eval_options/charts/tuple_parallel_bench_mlton_shared.png)
+- Default MPL / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mpl_summary.pdf))
+![Default MPL summary](eval_options/charts/tuple_parallel_bench_mpl_summary.png)
+- Controlled MLton / `mlton` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_mlton_shared.pdf))
 ![Controlled MLton / mlton shared](eval_options/charts/tuple_chunkify_one_mlton_shared.png)
-- MLton / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mlton_shared.pdf))
+- Controlled MLton / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mlton_shared.pdf))
 ![Controlled MLton / parallel-ml-bench shared](eval_options/charts/tuple_chunkify_one_parallel_bench_mlton_shared.png)
-- MPL / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mpl_summary.pdf))
+- Controlled MPL / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mpl_summary.pdf))
 ![Controlled MPL summary](eval_options/charts/tuple_chunkify_one_parallel_bench_mpl_summary.png)

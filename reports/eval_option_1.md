@@ -1,6 +1,6 @@
-# Evaluation Layout — Option 1: Single-Page 3-Subfigure Composites (`Tuple Flattening`)
+# Evaluation Layout — Option 1: Single-Page Runtime-Only Composites (`Tuple Flattening`)
 
-High-level structure using two single-page 3-subfigure composites (one for **Default**, one for **With Controls**), moving full MPL trellises to an appendix.
+High-level structure using two single-page, **runtime-only** 3-subfigure composites (one for **Default**, one for **With Controls**). Compile time and binary size are mentioned in one line of prose (or a small overhead table) and archived with the full 21-panel MPL trellises in the Appendix.
 
 ---
 
@@ -8,18 +8,18 @@ High-level structure using two single-page 3-subfigure composites (one for **Def
 
 ### 5.3.1 Default Configuration: Summary
 
-#### Full-Page LaTeX Mockup (`figure[p]`, 3 subfigures at `0.78\textwidth`)
-![Option 1 — Default Configuration 1-page composite](eval_options/option1_page-2.png)
+#### Full-Page LaTeX Mockup (`figure[p]`, 3 runtime-only subfigures at `0.86\textwidth`)
+![Option 1 — Default Configuration 1-page runtime composite](eval_options/option1_page-2.png)
 
 #### Individual Charts
-**(a) MLton / `mlton` (7/45 impacted — run time, compile time, binary size)** ([PDF](../analysis/charts/thesis/tuple_mlton_shared.pdf))
-![MLton / mlton default](eval_options/charts/tuple_mlton_shared.png)
+**(a) MLton / `mlton` (7/45 impacted — runtime only)**
+![MLton / mlton default runtime](eval_options/charts/tuple_default_mlton_run.png)
 
-**(b) MLton / `parallel-ml-bench` (11/34 impacted — run time + CIs, binary size)** ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mlton_shared.pdf))
-![MLton / parallel-ml-bench default](eval_options/charts/tuple_parallel_bench_mlton_shared.png)
+**(b) MLton / `parallel-ml-bench` (11/34 impacted — runtime + 95% CIs)**
+![MLton / parallel-ml-bench default runtime](eval_options/charts/tuple_default_pbench_mlton_run.png)
 
-**(c) MPL / `parallel-ml-bench` (21/34 impacted — geomean across cores, binary size)** ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mpl_summary.pdf))
-![MPL / parallel-ml-bench default summary](eval_options/charts/tuple_parallel_bench_mpl_summary.png)
+**(c) MPL / `parallel-ml-bench` (21/34 impacted — geomean across cores + per-benchmark spread)**
+![MPL / parallel-ml-bench default runtime summary](eval_options/charts/tuple_default_mpl_run_summary.png)
 
 ---
 
@@ -41,8 +41,8 @@ High-level structure using two single-page 3-subfigure composites (one for **Def
 
 ### 5.3.3 With Controls (`-chunkify one`)
 
-#### Full-Page LaTeX Mockup (`figure[p]`, 3 subfigures at `0.90\textwidth`)
-![Option 1 — With Controls 1-page composite](eval_options/option1_page-5.png)
+#### Full-Page LaTeX Mockup (`figure[p]`, 3 runtime-only subfigures at `0.90\textwidth`)
+![Option 1 — With Controls 1-page runtime composite](eval_options/option1_page-5.png)
 
 #### Individual Charts
 **(a) MLton / `mlton` — default vs. `-chunkify one`** ([PDF](../analysis/charts/thesis/mlton_tuple_chunkify_one_mlton_bench.pdf))
@@ -56,7 +56,7 @@ High-level structure using two single-page 3-subfigure composites (one for **Def
 
 ---
 
-### Appendix (Full Per-Benchmark Results)
+### Appendix (Full Per-Benchmark Trellises + Compile-Time / Binary-Size Data)
 
 **Default MPL 21-benchmark trellis** ([PDF](../analysis/charts/thesis/tuple_parallel_bench_run_mpl_vs_mpl_trellis.pdf))
 ![Default MPL trellis](eval_options/charts/tuple_parallel_bench_run_mpl_vs_mpl_trellis.png)
@@ -64,10 +64,16 @@ High-level structure using two single-page 3-subfigure composites (one for **Def
 **Controlled MPL 21-benchmark trellis** ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf))
 ![Controlled MPL trellis](eval_options/charts/tuple_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.png)
 
-**Controlled compile-time & binary-size charts:**
-- MLton / `mlton` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_mlton_shared.pdf))
+**Compile-time & binary-size charts (default & controlled):**
+- Default MLton / `mlton` ([PDF](../analysis/charts/thesis/tuple_mlton_shared.pdf))
+![Default MLton / mlton shared](eval_options/charts/tuple_mlton_shared.png)
+- Default MLton / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mlton_shared.pdf))
+![Default MLton / parallel-ml-bench shared](eval_options/charts/tuple_parallel_bench_mlton_shared.png)
+- Default MPL / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_parallel_bench_mpl_summary.pdf))
+![Default MPL summary](eval_options/charts/tuple_parallel_bench_mpl_summary.png)
+- Controlled MLton / `mlton` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_mlton_shared.pdf))
 ![Controlled MLton / mlton shared](eval_options/charts/tuple_chunkify_one_mlton_shared.png)
-- MLton / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mlton_shared.pdf))
+- Controlled MLton / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mlton_shared.pdf))
 ![Controlled MLton / parallel-ml-bench shared](eval_options/charts/tuple_chunkify_one_parallel_bench_mlton_shared.png)
-- MPL / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mpl_summary.pdf))
+- Controlled MPL / `parallel-ml-bench` ([PDF](../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mpl_summary.pdf))
 ![Controlled MPL summary](eval_options/charts/tuple_chunkify_one_parallel_bench_mpl_summary.png)
