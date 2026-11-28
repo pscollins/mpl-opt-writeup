@@ -2,6 +2,31 @@
 
 High-level structure using two single-page, **runtime-only** 3-subfigure composites (one for **Default**, one for **With Controls**). Compile time and binary size are mentioned in one line of prose (or a small overhead table) and archived with the full 21-panel MPL trellises in the Appendix.
 
+## Proposed Prose Outline
+
+- **5.3 Tuple Flattening (intro)**
+  - Configuration bullets: runs after `Flatten` (avoid duplicating what `Flatten` already fixes), tail calls only, caps recursive specialization at 10 iterations (`\cref{fig:preflatten_recurse}`).
+- **5.3.1 Default Configuration: Summary**
+  - Point to the 1-page runtime composite covering all three compiler/suite pairs (and note full 21-panel MPL trellis + compile-time/binary-size charts in the Appendix).
+  - Summarize each panel briefly:
+    - MLton / `mlton`: broadly neutral (`-0.4%` geomean, all within $\pm 5\%$).
+    - MLton / `parallel-ml-bench`: `+4.2%` geomean regression, driven by noisy `reverb` (`+18.2%`, 40% CI) and sharp regressions like `ocaml-lu-decomp` (`+14.0%`).
+    - MPL / `parallel-ml-bench`: near-zero geomean (`-0.8%` to `+0.9%`), but the per-benchmark spread shows consistent opposite-sign outliers (`bfs` win on the left, `delaunay` loss on the right).
+  - One-line code-bloat sanity check: compile time (`+2.0%` geomean) and binary size (`+1.7%`–`+2.1%` geomean) remain small despite function cloning.
+  - Motivate the investigations below: check `reverb` noise first, then dissect `delaunay` vs. `bfs`.
+- **5.3.2 Investigations**
+  - **Investigation 0 (`reverb` variance):** Per-trial scatter plot shows $>2\times$ bimodal run-to-run variance on *both* baseline and test sides — noise is inherent to the benchmark, not introduced by `PreFlatten`.
+  - **Investigation 1 (`delaunay` vs. `bfs` — observed IR changes):** Summarize modified functions (`parfor` right-branch specialization in both; `parVisitMany` + `sumOfOutDegrees` in `bfs`). Note why `bfs` win is plausible, while `delaunay`'s consistent low-core regression is hard to explain from the IR diff alone.
+  - **Investigation 2 (`delaunay` vs. `bfs` — microarchitectural effects):** Walk through `perf stat` (1c and 160c): both workloads are predominantly backend-bound; `delaunay` 1c loses because `+13.2%` instruction bloat outweighs `+8.9%` IPC; `bfs` 1c wins because `+8.1%` IPC and `-2.5 pp` backend-bound reduction outweigh `+2.0%` instructions. Branch misprediction breakdown confirms $>95\%$ conditional (algorithmic), not indirect jump-table overhead.
+  - **Investigation 3 (controlling for `Simplify` vs. `Chunkify`):** Separate the three effects (actual flattening, extra `Simplify` pass via baseline fixup, and `Chunkify` boundary shifts via `-chunkify one`). Show via `bfs` and `delaunay` that baseline fixup tracks default, while `-chunkify one` makes both virtually neutral — proving chunk-boundary perturbation was the primary driver.
+- **5.3.3 With Controls (`-chunkify one`)**
+  - Present the 1-page paired `default` vs. `-chunkify one` composite across all three suites (pointing to the full `-chunkify one` MPL trellis and compile/size charts in the Appendix).
+  - Walk through how controlling for `Chunkify` resolves the anomalies:
+    - MLton / `mlton`: remains near-neutral (`+1.0%` geomean, all $<3\%$).
+    - MLton / `parallel-ml-bench`: `+4.2%` regression flips to a `-0.8%` geomean win; `ocaml-lu-decomp` drops from `+14.0%` to `0.0%`, and `reverb` / `msort-strings` turn slightly positive.
+    - MPL / `parallel-ml-bench`: geomean stabilizes to `-1.0%` to `+0.1%`, with almost all benchmarks within $\pm 2\%$ (zero cross-core geomean losses $>2\%$).
+  - One-sentence takeaway (plus optional footnote on `-chunkify func`): once chunk-boundary noise is removed, `tuple`-`PreFlatten` is neutral-to-slightly-positive (`~0%`–`1%`), showing that MLton's default `Chunkify` heuristic is the main obstacle.
+
 ---
 
 ## 5.3 Tuple Flattening
