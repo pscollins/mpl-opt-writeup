@@ -41,10 +41,10 @@ High-level structure using a compact distributional summary table (which reports
 | MLton / `parallel-ml-bench` | 11/34 | +4.2% | 0 / 4 / 7 | `reverb` (+18.2%, noisy), `ocaml-lu-decomp` (+14.0%) | — | +1.7% |
 | MPL / `parallel-ml-bench` | 21/34 | -0.8% to +0.9% | 4 / 14 / 3 | `bfs` (-3.1%), `msort` (-2.5%); `delaunay` (+5.7%), `dedup` (+2.8%) | — | +2.1% |
 
-#### Figure (MPL geomean across cores + per-benchmark runtime spread)
-> **Reading the per-benchmark spread plot:** Each benchmark is measured across 10 core counts (`1, 2, 4, 8, 16, 32, 64, 80, 128, 160`). The **dot** is its geometric mean across all 10 core counts, the **shaded box** is the **interquartile range (IQR)** — the middle 50% of core counts (25th to 75th percentile, filtering out extreme single-core-count spikes) — and the **whiskers** span the full min–max range across core counts. A box sitting cleanly off zero (`bfs`, `delaunay`) signals a consistent cross-core shift, whereas a box near zero with long whiskers (`tokens`, `msort-strings`) signals an isolated spike on 1–2 core counts.
+#### Figure (MPL geomean across cores + per-benchmark run time by core count)
+> **Reading the per-benchmark dot plot:** Each benchmark is plotted across all 10 core counts (`1, 2, 4, 8, 16, 32, 64, 80, 128, 160`) using a sequential lavender → deep-purple gradient (`light = 1c`, `dark = 160c`) that stays visually distinct from the blue/orange/green series colors used elsewhere, with no `|---|` caps so nothing collides with 95% bootstrap CIs. (See [mpl_spread_alternatives.pdf](eval_options/mpl_spread_alternatives.pdf) for a side-by-side comparison of all four MPL visualization alternatives on `Tuple` and `ConApp`.)
 
-![MPL / parallel-ml-bench default runtime summary](eval_options/charts/tuple_default_mpl_run_summary.png)
+![MPL / parallel-ml-bench default runtime dots](eval_options/charts/tuple_default_mpl_run_dots.png)
 
 ---
 
