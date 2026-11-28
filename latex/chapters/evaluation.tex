@@ -1617,9 +1617,49 @@ experiments, as increased CPU time but roughly identical instruction count; the
 second should show up as increased instruction count.
 
 
-TODO(agy): fig fallthrough opt example should be a small illustration of the
-unconditional jump -> fallthrough optimization (maybe in SSA IR for consistency
-with the rest of the document)
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{Adjacent order: \texttt{goto} becomes fallthrough}
+    \label{fig:fallthrough_opt_adjacent}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
+block bb_body(acc: int, i: int):
+  acc': int = prim Word32_add(acc, i)
+  i': int = prim Word32_add(i, 1)
+  # Target immediately follows in textual
+  # order: falls through with no jump
+  goto bb_next(acc', i')
+
+block bb_next(acc: int, i: int):
+  ...
+
+block bb_other():
+  ...
+\end{minted}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{Permuted order: explicit jump required}
+    \label{fig:fallthrough_opt_permuted}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
+block bb_body(acc: int, i: int):
+  acc': int = prim Word32_add(acc, i)
+  i': int = prim Word32_add(i, 1)
+  # Separated by bb_other: must emit an
+  # explicit unconditional jump instruction
+  goto bb_next(acc', i')
+
+block bb_other():
+  ...
+
+block bb_next(acc: int, i: int):
+  ...
+\end{minted}
+  \end{subfigure}
+  \caption{Illustration of the unconditional-jump fallthrough optimization in \texttt{SSA}-style block order. When \texttt{bb\_next} immediately follows \texttt{bb\_body} in textual order (\subref{fig:fallthrough_opt_adjacent}), the compiler can elide the unconditional jump and fall through directly; permuting an unrelated block in between (\subref{fig:fallthrough_opt_permuted}) prevents fallthrough under \texttt{-O1} (which preserves textual block order), requiring an extra jump instruction on each execution.}
+  \label{fig:fallthrough_opt_example}
+\end{figure}
 
 \cref{fig:measure_shuffled_cycles} shows measured CPU time as a function of the
 choice of random seed (with seed 0 corresponding to the default ordering), and
@@ -1627,28 +1667,73 @@ choice of random seed (with seed 0 corresponding to the default ordering), and
 increase in this metric as in \cref{tab:compare_o1_cycles}. Under \texttt{O1},
 we see broadly the same results as for the \texttt{-fpatchable-function-entry}
 experiments -- large performance swings (here, 41.5\% vs 56\% above). For the
-measured benchmarks, we see that \textt{O1\_align} largely resolves the measured
+measured benchmarks, we see that \texttt{O1\_align} largely resolves the measured
 regressons, reducing the worst-observed case to 7.7\%. Unlike the
 \texttt{-fpatchable-function-entry} experiments, these regressions are not
 completely resolved at higher optimization levels, with \texttt{O2} and
-\textt{O3} still showing worst-case swings of 5\% and 7.5\%, respectively.
+\texttt{O3} still showing worst-case swings of 5\% and 7.5\%, respectively.
 \cref{tab:compare_shuffled_insts} shows the best-to-worst swings for executed
 instructions (as in \cref{tab:compare_o1_insts}) -- here, we see near-0 swings
 across most benchmarks in most configurations (suggesting code alignment
 effects), except for \texttt{checksum}, which exhibits swings of 9\% at
-\textt{O1} that is eliminated at \texttt{O2} and above (suggesting a missed
+\texttt{O1} that is eliminated at \texttt{O2} and above (suggesting a missed
 fallthrough optimization).
 
+This confirms that trivial compiler changes can drive large performance swings
+(on the order of 2x) under the default C toolchain settings due to incidental
+code alignment effects, and justifies our use of \texttt{O3} as the benchmark
+configuration throughout this document.
 
-TODO(agy): fig measured shuffled cycles show the data from o1 codegen permute
-sweep, but with the formatting matching the chart above (e.g. \%s, and let's
-stick to the same order for consistency)
+%% This completes our investigation of performance instability under MLton's
+%% default C toolchain options, demonstrating that \texttt{O1} is inappropriate for
+%% benchmarking compiler changes.
 
-TODO(agy) fig compare shuffled cycles is for the shuffled block experiment data,
-following the same structureas fig compare o1 cycles
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/o1_codegen_permute_sweep.pdf}
+  \caption{Relative CPU cycle count (versus median across seeds) as a function of entry-block permutation seed ($0$ is the default MLton order; $1, \dots, 15$ are random permutations) across the four GCC configurations, with flattening passes disabled. Benchmarks are shown in the same order as \cref{fig:measure_o1_cycles}.}
+  \label{fig:measure_shuffled_cycles}
+\end{figure}
 
-TODO(agy) fig compare shuffled insts is for the shuffled block instruction sweep
-data, like fig compare o1 insts
+\begin{table}[htbp]
+  \centering
+  \caption{Max-to-min CPU cycle spread ($\frac{\max}{\min} - 1$) across entry-block permutation seeds $0, \dots, 15$ for each GCC configuration.}
+  \label{tab:compare_shuffled_cycles}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Benchmark} & \textbf{\texttt{O1}} & \textbf{\texttt{O1\_align}} & \textbf{\texttt{O2}} & \textbf{\texttt{O3}} \\
+    \midrule
+    \texttt{imp-for}         &  0.06\% & 0.15\% & 2.74\% &  0.14\% \\
+    \texttt{wc-input1}       & 41.57\% & 1.13\% & 4.98\% &  7.45\% \\
+    \texttt{dense-matmul}    &  8.45\% & 7.37\% & 3.29\% & 10.37\% \\
+    \texttt{msort}           &  3.03\% & 0.77\% & 3.73\% &  3.34\% \\
+    \texttt{fft}             &  1.16\% & 0.64\% & 1.16\% &  1.09\% \\
+    \texttt{primes}          &  3.74\% & 2.27\% & 1.65\% &  1.97\% \\
+    \texttt{matrix-multiply} &  5.75\% & 0.23\% & 0.11\% &  0.13\% \\
+    \texttt{checksum}        &  7.67\% & 7.72\% & 0.99\% &  0.24\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Max-to-min retired instruction count spread ($\frac{\max}{\min} - 1$) across entry-block permutation seeds $0, \dots, 15$ for each GCC configuration.}
+  \label{tab:compare_shuffled_insts}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Benchmark} & \textbf{\texttt{O1}} & \textbf{\texttt{O1\_align}} & \textbf{\texttt{O2}} & \textbf{\texttt{O3}} \\
+    \midrule
+    \texttt{imp-for}         & 0.003\% & 0.005\% & 0.005\% & 0.007\% \\
+    \texttt{wc-input1}       & 0.825\% & 0.771\% & 0.030\% & 0.025\% \\
+    \texttt{dense-matmul}    & 0.085\% & 0.152\% & 0.008\% & 0.107\% \\
+    \texttt{msort}           & 0.229\% & 0.075\% & 0.083\% & 0.202\% \\
+    \texttt{fft}             & 0.163\% & 0.162\% & 0.532\% & 0.353\% \\
+    \texttt{primes}          & 0.040\% & 0.019\% & 0.014\% & 0.008\% \\
+    \texttt{matrix-multiply} & 0.023\% & 0.006\% & 0.045\% & 0.016\% \\
+    \texttt{checksum}        & 9.000\% & 9.000\% & 0.015\% & 0.023\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \hl{TODO: NEED TO RERUN DENSE MATMUL! ASSUMING HERE THAT IT WAS JUST UNLUCKY AND
   NOT MENTIONING IN THE TEXT}

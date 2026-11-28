@@ -6,24 +6,41 @@ This note documents the newly booked Chameleon Cloud bare-metal reservation and 
 
 ## 1. Reservation Summary
 
+Two sequential `CHI@TACC` leases are booked under `OS_CLOUD=tacc_chi_251524` (Project `CHI-251524` / `254ad72b67aa4ae0b7360408dc7ed8e2`):
+
+### Lease A — Short-Term Bridge (`compute_icelake_r650`, 40h)
 | Field | Value |
 | :--- | :--- |
-| **Cloud / Site** | `CHI@TACC` (`OS_CLOUD=tacc_chi_251524`, Project `CHI-251524` / `254ad72b67aa4ae0b7360408dc7ed8e2`) |
 | **Lease Name** | `flattening_tests` |
 | **Lease ID** | `69deabaa-aded-4919-a971-be202b0bf664` |
 | **Reservation ID** | `c276e852-fef9-4a51-ad45-cbb710d2a0f9` |
-| **Node Type** | `compute_icelake_r650` (allocated on `c15-21`) |
+| **Node Type / Host** | `compute_icelake_r650` (`c15-21`) |
 | **Start Time** | **2026-11-29 21:11:00 UTC** (**Sun Nov 29, 2026 — 4:11 PM EST**) |
 | **End Time** | **2026-12-01 13:28:00 UTC** (**Tue Dec 1, 2026 — 8:28 AM EST**) |
-| **Duration** | **40h 17m** (booked into the gap before the next reservation at `2026-12-01 13:38 UTC`) |
+| **Duration / Extendable?** | **40h 17m** — **NOT extendable** (next user's lease on `c15-21` starts `2026-12-01 13:38 UTC`) |
+
+### Lease B — Follow-On 7-Day Lease (`compute_icelake_r750`, exact previous HW)
+| Field | Value |
+| :--- | :--- |
+| **Lease Name** | `flattening_tests_r750_7d` |
+| **Lease ID** | `8e35bd77-3304-4c89-a55b-b76bf236654d` |
+| **Reservation ID** | `bd90cd13-155a-4b04-b5b0-85cba7a538a3` |
+| **Node Type / Host** | `compute_icelake_r750` (`c15-02`) — **exact same chassis/flavor as previous lease** |
+| **Start Time** | **2026-12-01 22:06:00 UTC** (**Tue Dec 1, 2026 — 5:06 PM EST**) |
+| **End Time** | **2026-12-08 22:05:00 UTC** (**Tue Dec 8, 2026 — 5:05 PM EST**) |
+| **Duration / Extendable?** | **7 days** — extendable within 48h of expiry (after `2026-12-06 22:05 UTC`) if `c15-02` remains unbooked |
+
+### Shared Networking & SSH Details
+| Field | Value |
+| :--- | :--- |
 | **Network** | `sharednet1` (`1a03cf65-8fd6-4fce-94fd-bbaabe68a8e1`) |
 | **SSH Keypair** | `mpl-testing-home` (fingerprint `16:ca:13:67:95:a6:f0:ae:fa:96:44:3a:7b:c3:e2:c8`, matches `~/.ssh/id_ed25519` on `home`) |
 | **Previous Floating IP (available to reuse)** | `129.114.108.135` (ID `10af6e31-d8b6-4b7e-88dd-ab5a85c83562`, currently unattached) |
 
 ### Hardware Comparison vs. Previous `compute_icelake_r750`
-The previous lease (`4d4c28b4-d71b-4cc5-a592-466615a1fb62`, expired `2026-11-28 12:34 UTC`) ran on `compute_icelake_r750` (2U Dell PowerEdge R750). This lease runs on **`compute_icelake_r650`** (1U Dell PowerEdge R650):
-- **Identical core specs:** 2× Intel Xeon Platinum 8380 @ 2.30 GHz (Ice Lake-SP, 80 physical cores / 160 threads, 48 KiB L1d, 32 KiB L1i, 1.25 MiB L2/core, 60 MiB L3/socket), 256 GiB RAM, 480 GB Micron 5300 PRO SSD (`MTFDDAK480TDS`).
-- **Minor differences:** 1U chassis instead of 2U (check sustained Turbo clocks under heavy all-core load if comparing directly against `reports/benchmark_machine.md`), BIOS `1.8.2`/`1.18.1` vs. `1.7.4`/`1.16.2`, and 1× 25 GbE Broadcom + 1× 40 GbE Mellanox ConnectX-6 NICs.
+The previous lease (`4d4c28b4-d71b-4cc5-a592-466615a1fb62`, expired `2026-11-28 12:34 UTC`) ran on `compute_icelake_r750` (2U Dell PowerEdge R750).
+- **Lease B (`compute_icelake_r750`)** is an exact flavor/chassis match.
+- **Lease A (`compute_icelake_r650`)** has the **identical core specs** — 2× Intel Xeon Platinum 8380 @ 2.30 GHz (Ice Lake-SP, 80 physical cores / 160 threads, 48 KiB L1d, 32 KiB L1i, 1.25 MiB L2/core, 60 MiB L3/socket), 256 GiB RAM, 480 GB Micron 5300 PRO SSD (`MTFDDAK480TDS`) — with minor differences: 1U Dell PowerEdge R650 chassis instead of 2U (check sustained Turbo clocks under heavy all-core load if comparing directly against `reports/benchmark_machine.md`), BIOS `1.8.2`/`1.18.1` vs. `1.7.4`/`1.16.2`, and 1× 25 GbE Broadcom + 1× 40 GbE Mellanox ConnectX-6 NICs.
 
 ---
 
@@ -54,14 +71,24 @@ source ./env/bin/activate
 If your OIDC token has expired (OpenStack prompts for a device code), run `ccauth login` and approve the URL in a browser.
 
 ### Step 2 — Verify lease is `ACTIVE`
+Pick the lease corresponding to the current window:
 ```bash
+# Lease A (40h r650, starts 2026-11-29 21:11 UTC):
 openstack reservation lease show 69deabaa-aded-4919-a971-be202b0bf664 -c status -f value
+
+# Lease B (7d r750, starts 2026-12-01 22:06 UTC):
+openstack reservation lease show 8e35bd77-3304-4c89-a55b-b76bf236654d -c status -f value
 ```
-Wait until this prints `ACTIVE`. (If it prints `PENDING`, it hasn't reached `2026-11-29 21:11 UTC` yet.)
+Wait until the chosen lease prints `ACTIVE`.
 
 ### Step 3 — Launch bare-metal server from the backup snapshot (`save_2026_11_26`)
 Booting a 12.5 GiB bare-metal snapshot via Ironic typically takes **~10–15 minutes**:
 ```bash
+# Use RESERVATION_ID for Lease A (r650) or Lease B (r750):
+#   Lease A (Nov 29 – Dec 1): c276e852-fef9-4a51-ad45-cbb710d2a0f9
+#   Lease B (Dec 1  – Dec 8): bd90cd13-155a-4b04-b5b0-85cba7a538a3
+# If you saved a newer snapshot at the end of Lease A (e.g. save_2026_12_01),
+# pass its image name/ID to --image when booting Lease B instead of save_2026_11_26.
 openstack server create \
   --wait \
   --image 0ce28866-c9b9-4f20-8c15-4fcd1754566c \
@@ -124,11 +151,12 @@ Once logged in as `cc@<ip>`:
 
 ---
 
-## 5. Before the Lease Expires (`2026-12-01 13:28 UTC` / `8:28 AM EST`)
+## 5. Before Lease Expiry & Transitioning from Lease A → Lease B
 
 > **WARNING — Hard deadline & shared-project safety:**
-> 1. **Back up early:** This lease **cannot be extended** on `c15-21` because another user's reservation starts at `2026-12-01 13:38 UTC`. Push all code/results to GitHub (or `rsync` to your workstation) and/or run `save_snapshot.sh` **at least 60–90 minutes before `2026-12-01 13:28 UTC`** (i.e., by ~7:00 AM EST on Dec 1).
-> 2. **Do NOT run `analysis/delete_machine.sh` blindly!** Project `CHI-251524` is shared with other lab members (e.g., `scheduler-testing` is currently active on `129.114.108.23`), and `delete_machine.sh` loops over and deletes **all** floating IPs in the project. If you tear down manually, delete **only** your server (`openstack server delete flattening_tests`) and your specific lease (`openstack reservation lease delete 69deabaa-aded-4919-a971-be202b0bf664`).
+> 1. **Lease A cannot be extended:** Another user's reservation on `c15-21` starts at `2026-12-01 13:38 UTC`. Push all code/results to GitHub (or `rsync` to your workstation) and/or run `save_snapshot.sh` **at least 60–90 minutes before `2026-12-01 13:28 UTC`** (i.e., by ~7:00 AM EST on Dec 1). Then boot **Lease B** (`bd90cd13-155a-4b04-b5b0-85cba7a538a3`) after `2026-12-01 22:06 UTC` (5:06 PM EST) using that fresh snapshot (or `save_2026_11_26` + `git pull`).
+> 2. **Lease B can be extended:** Within 48 hours of Lease B's expiry (after `2026-12-06 22:05 UTC`), extend it via `openstack reservation lease update --prolong-for 7d 8e35bd77-3304-4c89-a55b-b76bf236654d` (assuming `c15-02` is still unbooked after Dec 8).
+> 3. **Do NOT run `analysis/delete_machine.sh` blindly!** Project `CHI-251524` is shared with other lab members (e.g., `scheduler-testing` is currently active on `129.114.108.23`), and `delete_machine.sh` loops over and deletes **all** floating IPs in the project. If you tear down manually, delete **only** your server (`openstack server delete flattening_tests`) and your specific lease ID (`69deabaa-aded-4919-a971-be202b0bf664` or `8e35bd77-3304-4c89-a55b-b76bf236654d`).
 
 ### To save a fresh snapshot before expiry (on the remote host):
 ```bash
