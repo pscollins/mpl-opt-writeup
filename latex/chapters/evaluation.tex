@@ -279,11 +279,33 @@ for MLton-compiler results on the MLton benchmark suite,
 \cref{fig:appendix:tuple_parallel_bench_mpl} for MPL results on the
 \texttt{parallel-ml-bench} suite.)
 
-TODO(agy): fig tuple default overview is the ``option 1'' figure, sec detailed
-tuple flatten is a section label in a new appendix chapter that contains
-detailed data, and the appendix\_ figures are the same as the figures that
-currently exist here, but duplicated into the new appendix (we'll leave the
-stuff below in place and clean up at the end)
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_default_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{mlton} suite (7/45 impacted)}
+    \label{fig:tuple_default_overview_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_default_pbench_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted)}
+    \label{fig:tuple_default_overview_pbench_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_default_mpl_run_dots.pdf}
+    \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; full per-benchmark trellis in \cref{fig:appendix:tuple_parallel_bench_mpl})}
+    \label{fig:tuple_default_overview_mpl}
+  \end{subfigure}
+  \caption[Default \texttt{tuple}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{tuple}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \label{fig:tuple_default_overview}
+\end{figure}
 
 \hl{TODO: finish writing}
 

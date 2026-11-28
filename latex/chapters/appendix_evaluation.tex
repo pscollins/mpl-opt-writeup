@@ -1,0 +1,36 @@
+This appendix archives the full per-benchmark trellises as well as compile-time
+and binary-size measurements omitted from the summary figures in
+\cref{ch:evaluation}.
+
+\section{\texttt{tuple}-\texttt{PreFlatten}} \label{sec:detailed_tuple_flatten}
+
+\subsection{Default Configuration}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_mlton_shared.pdf}
+  \caption{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{PreFlatten} on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix_tuple_mlton}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_parallel_bench_mlton_shared.pdf}
+  \caption{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{PreFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix_tuple_parallel_bench}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
+  \caption{Relative run-time performance for with- vs.\ without-\texttt{PreFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:tuple_parallel_bench_mpl}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_parallel_bench_mpl_summary.pdf}
+  \caption{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{PreFlatten} (tuple constructors) on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:tuple_parallel_bench_mpl_summary}
+\end{figure}
+\FloatBarrier
