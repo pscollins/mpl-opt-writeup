@@ -89,7 +89,6 @@ class ImpactedRow:
     total: int
     tuple_count: int
     con_count: int
-    con_has_note: bool
     aos_count: int
     soa_count: int
 
@@ -537,18 +536,6 @@ def build_impacted_rows(config: Dict[str, Any], data_dir: str) -> List[ImpactedR
         c_cnt = _count_differing_binaries(data_dir, sec["con"], suite)
         a_cnt = _count_differing_binaries(data_dir, sec["aos"], suite)
         s_cnt = _count_differing_binaries(data_dir, sec["soa"], suite)
-        # Note when chunkify_one has a modified binary without a recorded run time (lexgen)
-        con_note = False
-        if suite == "mlton" and "con_chunkify_one" in sec:
-            c1 = summarize_mlton_suite(
-                data_dir,
-                sec["con_chunkify_one"],
-                compiler=compiler,
-                suite=suite,
-                mode="con",
-                configuration="chunkify_one",
-            )
-            con_note = c1.impacted < c_cnt
         rows.append(
             ImpactedRow(
                 compiler=compiler,
@@ -556,7 +543,6 @@ def build_impacted_rows(config: Dict[str, Any], data_dir: str) -> List[ImpactedR
                 total=SUITE_TOTAL_BENCHMARKS[suite],
                 tuple_count=t_cnt,
                 con_count=c_cnt,
-                con_has_note=con_note,
                 aos_count=a_cnt,
                 soa_count=s_cnt,
             )
@@ -750,13 +736,12 @@ def render_impacted_csv(rows: Sequence[ImpactedRow]) -> str:
         ]
     )
     for r in rows:
-        con_s = f"{r.con_count}/{r.total}" + ("*" if r.con_has_note else "")
         writer.writerow(
             [
                 r.compiler,
                 r.suite,
                 f"{r.tuple_count}/{r.total}",
-                con_s,
+                f"{r.con_count}/{r.total}",
                 f"{r.aos_count}/{r.total}",
                 f"{r.soa_count}/{r.total}",
             ]
@@ -770,25 +755,18 @@ def render_impacted_markdown(rows: Sequence[ImpactedRow]) -> str:
         "| :--- | :---: | :---: | :---: | :---: |",
     ]
     for r in rows:
-        con_s = f"{r.con_count}/{r.total}" + ("\\*" if r.con_has_note else "")
         lines.append(
-            f"| {r.compiler} / `{r.suite}` | {r.tuple_count}/{r.total} | {con_s} "
+            f"| {r.compiler} / `{r.suite}` | {r.tuple_count}/{r.total} | {r.con_count}/{r.total} "
             f"| {r.aos_count}/{r.total} | {r.soa_count}/{r.total} |"
         )
     return "\n".join(lines) + "\n"
 
 
 def render_impacted_latex(rows: Sequence[ImpactedRow]) -> str:
-    has_note = any(r.con_has_note for r in rows)
     caption = (
         "Number of benchmarks with modified compiled binaries out of total benchmarks per suite "
         "(invariant across \\texttt{default}, \\texttt{chunkify\\_one}, and \\texttt{sync\\_gc} configurations)."
     )
-    if has_note:
-        caption += (
-            " \\textsuperscript{*}Under \\texttt{chunkify\\_one}, \\texttt{lexgen} has a modified binary "
-            "but no recorded run time, so the \\texttt{con} + \\texttt{chunkify\\_one} summary averages 22 benchmarks."
-        )
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
@@ -809,14 +787,9 @@ def render_impacted_latex(rows: Sequence[ImpactedRow]) -> str:
         "    \\midrule",
     ]
     for r in rows:
-        con_s = (
-            f"{r.con_count}/{r.total}\\textsuperscript{{*}}"
-            if r.con_has_note
-            else f"{r.con_count}/{r.total}"
-        )
         lines.append(
             f"    {_latex_escape(r.compiler)} / \\texttt{{{_latex_escape(r.suite)}}} "
-            f"& {r.tuple_count}/{r.total} & {con_s} "
+            f"& {r.tuple_count}/{r.total} & {r.con_count}/{r.total} "
             f"& {r.aos_count}/{r.total} & {r.soa_count}/{r.total} \\\\"
         )
     lines.extend(
