@@ -12,7 +12,10 @@ and bootstrap confidence interval conventions in build_charts_lib.py
   - Computes 95% non-parametric bootstrap CIs (10,000 resamples) for
     parallel-ml-bench point estimates and per-core-count geometric means.
 
-Supports emitting CSV, Markdown, or LaTeX (booktabs) tables.
+Supports emitting CSV, Markdown, or LaTeX (booktabs) tables for:
+  - impacted:       Count of benchmarks with modified binaries across passes
+  - preflatten:     PreFlatten run-time summary (tuple vs con; default vs chunkify_one)
+  - shallowflatten: ShallowFlatten run-time summary (aos vs soa; default vs sync_gc)
 """
 
 from __future__ import annotations
@@ -58,7 +61,7 @@ class RunSummary:
     compiler: str
     suite: str
     mode: str
-    setting: str
+    configuration: str
     impacted: int
     total: int
     is_multicore: bool
@@ -77,6 +80,18 @@ class RunSummary:
     worst_reg_bench: str
     worst_reg_cores: Optional[int]
     worst_reg_ci: Optional[CI]
+
+
+@dataclass(frozen=True)
+class ImpactedRow:
+    compiler: str
+    suite: str
+    total: int
+    tuple_count: int
+    con_count: int
+    con_has_note: bool
+    aos_count: int
+    soa_count: int
 
 
 def _mean(val: Any) -> float:
@@ -224,6 +239,15 @@ def _infer_parallel_configs(rows: List[Dict[str, Any]]) -> Tuple[str, str]:
     return base_key, test_keys[0]
 
 
+def _count_differing_binaries(data_dir: str, filename: str, suite: str) -> int:
+    rows = _load_jsonl(data_dir, filename)
+    hash_field = "binaryChecksum" if suite == "mlton" else "binary_md5"
+    checksums: Dict[str, set] = defaultdict(set)
+    for r in rows:
+        checksums[r["bench"]].add(r.get(hash_field))
+    return sum(1 for hashes in checksums.values() if len(hashes) > 1)
+
+
 def summarize_mlton_suite(
     data_dir: str,
     filename: str,
@@ -231,7 +255,7 @@ def summarize_mlton_suite(
     compiler: str,
     suite: str,
     mode: str,
-    setting: str,
+    configuration: str,
     compute_ci: bool = True,
     n_bootstraps: int = 10000,
     seed: int = 42,
@@ -270,7 +294,7 @@ def summarize_mlton_suite(
         compiler=compiler,
         suite=SUITE_DISPLAY_NAME[suite],
         mode=mode,
-        setting=setting,
+        configuration=configuration,
         impacted=len(rel_by_bench),
         total=total,
         is_multicore=False,
@@ -298,7 +322,7 @@ def summarize_parallel_bench_singlecore(
     compiler: str,
     suite: str,
     mode: str,
-    setting: str,
+    configuration: str,
     compute_ci: bool = True,
     n_bootstraps: int = 10000,
     seed: int = 42,
@@ -369,7 +393,7 @@ def summarize_parallel_bench_singlecore(
         compiler=compiler,
         suite=SUITE_DISPLAY_NAME[suite],
         mode=mode,
-        setting=setting,
+        configuration=configuration,
         impacted=len(rel_by_bench),
         total=total,
         is_multicore=False,
@@ -397,7 +421,7 @@ def summarize_parallel_bench_multicore(
     compiler: str,
     suite: str,
     mode: str,
-    setting: str,
+    configuration: str,
     compute_ci: bool = True,
     n_bootstraps: int = 10000,
     seed: int = 42,
@@ -478,7 +502,7 @@ def summarize_parallel_bench_multicore(
         compiler=compiler,
         suite=SUITE_DISPLAY_NAME[suite],
         mode=mode,
-        setting=setting,
+        configuration=configuration,
         impacted=len(impacted_benches),
         total=total,
         is_multicore=True,
@@ -499,6 +523,47 @@ def summarize_parallel_bench_multicore(
     )
 
 
+def build_impacted_rows(config: Dict[str, Any], data_dir: str) -> List[ImpactedRow]:
+    """Build the 3-row impacted-benchmarks matrix across compiler/suite and pass mode."""
+    spec = [
+        ("mlton_benchmarks_mlton_vs_mlton", "MLton", "mlton"),
+        ("parallel_bench_benchmarks_mlton_vs_mlton", "MLton", "parallel_bench"),
+        ("parallel_bench_benchmarks_mpl_vs_mpl", "MPL", "parallel_bench"),
+    ]
+    rows: List[ImpactedRow] = []
+    for section, compiler, suite in spec:
+        sec = config[section]
+        t_cnt = _count_differing_binaries(data_dir, sec["tuple"], suite)
+        c_cnt = _count_differing_binaries(data_dir, sec["con"], suite)
+        a_cnt = _count_differing_binaries(data_dir, sec["aos"], suite)
+        s_cnt = _count_differing_binaries(data_dir, sec["soa"], suite)
+        # Note when chunkify_one has a modified binary without a recorded run time (lexgen)
+        con_note = False
+        if suite == "mlton" and "con_chunkify_one" in sec:
+            c1 = summarize_mlton_suite(
+                data_dir,
+                sec["con_chunkify_one"],
+                compiler=compiler,
+                suite=suite,
+                mode="con",
+                configuration="chunkify_one",
+            )
+            con_note = c1.impacted < c_cnt
+        rows.append(
+            ImpactedRow(
+                compiler=compiler,
+                suite=SUITE_DISPLAY_NAME[suite],
+                total=SUITE_TOTAL_BENCHMARKS[suite],
+                tuple_count=t_cnt,
+                con_count=c_cnt,
+                con_has_note=con_note,
+                aos_count=a_cnt,
+                soa_count=s_cnt,
+            )
+        )
+    return rows
+
+
 def build_preflatten_rows(
     config: Dict[str, Any],
     data_dir: str,
@@ -509,7 +574,6 @@ def build_preflatten_rows(
 ) -> List[RunSummary]:
     """Build the 12-row PreFlatten summary table (default vs chunkify_one)."""
     spec = [
-        # (config_section, config_key, summarizer, compiler, suite, mode, setting)
         ("mlton_benchmarks_mlton_vs_mlton", "tuple", summarize_mlton_suite, "MLton", "mlton", "tuple", "default"),
         ("mlton_benchmarks_mlton_vs_mlton", "tuple_chunkify_one", summarize_mlton_suite, "MLton", "mlton", "tuple", "chunkify_one"),
         ("mlton_benchmarks_mlton_vs_mlton", "con", summarize_mlton_suite, "MLton", "mlton", "con", "default"),
@@ -525,7 +589,7 @@ def build_preflatten_rows(
     ]
 
     summaries: List[RunSummary] = []
-    for section, key, fn, compiler, suite, mode, setting in spec:
+    for section, key, fn, compiler, suite, mode, configuration in spec:
         fname = config[section][key]
         summaries.append(
             fn(
@@ -534,7 +598,7 @@ def build_preflatten_rows(
                 compiler=compiler,
                 suite=suite,
                 mode=mode,
-                setting=setting,
+                configuration=configuration,
                 compute_ci=compute_ci,
                 n_bootstraps=n_bootstraps,
                 seed=seed,
@@ -553,7 +617,6 @@ def build_shallowflatten_rows(
 ) -> List[RunSummary]:
     """Build the ShallowFlatten summary table (aos vs soa; default vs sync_gc)."""
     spec = [
-        # (config_section, config_key, summarizer, compiler, suite, mode, setting)
         ("mlton_benchmarks_mlton_vs_mlton", "aos", summarize_mlton_suite, "MLton", "mlton", "aos", "default"),
         ("mlton_benchmarks_mlton_vs_mlton", "soa", summarize_mlton_suite, "MLton", "mlton", "soa", "default"),
         ("parallel_bench_benchmarks_mlton_vs_mlton", "aos", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "aos", "default"),
@@ -565,7 +628,7 @@ def build_shallowflatten_rows(
     ]
 
     summaries: List[RunSummary] = []
-    for section, key, fn, compiler, suite, mode, setting in spec:
+    for section, key, fn, compiler, suite, mode, configuration in spec:
         fname = config[section][key]
         summaries.append(
             fn(
@@ -574,7 +637,7 @@ def build_shallowflatten_rows(
                 compiler=compiler,
                 suite=suite,
                 mode=mode,
-                setting=setting,
+                configuration=configuration,
                 compute_ci=compute_ci,
                 n_bootstraps=n_bootstraps,
                 seed=seed,
@@ -641,7 +704,7 @@ def _fmt_ci_latex(ci: Optional[CI], precision: int) -> str:
 
 
 def _stack_latex(line1: str, line2: str) -> str:
-    return f"\\begin{{tabular}}[t]{{@{{}}l@{{}}}}{line1}\\\\[-2pt]{line2}\\end{{tabular}}"
+    return f"\\begin{{tabular}}[t]{{@{{}}l@{{}}}}{line1}\\\\[-1pt]{line2}\\end{{tabular}}"
 
 
 def _fmt_geomean_latex(row: RunSummary, precision: int, show_ci: bool) -> str:
@@ -676,8 +739,111 @@ def _fmt_extremum_latex(
             f"{_fmt_pct_latex(pct, precision)}{_fmt_ci_latex(ci, precision)}",
             loc,
         )
+    if len(bench) >= 14:
+        return _stack_latex(_fmt_pct_latex(pct, precision), loc)
     return f"{_fmt_pct_latex(pct, precision)} {loc}"
 
+
+# ---------------------------------------------------------------------------
+# Renderers for `impacted` table
+# ---------------------------------------------------------------------------
+
+def render_impacted_csv(rows: Sequence[ImpactedRow]) -> str:
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "Compiler",
+            "Suite",
+            "PreFlatten (tuple)",
+            "PreFlatten (con)",
+            "ShallowFlatten (aos)",
+            "ShallowFlatten (soa)",
+        ]
+    )
+    for r in rows:
+        con_s = f"{r.con_count}/{r.total}" + ("*" if r.con_has_note else "")
+        writer.writerow(
+            [
+                r.compiler,
+                r.suite,
+                f"{r.tuple_count}/{r.total}",
+                con_s,
+                f"{r.aos_count}/{r.total}",
+                f"{r.soa_count}/{r.total}",
+            ]
+        )
+    return buf.getvalue()
+
+
+def render_impacted_markdown(rows: Sequence[ImpactedRow]) -> str:
+    lines = [
+        "| Compiler / Suite | `PreFlatten` (`tuple`) | `PreFlatten` (`con`) | `ShallowFlatten` (`aos`) | `ShallowFlatten` (`soa`) |",
+        "| :--- | :---: | :---: | :---: | :---: |",
+    ]
+    for r in rows:
+        con_s = f"{r.con_count}/{r.total}" + ("\\*" if r.con_has_note else "")
+        lines.append(
+            f"| {r.compiler} / `{r.suite}` | {r.tuple_count}/{r.total} | {con_s} "
+            f"| {r.aos_count}/{r.total} | {r.soa_count}/{r.total} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def render_impacted_latex(rows: Sequence[ImpactedRow]) -> str:
+    has_note = any(r.con_has_note for r in rows)
+    caption = (
+        "Number of benchmarks with modified compiled binaries out of total benchmarks per suite "
+        "(invariant across \\texttt{default}, \\texttt{chunkify\\_one}, and \\texttt{sync\\_gc} configurations)."
+    )
+    if has_note:
+        caption += (
+            " \\textsuperscript{*}Under \\texttt{chunkify\\_one}, \\texttt{lexgen} has a modified binary "
+            "but no recorded run time, so the \\texttt{con} + \\texttt{chunkify\\_one} summary averages 22 benchmarks."
+        )
+    lines = [
+        "\\begin{table}[htbp]",
+        "  \\centering",
+        "  \\small",
+        f"  \\caption[Impacted benchmarks per pass and suite]{{{caption}}}",
+        "  \\label{tab:impacted_summary}",
+        "  \\begin{tabular}{@{}lcccc@{}}",
+        "    \\toprule",
+        (
+            "    & \\multicolumn{2}{c}{\\textbf{\\texttt{PreFlatten}}}"
+            " & \\multicolumn{2}{c}{\\textbf{\\texttt{ShallowFlatten}}} \\\\"
+        ),
+        "    \\cmidrule(lr){2-3} \\cmidrule(lr){4-5}",
+        (
+            "    \\textbf{Compiler / Suite} & "
+            "\\texttt{tuple} & \\texttt{con} & \\texttt{aos} & \\texttt{soa} \\\\"
+        ),
+        "    \\midrule",
+    ]
+    for r in rows:
+        con_s = (
+            f"{r.con_count}/{r.total}\\textsuperscript{{*}}"
+            if r.con_has_note
+            else f"{r.con_count}/{r.total}"
+        )
+        lines.append(
+            f"    {_latex_escape(r.compiler)} / \\texttt{{{_latex_escape(r.suite)}}} "
+            f"& {r.tuple_count}/{r.total} & {con_s} "
+            f"& {r.aos_count}/{r.total} & {r.soa_count}/{r.total} \\\\"
+        )
+    lines.extend(
+        [
+            "    \\bottomrule",
+            "  \\end{tabular}",
+            "\\end{table}",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Renderers for `preflatten` / `shallowflatten` run-time summary tables
+# ---------------------------------------------------------------------------
 
 def render_csv(
     rows: Sequence[RunSummary], precision: int = 1, show_ci: bool = True
@@ -690,8 +856,7 @@ def render_csv(
             "Compiler",
             "Suite",
             "Mode",
-            "Setting",
-            "Impacted",
+            "Configuration",
             f"Geomean (%){ci_hdr}",
             f"Best Win (%){ci_hdr}",
             f"Worst Regression (%){ci_hdr}",
@@ -703,8 +868,7 @@ def render_csv(
                 r.compiler,
                 r.suite,
                 r.mode,
-                r.setting,
-                f"{r.impacted}/{r.total}",
+                r.configuration,
                 _fmt_geomean_plain(r, precision, show_ci),
                 _fmt_extremum_plain(
                     r.best_win_pct,
@@ -732,11 +896,11 @@ def render_markdown(
 ) -> str:
     ci_hdr = " `[95% CI]`" if show_ci else ""
     lines = [
-        f"| Compiler | Suite | Mode | Setting | Impacted | Geomean $\\Delta\\%${ci_hdr} | Best Win $\\Delta\\%${ci_hdr} | Worst Regression $\\Delta\\%${ci_hdr} |",
-        "| :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |",
+        f"| Compiler | Suite | Mode | Configuration | Geomean $\\Delta\\%${ci_hdr} | Best Win $\\Delta\\%${ci_hdr} | Worst Regression $\\Delta\\%${ci_hdr} |",
+        "| :--- | :--- | :---: | :--- | :--- | :--- | :--- |",
     ]
     for r in rows:
-        setting_md = f"`{r.setting}`"
+        cfg_md = f"`{r.configuration}`"
         if not r.is_multicore:
             gm_ci = (
                 f" `[{r.geomean_best_ci[0]:+.{precision}f}, {r.geomean_best_ci[1]:+.{precision}f}]`"
@@ -772,8 +936,8 @@ def render_markdown(
             return f"{_fmt_pct(pct, precision)}{ci_s}{sep}{loc}"
 
         lines.append(
-            f"| {r.compiler} | `{r.suite}` | `{r.mode}` | {setting_md} "
-            f"| {r.impacted}/{r.total} | {gm_md} "
+            f"| {r.compiler} | `{r.suite}` | `{r.mode}` | {cfg_md} "
+            f"| {gm_md} "
             f"| {_md_ext(r.best_win_pct, r.best_win_bench, r.best_win_cores, r.best_win_ci)} "
             f"| {_md_ext(r.worst_reg_pct, r.worst_reg_bench, r.worst_reg_cores, r.worst_reg_ci)} |"
         )
@@ -796,42 +960,48 @@ def render_latex(
             f" Brackets show 95\\% bootstrap confidence intervals ({n_bootstraps:,} resamples);"
             " the \\texttt{mlton} suite reports single aggregate timings without per-trial CIs."
         )
-    ci_hdr = " [95\\% CI]" if show_ci else ""
+    sub_hdr = "{\\scriptsize$\\Delta\\%$ [95\\% CI]}" if show_ci else "{\\scriptsize$\\Delta\\%$}"
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
         "  \\footnotesize",
+        "  \\setlength{\\tabcolsep}{5pt}",
         f"  \\caption[{short_caption}]{{{full_caption}}}",
         f"  \\label{{{label}}}",
-        "  \\resizebox{\\textwidth}{!}{%",
-        "  \\begin{tabular}{llllclll}",
+        "  \\begin{tabular}{@{}lllll@{}}",
         "    \\toprule",
         (
-            "    \\textbf{Compiler} & \\textbf{Suite} & \\textbf{Mode} & \\textbf{Setting} & \\textbf{Impacted}"
-            f" & \\textbf{{Geomean $\\Delta\\%${ci_hdr}}}"
-            f" & \\textbf{{Best Win $\\Delta\\%${ci_hdr}}}"
-            f" & \\textbf{{Worst Regression $\\Delta\\%${ci_hdr}}} \\\\"
+            "    \\textbf{Mode} & \\textbf{Configuration} & "
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Geomean}}\\\\[-2pt]{sub_hdr}\\end{{tabular}} & "
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Best Win}}\\\\[-2pt]{sub_hdr}\\end{{tabular}} & "
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Worst Regression}}\\\\[-2pt]{sub_hdr}\\end{{tabular}} \\\\"
         ),
         "    \\midrule",
     ]
 
     prev_group: Optional[Tuple[str, str]] = None
+    prev_was_stacked = False
     for r in rows:
         group = (r.compiler, r.suite)
-        if prev_group is not None and group != prev_group:
-            lines.append("    \\midrule")
-        prev_group = group
+        if group != prev_group:
+            if prev_group is not None:
+                lines.append("    \\midrule")
+            lines.append(
+                f"    \\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{_latex_escape(r.compiler)} / \\texttt{{{_latex_escape(r.suite)}}}}}}} \\\\"
+            )
+            lines.append("    \\addlinespace[2pt]")
+            prev_group = group
+            prev_was_stacked = False
+        elif prev_was_stacked:
+            lines.append("    \\addlinespace[3pt]")
 
-        setting_tex = f"\\texttt{{{_latex_escape(r.setting)}}}"
+        cfg_tex = f"\\texttt{{{_latex_escape(r.configuration)}}}"
         lines.append(
             "    "
             + " & ".join(
                 [
-                    _latex_escape(r.compiler),
-                    f"\\texttt{{{_latex_escape(r.suite)}}}",
-                    f"\\texttt{{{_latex_escape(r.mode)}}}",
-                    setting_tex,
-                    f"{r.impacted}/{r.total}",
+                    f"\\hspace{{0.6em}}\\texttt{{{_latex_escape(r.mode)}}}",
+                    cfg_tex,
                     _fmt_geomean_latex(r, precision, show_ci),
                     _fmt_extremum_latex(
                         r.best_win_pct,
@@ -853,19 +1023,22 @@ def render_latex(
             )
             + " \\\\"
         )
+        prev_was_stacked = (
+            show_ci
+            and (r.is_multicore or r.best_win_ci is not None or r.worst_reg_ci is not None)
+        ) or len(r.best_win_bench) >= 14 or len(r.worst_reg_bench) >= 14
 
     lines.extend(
         [
             "    \\bottomrule",
-            "  \\end{tabular}%",
-            "  }",
+            "  \\end{tabular}",
             "\\end{table}",
         ]
     )
     return "\n".join(lines) + "\n"
 
 
-TABLE_BUILDERS: Dict[str, Tuple[Callable[..., List[RunSummary]], str, str, str]] = {
+PERF_TABLE_BUILDERS: Dict[str, Tuple[Callable[..., List[RunSummary]], str, str, str]] = {
     "preflatten": (
         build_preflatten_rows,
         "Summary of \\texttt{PreFlatten} run-time results",
@@ -880,6 +1053,8 @@ TABLE_BUILDERS: Dict[str, Tuple[Callable[..., List[RunSummary]], str, str, str]]
     ),
 }
 
+ALL_TABLES = ("impacted", *PERF_TABLE_BUILDERS.keys())
+
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
@@ -887,7 +1062,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument(
         "--table",
-        choices=sorted(TABLE_BUILDERS.keys()),
+        choices=ALL_TABLES,
         default="preflatten",
         help="Which summary table to generate (default: preflatten).",
     )
@@ -938,36 +1113,47 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    precision = args.precision if args.precision is not None else (1 if args.ci else 2)
-
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
 
-    builder, short_caption, caption, label = TABLE_BUILDERS[args.table]
-    rows = builder(
-        config,
-        args.data_dir,
-        compute_ci=args.ci,
-        n_bootstraps=args.n_bootstraps,
-        seed=args.seed,
-    )
-
-    if args.format == "csv":
-        out = render_csv(rows, precision=precision, show_ci=args.ci)
-    elif args.format == "markdown":
-        out = render_markdown(rows, precision=precision, show_ci=args.ci)
-    elif args.format == "latex":
-        out = render_latex(
-            rows,
-            short_caption=short_caption,
-            caption=caption,
-            label=label,
-            precision=precision,
-            show_ci=args.ci,
-            n_bootstraps=args.n_bootstraps,
-        )
+    if args.table == "impacted":
+        imp_rows = build_impacted_rows(config, args.data_dir)
+        if args.format == "csv":
+            out = render_impacted_csv(imp_rows)
+        elif args.format == "markdown":
+            out = render_impacted_markdown(imp_rows)
+        elif args.format == "latex":
+            out = render_impacted_latex(imp_rows)
+        else:
+            raise AssertionError(f"Unhandled format: {args.format}")
     else:
-        raise AssertionError(f"Unhandled format: {args.format}")
+        precision = (
+            args.precision if args.precision is not None else (1 if args.ci else 2)
+        )
+        builder, short_caption, caption, label = PERF_TABLE_BUILDERS[args.table]
+        rows = builder(
+            config,
+            args.data_dir,
+            compute_ci=args.ci,
+            n_bootstraps=args.n_bootstraps,
+            seed=args.seed,
+        )
+        if args.format == "csv":
+            out = render_csv(rows, precision=precision, show_ci=args.ci)
+        elif args.format == "markdown":
+            out = render_markdown(rows, precision=precision, show_ci=args.ci)
+        elif args.format == "latex":
+            out = render_latex(
+                rows,
+                short_caption=short_caption,
+                caption=caption,
+                label=label,
+                precision=precision,
+                show_ci=args.ci,
+                n_bootstraps=args.n_bootstraps,
+            )
+        else:
+            raise AssertionError(f"Unhandled format: {args.format}")
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
