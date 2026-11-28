@@ -783,6 +783,7 @@ def render_markdown(
 def render_latex(
     rows: Sequence[RunSummary],
     *,
+    short_caption: str,
     caption: str,
     label: str,
     precision: int = 1,
@@ -800,7 +801,7 @@ def render_latex(
         "\\begin{table}[htbp]",
         "  \\centering",
         "  \\footnotesize",
-        f"  \\caption{{{full_caption}}}",
+        f"  \\caption[{short_caption}]{{{full_caption}}}",
         f"  \\label{{{label}}}",
         "  \\resizebox{\\textwidth}{!}{%",
         "  \\begin{tabular}{llllclll}",
@@ -864,16 +865,18 @@ def render_latex(
     return "\n".join(lines) + "\n"
 
 
-TABLE_BUILDERS: Dict[str, Tuple[Callable[..., List[RunSummary]], str, str]] = {
+TABLE_BUILDERS: Dict[str, Tuple[Callable[..., List[RunSummary]], str, str, str]] = {
     "preflatten": (
         build_preflatten_rows,
+        "Summary of \\texttt{PreFlatten} run-time results",
         "Summary of \\texttt{PreFlatten} run-time results ($(\\text{test}/\\text{base} - 1) \\times 100\\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\\}$ cores.",
-        "tab:summary_preflatten",
+        "tab:pre_flatten_summary",
     ),
     "shallowflatten": (
         build_shallowflatten_rows,
+        "Summary of \\texttt{ShallowFlatten} run-time results",
         "Summary of \\texttt{ShallowFlatten} run-time results ($(\\text{test}/\\text{base} - 1) \\times 100\\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\\}$ cores.",
-        "tab:summary_shallowflatten",
+        "tab:shallow_flatten_summary",
     ),
 }
 
@@ -940,7 +943,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
 
-    builder, caption, label = TABLE_BUILDERS[args.table]
+    builder, short_caption, caption, label = TABLE_BUILDERS[args.table]
     rows = builder(
         config,
         args.data_dir,
@@ -956,6 +959,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     elif args.format == "latex":
         out = render_latex(
             rows,
+            short_caption=short_caption,
             caption=caption,
             label=label,
             precision=precision,
