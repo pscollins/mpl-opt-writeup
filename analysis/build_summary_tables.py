@@ -2,12 +2,15 @@
 """Generate summary performance tables from analysis/config.json.
 
 Computes exact benchmark summary metrics directly from the JSONL datasets
-referenced in analysis/config.json, matching the filtering and geometric mean
-conventions in build_charts_lib.py (USE_NEW_ANALYSIS_STYLE = True):
+referenced in analysis/config.json, matching the filtering, geometric mean,
+and bootstrap confidence interval conventions in build_charts_lib.py
+(USE_NEW_ANALYSIS_STYLE = True):
   - Filters out benchmarks with identical compiled binary hashes.
   - Deduplicates repeated (bench[, procs], config) rows keeping the last entry.
   - Computes per-benchmark ratio as mean(test) / mean(base).
   - Reports relative change as (ratio - 1) * 100% (< 0% speedup, > 0% regression).
+  - Computes 95% non-parametric bootstrap CIs (10,000 resamples) for
+    parallel-ml-bench point estimates and per-core-count geometric means.
 
 Supports emitting CSV, Markdown, or LaTeX (booktabs) tables.
 """
@@ -20,10 +23,16 @@ import io
 import json
 import math
 import os
+import random
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - stdlib fallback
+    np = None  # type: ignore[assignment]
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONFIG_PATH = os.path.join(SCRIPT_DIR, "config.json")
@@ -41,6 +50,8 @@ SUITE_DISPLAY_NAME = {
     "parallel_bench": "parallel-ml-bench",
 }
 
+CI = Tuple[float, float]
+
 
 @dataclass(frozen=True)
 class RunSummary:
@@ -54,14 +65,18 @@ class RunSummary:
     # Single-core: geomean_best == geomean_worst, core counts are None
     geomean_best_pct: float
     geomean_best_cores: Optional[int]
+    geomean_best_ci: Optional[CI]
     geomean_worst_pct: float
     geomean_worst_cores: Optional[int]
+    geomean_worst_ci: Optional[CI]
     best_win_pct: float
     best_win_bench: str
     best_win_cores: Optional[int]
+    best_win_ci: Optional[CI]
     worst_reg_pct: float
     worst_reg_bench: str
     worst_reg_cores: Optional[int]
+    worst_reg_ci: Optional[CI]
 
 
 def _mean(val: Any) -> float:
@@ -77,6 +92,109 @@ def _geomean_pct(ratios: Iterable[float]) -> float:
     if not vals:
         raise ValueError("Cannot compute geomean of empty ratio sequence")
     return (math.exp(sum(math.log(r) for r in vals) / len(vals)) - 1.0) * 100.0
+
+
+def _percentile_sorted(sorted_vals: Sequence[float], pct: float) -> float:
+    n = len(sorted_vals)
+    if n == 1:
+        return sorted_vals[0]
+    pos = (pct / 100.0) * (n - 1)
+    lo = int(math.floor(pos))
+    hi = int(math.ceil(pos))
+    if lo == hi:
+        return sorted_vals[lo]
+    frac = pos - lo
+    return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
+
+
+def _bootstrap_point_ci(
+    test_trials: Any,
+    base_trials: Any,
+    *,
+    n_bootstraps: int = 10000,
+    ci: float = 0.95,
+    seed: int = 42,
+) -> Optional[CI]:
+    if not isinstance(test_trials, list) or not isinstance(base_trials, list):
+        return None
+    if len(test_trials) <= 1 or len(base_trials) <= 1:
+        return None
+
+    alpha_lo = (1.0 - ci) / 2.0 * 100.0
+    alpha_hi = 100.0 - alpha_lo
+
+    if np is not None:
+        t = np.asarray(test_trials, dtype=float)
+        b = np.asarray(base_trials, dtype=float)
+        rng = np.random.default_rng(seed)
+        bt = rng.choice(t, size=(n_bootstraps, len(t)), replace=True).mean(axis=1)
+        bb = rng.choice(b, size=(n_bootstraps, len(b)), replace=True).mean(axis=1)
+        rel = (bt / bb - 1.0) * 100.0
+        return float(np.percentile(rel, alpha_lo)), float(np.percentile(rel, alpha_hi))
+
+    t_vals = [float(x) for x in test_trials]
+    b_vals = [float(x) for x in base_trials]
+    nt, nb = len(t_vals), len(b_vals)
+    rng = random.Random(seed)
+    rels = []
+    for _ in range(n_bootstraps):
+        mt = sum(t_vals[rng.randrange(nt)] for _ in range(nt)) / nt
+        mb = sum(b_vals[rng.randrange(nb)] for _ in range(nb)) / nb
+        rels.append((mt / mb - 1.0) * 100.0)
+    rels.sort()
+    return _percentile_sorted(rels, alpha_lo), _percentile_sorted(rels, alpha_hi)
+
+
+def _bootstrap_geomean_ci(
+    bench_pairs: Sequence[Tuple[Any, Any]],
+    *,
+    n_bootstraps: int = 10000,
+    ci: float = 0.95,
+    seed: int = 42,
+) -> Optional[CI]:
+    """Within-benchmark trial bootstrap for the geometric mean across benchmarks."""
+    if not bench_pairs:
+        return None
+    for t_trials, b_trials in bench_pairs:
+        if (
+            not isinstance(t_trials, list)
+            or not isinstance(b_trials, list)
+            or len(t_trials) <= 1
+            or len(b_trials) <= 1
+        ):
+            return None
+
+    alpha_lo = (1.0 - ci) / 2.0 * 100.0
+    alpha_hi = 100.0 - alpha_lo
+    n_benches = len(bench_pairs)
+
+    if np is not None:
+        rng = np.random.default_rng(seed)
+        log_sum = np.zeros(n_bootstraps, dtype=float)
+        for t_trials, b_trials in bench_pairs:
+            t = np.asarray(t_trials, dtype=float)
+            b = np.asarray(b_trials, dtype=float)
+            bt = rng.choice(t, size=(n_bootstraps, len(t)), replace=True).mean(axis=1)
+            bb = rng.choice(b, size=(n_bootstraps, len(b)), replace=True).mean(axis=1)
+            log_sum += np.log(bt / bb)
+        gm_rel = (np.exp(log_sum / n_benches) - 1.0) * 100.0
+        return (
+            float(np.percentile(gm_rel, alpha_lo)),
+            float(np.percentile(gm_rel, alpha_hi)),
+        )
+
+    rng = random.Random(seed)
+    log_sums = [0.0] * n_bootstraps
+    for t_trials, b_trials in bench_pairs:
+        t_vals = [float(x) for x in t_trials]
+        b_vals = [float(x) for x in b_trials]
+        nt, nb = len(t_vals), len(b_vals)
+        for i in range(n_bootstraps):
+            mt = sum(t_vals[rng.randrange(nt)] for _ in range(nt)) / nt
+            mb = sum(b_vals[rng.randrange(nb)] for _ in range(nb)) / nb
+            log_sums[i] += math.log(mt / mb)
+    gm_rels = sorted((math.exp(s / n_benches) - 1.0) * 100.0 for s in log_sums)
+    return _percentile_sorted(gm_rels, alpha_lo), _percentile_sorted(gm_rels, alpha_hi)
 
 
 def _load_jsonl(data_dir: str, filename: str) -> List[Dict[str, Any]]:
@@ -114,8 +232,12 @@ def summarize_mlton_suite(
     suite: str,
     mode: str,
     setting: str,
+    compute_ci: bool = True,
+    n_bootstraps: int = 10000,
+    seed: int = 42,
     abbrevs: Tuple[str, str] = ("MLton0", "MLton1"),
 ) -> RunSummary:
+    del compute_ci, n_bootstraps, seed  # mlton suite has single aggregate run times
     rows = _load_jsonl(data_dir, filename)
     checksums: Dict[str, set] = defaultdict(set)
     by_bench: Dict[str, Dict[str, Any]] = defaultdict(dict)
@@ -154,14 +276,18 @@ def summarize_mlton_suite(
         is_multicore=False,
         geomean_best_pct=gm,
         geomean_best_cores=None,
+        geomean_best_ci=None,
         geomean_worst_pct=gm,
         geomean_worst_cores=None,
+        geomean_worst_ci=None,
         best_win_pct=rel_by_bench[best_b],
         best_win_bench=best_b,
         best_win_cores=None,
+        best_win_ci=None,
         worst_reg_pct=rel_by_bench[worst_b],
         worst_reg_bench=worst_b,
         worst_reg_cores=None,
+        worst_reg_ci=None,
     )
 
 
@@ -173,6 +299,9 @@ def summarize_parallel_bench_singlecore(
     suite: str,
     mode: str,
     setting: str,
+    compute_ci: bool = True,
+    n_bootstraps: int = 10000,
+    seed: int = 42,
 ) -> RunSummary:
     rows = _load_jsonl(data_dir, filename)
     base_key, test_key = _infer_parallel_configs(rows)
@@ -191,12 +320,15 @@ def summarize_parallel_bench_singlecore(
         by_bench[b][r["config"]] = r.get("test_results_secs")
 
     ratios: List[float] = []
+    pairs: List[Tuple[Any, Any]] = []
     rel_by_bench: Dict[str, float] = {}
-    for b, d in by_bench.items():
+    for b in sorted(by_bench):
+        d = by_bench[b]
         if d.get(base_key) is None or d.get(test_key) is None:
             continue
         ratio = _mean(d[test_key]) / _mean(d[base_key])
         ratios.append(ratio)
+        pairs.append((d[test_key], d[base_key]))
         rel_by_bench[b] = (ratio - 1.0) * 100.0
 
     if not rel_by_bench:
@@ -206,6 +338,32 @@ def summarize_parallel_bench_singlecore(
     best_b = min(rel_by_bench, key=lambda k: rel_by_bench[k])
     worst_b = max(rel_by_bench, key=lambda k: rel_by_bench[k])
     total = SUITE_TOTAL_BENCHMARKS[suite]
+
+    gm_ci = (
+        _bootstrap_geomean_ci(pairs, n_bootstraps=n_bootstraps, seed=seed)
+        if compute_ci
+        else None
+    )
+    best_ci = (
+        _bootstrap_point_ci(
+            by_bench[best_b][test_key],
+            by_bench[best_b][base_key],
+            n_bootstraps=n_bootstraps,
+            seed=seed,
+        )
+        if compute_ci
+        else None
+    )
+    worst_ci = (
+        _bootstrap_point_ci(
+            by_bench[worst_b][test_key],
+            by_bench[worst_b][base_key],
+            n_bootstraps=n_bootstraps,
+            seed=seed,
+        )
+        if compute_ci
+        else None
+    )
 
     return RunSummary(
         compiler=compiler,
@@ -217,14 +375,18 @@ def summarize_parallel_bench_singlecore(
         is_multicore=False,
         geomean_best_pct=gm,
         geomean_best_cores=None,
+        geomean_best_ci=gm_ci,
         geomean_worst_pct=gm,
         geomean_worst_cores=None,
+        geomean_worst_ci=gm_ci,
         best_win_pct=rel_by_bench[best_b],
         best_win_bench=best_b,
         best_win_cores=None,
+        best_win_ci=best_ci,
         worst_reg_pct=rel_by_bench[worst_b],
         worst_reg_bench=worst_b,
         worst_reg_cores=None,
+        worst_reg_ci=worst_ci,
     )
 
 
@@ -236,6 +398,9 @@ def summarize_parallel_bench_multicore(
     suite: str,
     mode: str,
     setting: str,
+    compute_ci: bool = True,
+    n_bootstraps: int = 10000,
+    seed: int = 42,
 ) -> RunSummary:
     rows = _load_jsonl(data_dir, filename)
     checksums: Dict[str, set] = defaultdict(set)
@@ -255,16 +420,19 @@ def summarize_parallel_bench_multicore(
         by_bp[(r["bench"], int(r["procs"]))][r["config"]] = r.get("test_results_secs")
 
     ratios_by_proc: Dict[int, List[float]] = defaultdict(list)
-    all_points: List[Tuple[float, str, int]] = []
+    pairs_by_proc: Dict[int, List[Tuple[Any, Any]]] = defaultdict(list)
+    all_points: List[Tuple[float, str, int, Any, Any]] = []
     impacted_benches: set = set()
 
-    for (b, procs), d in by_bp.items():
+    for b, procs in sorted(by_bp):
+        d = by_bp[(b, procs)]
         if d.get(base_key) is None or d.get(test_key) is None:
             continue
         ratio = _mean(d[test_key]) / _mean(d[base_key])
         rel = (ratio - 1.0) * 100.0
         ratios_by_proc[procs].append(ratio)
-        all_points.append((rel, b, procs))
+        pairs_by_proc[procs].append((d[test_key], d[base_key]))
+        all_points.append((rel, b, procs, d[test_key], d[base_key]))
         impacted_benches.add(b)
 
     if not all_points:
@@ -277,6 +445,35 @@ def summarize_parallel_bench_multicore(
     worst_pt = max(all_points, key=lambda x: x[0])
     total = SUITE_TOTAL_BENCHMARKS[suite]
 
+    gm_best_ci = (
+        _bootstrap_geomean_ci(
+            pairs_by_proc[best_gm_p], n_bootstraps=n_bootstraps, seed=seed
+        )
+        if compute_ci
+        else None
+    )
+    gm_worst_ci = (
+        _bootstrap_geomean_ci(
+            pairs_by_proc[worst_gm_p], n_bootstraps=n_bootstraps, seed=seed
+        )
+        if compute_ci
+        else None
+    )
+    best_ci = (
+        _bootstrap_point_ci(
+            best_pt[3], best_pt[4], n_bootstraps=n_bootstraps, seed=seed
+        )
+        if compute_ci
+        else None
+    )
+    worst_ci = (
+        _bootstrap_point_ci(
+            worst_pt[3], worst_pt[4], n_bootstraps=n_bootstraps, seed=seed
+        )
+        if compute_ci
+        else None
+    )
+
     return RunSummary(
         compiler=compiler,
         suite=SUITE_DISPLAY_NAME[suite],
@@ -287,19 +484,28 @@ def summarize_parallel_bench_multicore(
         is_multicore=True,
         geomean_best_pct=gm_by_proc[best_gm_p],
         geomean_best_cores=best_gm_p,
+        geomean_best_ci=gm_best_ci,
         geomean_worst_pct=gm_by_proc[worst_gm_p],
         geomean_worst_cores=worst_gm_p,
+        geomean_worst_ci=gm_worst_ci,
         best_win_pct=best_pt[0],
         best_win_bench=best_pt[1],
         best_win_cores=best_pt[2],
+        best_win_ci=best_ci,
         worst_reg_pct=worst_pt[0],
         worst_reg_bench=worst_pt[1],
         worst_reg_cores=worst_pt[2],
+        worst_reg_ci=worst_ci,
     )
 
 
 def build_preflatten_rows(
-    config: Dict[str, Any], data_dir: str
+    config: Dict[str, Any],
+    data_dir: str,
+    *,
+    compute_ci: bool = True,
+    n_bootstraps: int = 10000,
+    seed: int = 42,
 ) -> List[RunSummary]:
     """Build the 12-row PreFlatten summary table (default vs chunkify_one)."""
     spec = [
@@ -329,13 +535,21 @@ def build_preflatten_rows(
                 suite=suite,
                 mode=mode,
                 setting=setting,
+                compute_ci=compute_ci,
+                n_bootstraps=n_bootstraps,
+                seed=seed,
             )
         )
     return summaries
 
 
 def build_shallowflatten_rows(
-    config: Dict[str, Any], data_dir: str
+    config: Dict[str, Any],
+    data_dir: str,
+    *,
+    compute_ci: bool = True,
+    n_bootstraps: int = 10000,
+    seed: int = 42,
 ) -> List[RunSummary]:
     """Build the ShallowFlatten summary table (aos vs soa; default vs sync_gc)."""
     spec = [
@@ -361,6 +575,9 @@ def build_shallowflatten_rows(
                 suite=suite,
                 mode=mode,
                 setting=setting,
+                compute_ci=compute_ci,
+                n_bootstraps=n_bootstraps,
+                seed=seed,
             )
         )
     return summaries
@@ -370,22 +587,37 @@ def _fmt_pct(val: float, precision: int) -> str:
     return f"{val:+.{precision}f}%"
 
 
-def _fmt_geomean_plain(row: RunSummary, precision: int) -> str:
+def _fmt_ci_plain(ci: Optional[CI], precision: int) -> str:
+    if ci is None:
+        return ""
+    return f" [{ci[0]:+.{precision}f}, {ci[1]:+.{precision}f}]"
+
+
+def _fmt_geomean_plain(row: RunSummary, precision: int, show_ci: bool) -> str:
     if not row.is_multicore:
-        return _fmt_pct(row.geomean_best_pct, precision)
+        ci_s = _fmt_ci_plain(row.geomean_best_ci, precision) if show_ci else ""
+        return f"{_fmt_pct(row.geomean_best_pct, precision)}{ci_s}"
+    b_ci = _fmt_ci_plain(row.geomean_best_ci, precision) if show_ci else ""
+    w_ci = _fmt_ci_plain(row.geomean_worst_ci, precision) if show_ci else ""
     return (
-        f"{_fmt_pct(row.geomean_best_pct, precision)} (@{row.geomean_best_cores}c)"
+        f"{_fmt_pct(row.geomean_best_pct, precision)}{b_ci} (@{row.geomean_best_cores}c)"
         f" to "
-        f"{_fmt_pct(row.geomean_worst_pct, precision)} (@{row.geomean_worst_cores}c)"
+        f"{_fmt_pct(row.geomean_worst_pct, precision)}{w_ci} (@{row.geomean_worst_cores}c)"
     )
 
 
 def _fmt_extremum_plain(
-    pct: float, bench: str, cores: Optional[int], precision: int
+    pct: float,
+    bench: str,
+    cores: Optional[int],
+    ci: Optional[CI],
+    precision: int,
+    show_ci: bool,
 ) -> str:
+    ci_s = _fmt_ci_plain(ci, precision) if show_ci else ""
     if cores is None:
-        return f"{_fmt_pct(pct, precision)} ({bench})"
-    return f"{_fmt_pct(pct, precision)} ({bench} @{cores}c)"
+        return f"{_fmt_pct(pct, precision)}{ci_s} ({bench})"
+    return f"{_fmt_pct(pct, precision)}{ci_s} ({bench} @{cores}c)"
 
 
 def _latex_escape(text: str) -> str:
@@ -402,9 +634,26 @@ def _fmt_pct_latex(val: float, precision: int) -> str:
     return f"{val:+.{precision}f}\\%"
 
 
-def _fmt_geomean_latex(row: RunSummary, precision: int) -> str:
+def _fmt_ci_latex(ci: Optional[CI], precision: int) -> str:
+    if ci is None:
+        return ""
+    return f" {{\\scriptsize[{ci[0]:+.{precision}f}, {ci[1]:+.{precision}f}]}}"
+
+
+def _stack_latex(line1: str, line2: str) -> str:
+    return f"\\begin{{tabular}}[t]{{@{{}}l@{{}}}}{line1}\\\\[-2pt]{line2}\\end{{tabular}}"
+
+
+def _fmt_geomean_latex(row: RunSummary, precision: int, show_ci: bool) -> str:
     if not row.is_multicore:
-        return _fmt_pct_latex(row.geomean_best_pct, precision)
+        ci_s = _fmt_ci_latex(row.geomean_best_ci, precision) if show_ci else ""
+        return f"{_fmt_pct_latex(row.geomean_best_pct, precision)}{ci_s}"
+    b_ci = _fmt_ci_latex(row.geomean_best_ci, precision) if show_ci else ""
+    w_ci = _fmt_ci_latex(row.geomean_worst_ci, precision) if show_ci else ""
+    line1 = f"{_fmt_pct_latex(row.geomean_best_pct, precision)}{b_ci} ({row.geomean_best_cores}c)"
+    line2 = f"to {_fmt_pct_latex(row.geomean_worst_pct, precision)}{w_ci} ({row.geomean_worst_cores}c)"
+    if show_ci:
+        return _stack_latex(line1, line2)
     return (
         f"{_fmt_pct_latex(row.geomean_best_pct, precision)} ({row.geomean_best_cores}c)"
         f" -- "
@@ -413,17 +662,29 @@ def _fmt_geomean_latex(row: RunSummary, precision: int) -> str:
 
 
 def _fmt_extremum_latex(
-    pct: float, bench: str, cores: Optional[int], precision: int
+    pct: float,
+    bench: str,
+    cores: Optional[int],
+    ci: Optional[CI],
+    precision: int,
+    show_ci: bool,
 ) -> str:
     b = f"\\texttt{{{_latex_escape(bench)}}}"
-    if cores is None:
-        return f"{_fmt_pct_latex(pct, precision)} ({b})"
-    return f"{_fmt_pct_latex(pct, precision)} ({b}, {cores}c)"
+    loc = f"({b})" if cores is None else f"({b}, {cores}c)"
+    if show_ci and ci is not None:
+        return _stack_latex(
+            f"{_fmt_pct_latex(pct, precision)}{_fmt_ci_latex(ci, precision)}",
+            loc,
+        )
+    return f"{_fmt_pct_latex(pct, precision)} {loc}"
 
 
-def render_csv(rows: Sequence[RunSummary], precision: int = 2) -> str:
+def render_csv(
+    rows: Sequence[RunSummary], precision: int = 1, show_ci: bool = True
+) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf, lineterminator="\n")
+    ci_hdr = " [95% CI]" if show_ci else ""
     writer.writerow(
         [
             "Compiler",
@@ -431,9 +692,9 @@ def render_csv(rows: Sequence[RunSummary], precision: int = 2) -> str:
             "Mode",
             "Setting",
             "Impacted",
-            "Geomean (%)",
-            "Best Win (%)",
-            "Worst Regression (%)",
+            f"Geomean (%){ci_hdr}",
+            f"Best Win (%){ci_hdr}",
+            f"Worst Regression (%){ci_hdr}",
         ]
     )
     for r in rows:
@@ -444,37 +705,77 @@ def render_csv(rows: Sequence[RunSummary], precision: int = 2) -> str:
                 r.mode,
                 r.setting,
                 f"{r.impacted}/{r.total}",
-                _fmt_geomean_plain(r, precision),
-                _fmt_extremum_plain(r.best_win_pct, r.best_win_bench, r.best_win_cores, precision),
-                _fmt_extremum_plain(r.worst_reg_pct, r.worst_reg_bench, r.worst_reg_cores, precision),
+                _fmt_geomean_plain(r, precision, show_ci),
+                _fmt_extremum_plain(
+                    r.best_win_pct,
+                    r.best_win_bench,
+                    r.best_win_cores,
+                    r.best_win_ci,
+                    precision,
+                    show_ci,
+                ),
+                _fmt_extremum_plain(
+                    r.worst_reg_pct,
+                    r.worst_reg_bench,
+                    r.worst_reg_cores,
+                    r.worst_reg_ci,
+                    precision,
+                    show_ci,
+                ),
             ]
         )
     return buf.getvalue()
 
 
-def render_markdown(rows: Sequence[RunSummary], precision: int = 2) -> str:
+def render_markdown(
+    rows: Sequence[RunSummary], precision: int = 1, show_ci: bool = True
+) -> str:
+    ci_hdr = " `[95% CI]`" if show_ci else ""
     lines = [
-        "| Compiler | Suite | Mode | Setting | Impacted | Geomean $\\Delta\\%$ | Best Win $\\Delta\\%$ | Worst Regression $\\Delta\\%$ |",
+        f"| Compiler | Suite | Mode | Setting | Impacted | Geomean $\\Delta\\%${ci_hdr} | Best Win $\\Delta\\%${ci_hdr} | Worst Regression $\\Delta\\%${ci_hdr} |",
         "| :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |",
     ]
     for r in rows:
         setting_md = f"`{r.setting}`" if r.setting != "default" else r.setting
-        best_bench = f"`{r.best_win_bench}`"
-        worst_bench = f"`{r.worst_reg_bench}`"
-        best_str = (
-            f"{_fmt_pct(r.best_win_pct, precision)} ({best_bench})"
-            if r.best_win_cores is None
-            else f"{_fmt_pct(r.best_win_pct, precision)} ({best_bench} @ {r.best_win_cores}c)"
-        )
-        worst_str = (
-            f"{_fmt_pct(r.worst_reg_pct, precision)} ({worst_bench})"
-            if r.worst_reg_cores is None
-            else f"{_fmt_pct(r.worst_reg_pct, precision)} ({worst_bench} @ {r.worst_reg_cores}c)"
-        )
+        if not r.is_multicore:
+            gm_ci = (
+                f" `[{r.geomean_best_ci[0]:+.{precision}f}, {r.geomean_best_ci[1]:+.{precision}f}]`"
+                if show_ci and r.geomean_best_ci is not None
+                else ""
+            )
+            gm_md = f"{_fmt_pct(r.geomean_best_pct, precision)}{gm_ci}"
+        else:
+            b_ci = (
+                f" `[{r.geomean_best_ci[0]:+.{precision}f}, {r.geomean_best_ci[1]:+.{precision}f}]`"
+                if show_ci and r.geomean_best_ci is not None
+                else ""
+            )
+            w_ci = (
+                f" `[{r.geomean_worst_ci[0]:+.{precision}f}, {r.geomean_worst_ci[1]:+.{precision}f}]`"
+                if show_ci and r.geomean_worst_ci is not None
+                else ""
+            )
+            gm_md = (
+                f"{_fmt_pct(r.geomean_best_pct, precision)}{b_ci} (@{r.geomean_best_cores}c)"
+                f"<br>to "
+                f"{_fmt_pct(r.geomean_worst_pct, precision)}{w_ci} (@{r.geomean_worst_cores}c)"
+            )
+
+        def _md_ext(pct: float, bench: str, cores: Optional[int], ci: Optional[CI]) -> str:
+            ci_s = (
+                f" `[{ci[0]:+.{precision}f}, {ci[1]:+.{precision}f}]`"
+                if show_ci and ci is not None
+                else ""
+            )
+            loc = f"(`{bench}`)" if cores is None else f"(`{bench}` @ {cores}c)"
+            sep = "<br>" if (show_ci and ci is not None and cores is not None) else " "
+            return f"{_fmt_pct(pct, precision)}{ci_s}{sep}{loc}"
+
         lines.append(
             f"| {r.compiler} | `{r.suite}` | `{r.mode}` | {setting_md} "
-            f"| {r.impacted}/{r.total} | {_fmt_geomean_plain(r, precision)} "
-            f"| {best_str} | {worst_str} |"
+            f"| {r.impacted}/{r.total} | {gm_md} "
+            f"| {_md_ext(r.best_win_pct, r.best_win_bench, r.best_win_cores, r.best_win_ci)} "
+            f"| {_md_ext(r.worst_reg_pct, r.worst_reg_bench, r.worst_reg_cores, r.worst_reg_ci)} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -484,18 +785,32 @@ def render_latex(
     *,
     caption: str,
     label: str,
-    precision: int = 2,
+    precision: int = 1,
+    show_ci: bool = True,
+    n_bootstraps: int = 10000,
 ) -> str:
+    full_caption = caption
+    if show_ci:
+        full_caption += (
+            f" Brackets show 95\\% bootstrap confidence intervals ({n_bootstraps:,} resamples);"
+            " the \\texttt{mlton} suite reports single aggregate timings without per-trial CIs."
+        )
+    ci_hdr = " [95\\% CI]" if show_ci else ""
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
         "  \\footnotesize",
-        f"  \\caption{{{caption}}}",
+        f"  \\caption{{{full_caption}}}",
         f"  \\label{{{label}}}",
         "  \\resizebox{\\textwidth}{!}{%",
         "  \\begin{tabular}{llllclll}",
         "    \\toprule",
-        "    \\textbf{Compiler} & \\textbf{Suite} & \\textbf{Mode} & \\textbf{Setting} & \\textbf{Impacted} & \\textbf{Geomean $\\Delta\\%$} & \\textbf{Best Win $\\Delta\\%$} & \\textbf{Worst Regression $\\Delta\\%$} \\\\",
+        (
+            "    \\textbf{Compiler} & \\textbf{Suite} & \\textbf{Mode} & \\textbf{Setting} & \\textbf{Impacted}"
+            f" & \\textbf{{Geomean $\\Delta\\%${ci_hdr}}}"
+            f" & \\textbf{{Best Win $\\Delta\\%${ci_hdr}}}"
+            f" & \\textbf{{Worst Regression $\\Delta\\%${ci_hdr}}} \\\\"
+        ),
         "    \\midrule",
     ]
 
@@ -520,12 +835,22 @@ def render_latex(
                     f"\\texttt{{{_latex_escape(r.mode)}}}",
                     setting_tex,
                     f"{r.impacted}/{r.total}",
-                    _fmt_geomean_latex(r, precision),
+                    _fmt_geomean_latex(r, precision, show_ci),
                     _fmt_extremum_latex(
-                        r.best_win_pct, r.best_win_bench, r.best_win_cores, precision
+                        r.best_win_pct,
+                        r.best_win_bench,
+                        r.best_win_cores,
+                        r.best_win_ci,
+                        precision,
+                        show_ci,
                     ),
                     _fmt_extremum_latex(
-                        r.worst_reg_pct, r.worst_reg_bench, r.worst_reg_cores, precision
+                        r.worst_reg_pct,
+                        r.worst_reg_bench,
+                        r.worst_reg_cores,
+                        r.worst_reg_ci,
+                        precision,
+                        show_ci,
                     ),
                 ]
             )
@@ -543,7 +868,7 @@ def render_latex(
     return "\n".join(lines) + "\n"
 
 
-TABLE_BUILDERS: Dict[str, Tuple[Callable[[Dict[str, Any], str], List[RunSummary]], str, str]] = {
+TABLE_BUILDERS: Dict[str, Tuple[Callable[..., List[RunSummary]], str, str]] = {
     "preflatten": (
         build_preflatten_rows,
         "Summary of \\texttt{PreFlatten} run-time results ($(\\text{test}/\\text{base} - 1) \\times 100\\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\\}$ cores.",
@@ -574,10 +899,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Output format (default: csv).",
     )
     parser.add_argument(
+        "--ci",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Include inline 95%% bootstrap confidence intervals (default: enabled; use --no-ci to omit).",
+    )
+    parser.add_argument(
+        "--n-bootstraps",
+        type=int,
+        default=10000,
+        help="Number of bootstrap resamples for 95%% CIs (default: 10000).",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Random seed for bootstrap resampling (default: 42).",
+    )
+    parser.add_argument(
         "--precision",
         type=int,
-        default=2,
-        help="Number of decimal places for percentages (default: 2).",
+        default=None,
+        help="Decimal places for percentages (default: 1 with --ci, 2 with --no-ci).",
     )
     parser.add_argument(
         "--config",
@@ -596,18 +939,33 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    precision = args.precision if args.precision is not None else (1 if args.ci else 2)
+
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
 
     builder, caption, label = TABLE_BUILDERS[args.table]
-    rows = builder(config, args.data_dir)
+    rows = builder(
+        config,
+        args.data_dir,
+        compute_ci=args.ci,
+        n_bootstraps=args.n_bootstraps,
+        seed=args.seed,
+    )
 
     if args.format == "csv":
-        out = render_csv(rows, precision=args.precision)
+        out = render_csv(rows, precision=precision, show_ci=args.ci)
     elif args.format == "markdown":
-        out = render_markdown(rows, precision=args.precision)
+        out = render_markdown(rows, precision=precision, show_ci=args.ci)
     elif args.format == "latex":
-        out = render_latex(rows, caption=caption, label=label, precision=args.precision)
+        out = render_latex(
+            rows,
+            caption=caption,
+            label=label,
+            precision=precision,
+            show_ci=args.ci,
+            n_bootstraps=args.n_bootstraps,
+        )
     else:
         raise AssertionError(f"Unhandled format: {args.format}")
 
