@@ -44,6 +44,8 @@ High-level structure using two single-page, **runtime-only** 3-subfigure composi
 ![MLton / parallel-ml-bench default runtime](eval_options/charts/tuple_default_pbench_mlton_run_vert.png)
 
 **(c) MPL / `parallel-ml-bench` (21/34 impacted — geomean across cores + per-benchmark spread)**
+> **Reading the per-benchmark spread plot:** Each benchmark is measured across 10 core counts (`1, 2, 4, 8, 16, 32, 64, 80, 128, 160`). The **dot** is its geometric mean across all 10 core counts, the **shaded box** is the **interquartile range (IQR)** — the middle 50% of core counts (25th to 75th percentile, filtering out extreme single-core-count spikes) — and the **whiskers** span the full min–max range across core counts. A box sitting cleanly off zero (`bfs`, `delaunay`) signals a consistent cross-core shift, whereas a box near zero with long whiskers (`tokens`, `msort-strings`) signals an isolated spike on 1–2 core counts.
+
 ![MPL / parallel-ml-bench default runtime summary](eval_options/charts/tuple_default_mpl_run_summary.png)
 
 ---
