@@ -736,7 +736,7 @@ def render_markdown(
         "| :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |",
     ]
     for r in rows:
-        setting_md = f"`{r.setting}`" if r.setting != "default" else r.setting
+        setting_md = f"`{r.setting}`"
         if not r.is_multicore:
             gm_ci = (
                 f" `[{r.geomean_best_ci[0]:+.{precision}f}, {r.geomean_best_ci[1]:+.{precision}f}]`"
@@ -821,11 +821,7 @@ def render_latex(
             lines.append("    \\midrule")
         prev_group = group
 
-        setting_tex = (
-            f"\\texttt{{{_latex_escape(r.setting)}}}"
-            if r.setting != "default"
-            else _latex_escape(r.setting)
-        )
+        setting_tex = f"\\texttt{{{_latex_escape(r.setting)}}}"
         lines.append(
             "    "
             + " & ".join(
