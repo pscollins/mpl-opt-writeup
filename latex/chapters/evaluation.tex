@@ -1624,14 +1624,34 @@ with the rest of the document)
 \cref{fig:measure_shuffled_cycles} shows measured CPU time as a function of the
 choice of random seed (with seed 0 corresponding to the default ordering), and
 \cref{tab:compare_shuffled_cycles} shows the same best-to-worst percentage
-increase in this metric as in \cref{tab:compare_o1_cycles}.
+increase in this metric as in \cref{tab:compare_o1_cycles}. Under \texttt{O1},
+we see broadly the same results as for the \texttt{-fpatchable-function-entry}
+experiments -- large performance swings (here, 41.5\% vs 56\% above). For the
+measured benchmarks, we see that \textt{O1\_align} largely resolves the measured
+regressons, reducing the worst-observed case to 7.7\%. Unlike the
+\texttt{-fpatchable-function-entry} experiments, these regressions are not
+completely resolved at higher optimization levels, with \texttt{O2} and
+\textt{O3} still showing worst-case swings of 5\% and 7.5\%, respectively.
+\cref{tab:compare_shuffled_insts} shows the best-to-worst swings for executed
+instructions (as in \cref{tab:compare_o1_insts}) -- here, we see near-0 swings
+across most benchmarks in most configurations (suggesting code alignment
+effects), except for \texttt{checksum}, which exhibits swings of 9\% at
+\textt{O1} that is eliminated at \texttt{O2} and above (suggesting a missed
+fallthrough optimization).
 
 
 TODO(agy): fig measured shuffled cycles show the data from o1 codegen permute
 sweep, but with the formatting matching the chart above (e.g. \%s, and let's
 stick to the same order for consistency)
 
-\hl{TODO: would be nice to rerun to see if the dense matmul was just unlucky}
+TODO(agy) fig compare shuffled cycles is for the shuffled block experiment data,
+following the same structureas fig compare o1 cycles
+
+TODO(agy) fig compare shuffled insts is for the shuffled block instruction sweep
+data, like fig compare o1 insts
+
+\hl{TODO: NEED TO RERUN DENSE MATMUL! ASSUMING HERE THAT IT WAS JUST UNLUCKY AND
+  NOT MENTIONING IN THE TEXT}
 
 %% we should see similar
 %% alignment effects as in the \texttt{-fpatchable-function-entry} experiment;
