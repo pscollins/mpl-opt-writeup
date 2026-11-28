@@ -112,8 +112,19 @@ physical cores, while 128 and 160 exercise SMT hyperthreading.
 
 
 \section{Summary}
+In the following sections, we will provide deep-dives into selected benchmarks
+in each condition under test, which will justify the choice of the following
+configurations. Here, we provide data for:
+\begin{itemize}
+\item default: the stock settings described in \cref{sec:methodology}
+\item \texttt{chunkify\_one}: like default, but with the \texttt{Chunkify} pass
+  set to merge all generated code into a single C-function chunk (see \cref{sec:TODO})
 
-In the following sections, we will 
+\item \texttt{sync\_gc} (MPL-only): inserts a synchronous GC pause at the start
+  of each benchmark iteration, with GC otherwise disabled
+
+\end{itemize}
+
 
 \hl{TODO: fill in summary of results}
 
