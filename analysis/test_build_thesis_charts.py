@@ -8,7 +8,10 @@ from build_thesis_charts import (
     compute_trellis_ylim,
     latex_escape_text,
     plot_mlton_shared,
+    plot_mpl_run_dots,
     plot_parallel_bench_mlton_shared,
+    plot_runtime_compare_vert,
+    plot_runtime_vert,
     plot_thesis_mpl_summary,
     plot_thesis_trellis,
     plot_thesis_trial_scatter,
@@ -130,4 +133,69 @@ def test_process_thesis_config_isolates_subdirectory(tmp_path):
 
     assert sentinel.read_text(encoding="utf-8") == "UNCHANGED"
     assert (charts_dir / "thesis" / "tuple_mlton_shared.pdf").exists()
+    assert (charts_dir / "thesis" / "tuple_default_mlton_run_vert.pdf").exists()
     assert THESIS_TEXTWIDTH_IN == 6.50
+
+
+def test_option1_runtime_vert_and_mpl_dots(tmp_path):
+    mlton_df = pd.DataFrame({
+        "bench": ["b1", "b1", "b2", "b2", "b3", "b3"],
+        "compilerAbbrev": ["MLton0", "MLton1"] * 3,
+        "runTime": [10.0, 9.5, 10.0, 10.3, 10.0, 9.9],
+        "compileTime": [5.0, 5.1, 5.0, 5.2, 5.0, 5.0],
+        "binarySize": [100, 102, 100, 101, 100, 100],
+        "binaryChecksum": ["h0", "h1"] * 3,
+    })
+    plot_runtime_vert(mlton_df, suite="mlton", out_filename="tuple_default_mlton_run_vert", out_dir=str(tmp_path))
+    assert (tmp_path / "tuple_default_mlton_run_vert.pdf").stat().st_size > 0
+
+    par_df = pd.DataFrame({
+        "bench": ["p1", "p1", "p2", "p2"],
+        "procs": [1, 1, 1, 1],
+        "config": ["mlton-baseline", "mlton-opt", "mlton-baseline", "mlton-opt"],
+        "test_results_secs": [[1.0, 1.1, 1.05], [0.9, 0.95, 0.92], [2.0, 2.1, 2.05], [2.2, 2.3, 2.25]],
+        "binary_bytes": [1000, 1020, 2000, 1980],
+        "binary_md5": ["m0", "m1", "m2", "m3"],
+    })
+    plot_runtime_vert(par_df, suite="parallel_bench", out_filename="tuple_default_pbench_mlton_run_vert", out_dir=str(tmp_path))
+    assert (tmp_path / "tuple_default_pbench_mlton_run_vert.pdf").stat().st_size > 0
+
+    rows = []
+    for b in ["bfs", "delaunay", "quickhull"]:
+        for p in [1, 4, 16, 80, 160]:
+            rows.append({
+                "bench": b,
+                "procs": p,
+                "config": "mpl-baseline",
+                "test_results_secs": [1.0, 1.02, 0.99],
+                "binary_bytes": 10000,
+                "binary_md5": f"{b}_base",
+            })
+            rows.append({
+                "bench": b,
+                "procs": p,
+                "config": "mpl-opt",
+                "test_results_secs": [0.95, 0.97, 0.96] if b == "bfs" else [1.05, 1.07, 1.04],
+                "binary_bytes": 10050,
+                "binary_md5": f"{b}_opt",
+            })
+    mpl_df = pd.DataFrame(rows)
+    plot_mpl_run_dots(mpl_df, out_filename="tuple_default_mpl_run_dots", out_dir=str(tmp_path))
+    assert (tmp_path / "tuple_default_mpl_run_dots.pdf").stat().st_size > 0
+
+    cfg_path = tmp_path / "m_default.jsonl"
+    mlton_df.to_json(cfg_path, orient="records", lines=True)
+    cfg = {
+        "mlton_benchmarks_mlton_vs_mlton": {
+            "compiler": "mlton",
+            "suite": "mlton",
+            "tuple": str(cfg_path),
+            "tuple_chunkify_one": str(cfg_path),
+        }
+    }
+    specs = [
+        {"series_name": "Default", "series_path": "mlton_benchmarks_mlton_vs_mlton.tuple"},
+        {"series_name": "`-chunkify one`", "series_path": "mlton_benchmarks_mlton_vs_mlton.tuple_chunkify_one"},
+    ]
+    plot_runtime_compare_vert(specs, config=cfg, out_filename="tuple_controls_mlton_run_vert", out_dir=str(tmp_path), suite="mlton")
+    assert (tmp_path / "tuple_controls_mlton_run_vert.pdf").stat().st_size > 0

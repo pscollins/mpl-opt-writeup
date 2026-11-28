@@ -10,6 +10,9 @@ import os
 import re
 import sys
 
+import matplotlib.cm as cm
+import matplotlib.colors as mcolors
+import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 import numpy as np
@@ -1348,6 +1351,447 @@ def plot_thesis_compare_bars(series_specs, config: dict, values: str, out_filena
         _save_pdf(fig, out_dir, out_filename)
 
 
+def _signed_pct_formatter(span: float):
+    """Format percent ticks with explicit +/- signs (0% unsigned) for compact runtime axes."""
+    decimals = 0 if span >= 12.0 else 1
+
+    def _fmt(x, _pos):
+        if abs(x) < 1e-9:
+            return r"0\%" if decimals == 0 else r"0.0\%"
+        return fr"{x:+.{decimals}f}\%"
+
+    return ticker.FuncFormatter(_fmt)
+
+
+def _apply_vert_bench_xticklabels(ax, benches, tilted: bool = False):
+    """Format vertical/tilted benchmark tick labels cleanly, shrinking long names slightly."""
+    n_b = len(benches)
+    ax.set_xticks(np.arange(n_b))
+    labels = [latex_bench_label(b) for b in benches]
+    if tilted:
+        ax.set_xticklabels(labels, rotation=25, ha="right", rotation_mode="anchor", fontsize=7.6)
+        long_fs = 6.2
+    else:
+        base_fs = 7.4 if n_b <= 22 else 6.8
+        long_fs = 5.9 if n_b <= 22 else 5.5
+        ax.set_xticklabels(labels, rotation=90, ha="center", va="top", fontsize=base_fs)
+    for tick_lbl, b in zip(ax.get_xticklabels(), benches):
+        if len(b) >= 15:
+            tick_lbl.set_fontsize(long_fs)
+
+
+def _extract_mlton_runtime_series(df, abbrevs=("MLton0", "MLton1"), use_new_analysis_style=USE_NEW_ANALYSIS_STYLE):
+    """Extract impacted-benchmark relative runtime change (%) and geomean for the MLton suite."""
+    filtered = df[df.groupby("bench")["binaryChecksum"].transform("nunique") > 1]
+    if filtered.empty:
+        return None
+    piv = filtered.pivot(index="bench", columns="compilerAbbrev", values="runTime").dropna(subset=[abbrevs[0], abbrevs[1]])
+    if piv.empty:
+        return None
+    if use_new_analysis_style:
+        abs_ratio = piv.apply(lambda r: np.mean(r[abbrevs[1]]) / np.mean(r[abbrevs[0]]), axis=1)
+    else:
+        abs_ratio = piv[abbrevs[1]] / piv[abbrevs[0]]
+    rel_pct = (abs_ratio - 1.0) * 100.0
+    geomean_pct = (np.exp(np.mean(np.log(abs_ratio.dropna()))) - 1.0) * 100.0
+    res_df = pd.DataFrame({
+        "bench": piv.index,
+        "relative_pct": rel_pct.to_numpy(dtype=float),
+        "err_minus_pct": np.zeros(len(piv), dtype=float),
+        "err_plus_pct": np.zeros(len(piv), dtype=float),
+    }).set_index("bench")
+    return res_df, float(geomean_pct)
+
+
+def plot_runtime_vert(
+    df,
+    suite: str,
+    out_filename: str,
+    out_dir: str,
+    abbrevs=None,
+    use_new_analysis_style=USE_NEW_ANALYSIS_STYLE,
+):
+    """Plot compact single-series vertical bar chart of runtime change (%) for Option 1 composites."""
+    if suite == "mlton":
+        extracted = _extract_mlton_runtime_series(
+            df,
+            abbrevs=abbrevs or ("MLton0", "MLton1"),
+            use_new_analysis_style=use_new_analysis_style,
+        )
+        show_err = False
+    else:
+        extracted = _extract_parallel_metric_series(
+            df,
+            "test_results_secs",
+            abbrevs=abbrevs,
+            use_new_analysis_style=use_new_analysis_style,
+        )
+        show_err = True
+
+    if extracted is None:
+        return
+    res_df, geomean_pct = extracted
+    if res_df.empty:
+        return
+
+    res_df = res_df.assign(_bench=res_df.index).sort_values(["relative_pct", "_bench"]).drop(columns=["_bench"])
+    benches = list(res_df.index)
+    n_b = len(benches)
+    vals = res_df["relative_pct"].to_numpy(dtype=float)
+    em = res_df["err_minus_pct"].to_numpy(dtype=float) if show_err else np.zeros(n_b)
+    ep = res_df["err_plus_pct"].to_numpy(dtype=float) if show_err else np.zeros(n_b)
+    los = vals - em
+    his = vals + ep
+
+    tilted = (suite == "mlton" and n_b <= 9)
+    if tilted:
+        fig_h = 1.85
+    elif suite == "mlton":
+        fig_h = 2.00
+    else:
+        fig_h = 2.05
+
+    bar_w = 0.45 if n_b <= 3 else (0.62 if n_b <= 9 else (0.66 if n_b <= 16 else 0.72))
+    ylim_lo, ylim_hi = compute_bar_clip_bounds(vals, los, his)
+    span = max(1e-6, ylim_hi - ylim_lo)
+
+    with plt.rc_context(THESIS_RC):
+        fig, ax = plt.subplots(1, 1, figsize=(THESIS_TEXTWIDTH_IN, fig_h), layout="constrained")
+        x = np.arange(n_b, dtype=float)
+        margin = 0.025 * span
+        draw_vals = np.clip(vals, ylim_lo + margin, ylim_hi - margin)
+
+        ax.bar(
+            x,
+            draw_vals,
+            width=bar_w,
+            color="tab:blue",
+            edgecolor="black",
+            linewidth=0.45,
+            alpha=0.88,
+            zorder=3,
+        )
+
+        has_err = show_err and (np.any(em > 0) or np.any(ep > 0))
+        if has_err:
+            cap_w = min(0.24, bar_w * 0.36)
+            for idx in range(n_b):
+                v = vals[idx]
+                if not np.isfinite(v):
+                    continue
+                if em[idx] <= 0 and ep[idx] <= 0:
+                    continue
+                lo_c = max(los[idx], ylim_lo + 0.015 * span)
+                hi_c = min(his[idx], ylim_hi - 0.015 * span)
+                ax.plot([x[idx], x[idx]], [lo_c, hi_c], color="0.15", linewidth=0.8, zorder=5)
+                if los[idx] >= ylim_lo + 0.015 * span:
+                    ax.plot([x[idx] - cap_w / 2.0, x[idx] + cap_w / 2.0], [los[idx], los[idx]], color="0.15", linewidth=0.8, zorder=5)
+                else:
+                    ax.plot(x[idx], ylim_lo + 0.015 * span, marker="v", color="0.15", markersize=3.0, zorder=6)
+                if his[idx] <= ylim_hi - 0.015 * span:
+                    ax.plot([x[idx] - cap_w / 2.0, x[idx] + cap_w / 2.0], [his[idx], his[idx]], color="0.15", linewidth=0.8, zorder=5)
+                else:
+                    ax.plot(x[idx], ylim_hi - 0.015 * span, marker="^", color="0.15", markersize=3.0, zorder=6)
+
+        ax.axhline(0.0, color="0.25", linestyle="--", linewidth=0.8, zorder=2)
+        ax.grid(True, axis="y", linestyle=":", alpha=0.55, zorder=0)
+        ax.set_ylim(ylim_lo, ylim_hi)
+        if n_b <= 3:
+            ax.set_xlim(-0.85, max(n_b - 1, 0) + 0.85)
+        else:
+            ax.set_xlim(-0.6, n_b - 0.4)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
+        ax.yaxis.set_major_formatter(_signed_pct_formatter(span))
+        ax.set_ylabel(r"Runtime (\%)", fontsize=8.2)
+        _apply_vert_bench_xticklabels(ax, benches, tilted=tilted)
+
+        # Since bars are sorted ascending, upper-left is open unless even the leftmost bars are tall positive
+        left_k = max(1, min(3, n_b // 3))
+        left_max = float(np.nanmax(his[:left_k])) if n_b > 0 else 0.0
+        corner = "upper left" if left_max < ylim_lo + 0.68 * span else "upper right"
+        place_geomean_badge(ax, geomean_pct, corner=corner, fontsize=7.6)
+
+        _save_pdf(fig, out_dir, out_filename)
+
+
+def plot_runtime_compare_vert(
+    series_specs,
+    config: dict,
+    out_filename: str,
+    out_dir: str,
+    suite: str,
+    values: str = None,
+    use_new_analysis_style=USE_NEW_ANALYSIS_STYLE,
+):
+    """Plot compact grouped vertical bar chart comparing Default vs controls for Option 1 composites."""
+    val_col = values or ("runTime" if suite == "mlton" else "test_results_secs")
+    computed_series = []
+    for item in series_specs:
+        if not isinstance(item, dict):
+            continue
+        s_name, res_df, geomean_pct = compute_bar_series(
+            item, config=config, values=val_col, suite=suite, use_new_analysis_style=use_new_analysis_style
+        )
+        if res_df is not None and not res_df.empty:
+            computed_series.append((s_name, res_df, geomean_pct))
+
+    if not computed_series:
+        return
+
+    all_bench_set = {b for _, df_r, _ in computed_series for b in df_r["bench"]}
+    if not all_bench_set:
+        return
+
+    # Sort ascending by the first (default) series value
+    first_map = computed_series[0][1].set_index("bench")["relative_pct"].to_dict()
+    benches = sorted(all_bench_set, key=lambda b: (first_map.get(b, np.inf), b))
+    n_b = len(benches)
+    n_m = len(computed_series)
+
+    all_vals, all_los, all_his = [], [], []
+    for _, res_df, _ in computed_series:
+        v = res_df["relative_pct"].to_numpy(dtype=float)
+        em = res_df["err_minus_pct"].to_numpy(dtype=float) if "err_minus_pct" in res_df.columns else np.zeros(len(v))
+        ep = res_df["err_plus_pct"].to_numpy(dtype=float) if "err_plus_pct" in res_df.columns else np.zeros(len(v))
+        all_vals.extend(v)
+        all_los.extend(v - em)
+        all_his.extend(v + ep)
+
+    ylim_lo, ylim_hi = compute_bar_clip_bounds(all_vals, all_los, all_his)
+    span = max(1e-6, ylim_hi - ylim_lo)
+
+    tilted = (suite == "mlton" and n_b <= 9)
+    if tilted:
+        fig_h = 2.15
+    elif suite == "mlton":
+        fig_h = 2.25
+    else:
+        fig_h = 2.30 if n_b <= 16 else 2.35
+
+    group_w = 0.72 if n_b <= 9 else (0.76 if n_b <= 24 else 0.80)
+    bar_w = group_w / n_m
+    colors = plt.cm.tab10.colors
+
+    with plt.rc_context(THESIS_RC):
+        fig, ax = plt.subplots(1, 1, figsize=(THESIS_TEXTWIDTH_IN, fig_h), layout="constrained")
+        base_x = np.arange(n_b, dtype=float)
+        margin = 0.025 * span
+
+        for i, (name, res_df, geomean_pct) in enumerate(computed_series):
+            df_map = res_df.set_index("bench")
+            x_coords = base_x + (i - (n_m - 1) / 2.0) * bar_w
+            vals = np.array([df_map.loc[b, "relative_pct"] if b in df_map.index else np.nan for b in benches], dtype=float)
+            has_err = use_new_analysis_style and "err_minus_pct" in df_map.columns and (
+                (df_map["err_minus_pct"] > 0).any() or (df_map["err_plus_pct"] > 0).any()
+            )
+            em = np.array([df_map.loc[b, "err_minus_pct"] if (has_err and b in df_map.index) else 0.0 for b in benches], dtype=float)
+            ep = np.array([df_map.loc[b, "err_plus_pct"] if (has_err and b in df_map.index) else 0.0 for b in benches], dtype=float)
+            los = vals - em
+            his = vals + ep
+
+            lbl = latex_escape_text(name)
+            if pd.notna(geomean_pct):
+                lbl = fr"{lbl} (geomean: {geomean_pct:+.1f}\%)"
+
+            draw_vals = np.clip(vals, ylim_lo + margin, ylim_hi - margin)
+            ax.bar(
+                x_coords,
+                draw_vals,
+                width=bar_w * 0.96,
+                color=colors[i % len(colors)],
+                edgecolor="black",
+                linewidth=0.4,
+                alpha=0.88,
+                label=lbl,
+                zorder=3,
+            )
+
+            if has_err:
+                cap_w = min(0.16, bar_w * 0.55)
+                for idx in range(n_b):
+                    if not np.isfinite(vals[idx]) or (em[idx] <= 0 and ep[idx] <= 0):
+                        continue
+                    lo_c = max(los[idx], ylim_lo + 0.015 * span)
+                    hi_c = min(his[idx], ylim_hi - 0.015 * span)
+                    ax.plot([x_coords[idx], x_coords[idx]], [lo_c, hi_c], color="0.15", linewidth=0.7, zorder=5)
+                    if los[idx] >= ylim_lo + 0.015 * span:
+                        ax.plot([x_coords[idx] - cap_w / 2.0, x_coords[idx] + cap_w / 2.0], [los[idx], los[idx]], color="0.15", linewidth=0.7, zorder=5)
+                    else:
+                        ax.plot(x_coords[idx], ylim_lo + 0.015 * span, marker="v", color="0.15", markersize=2.6, zorder=6)
+                    if his[idx] <= ylim_hi - 0.015 * span:
+                        ax.plot([x_coords[idx] - cap_w / 2.0, x_coords[idx] + cap_w / 2.0], [his[idx], his[idx]], color="0.15", linewidth=0.7, zorder=5)
+                    else:
+                        ax.plot(x_coords[idx], ylim_hi - 0.015 * span, marker="^", color="0.15", markersize=2.6, zorder=6)
+
+        ax.axhline(0.0, color="0.25", linestyle="--", linewidth=0.8, zorder=2)
+        ax.grid(True, axis="y", linestyle=":", alpha=0.55, zorder=0)
+        ax.set_ylim(ylim_lo, ylim_hi)
+        ax.set_xlim(-0.6, n_b - 0.4)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
+        ax.yaxis.set_major_formatter(_signed_pct_formatter(span))
+        ax.set_ylabel(r"Runtime (\%)", fontsize=8.2)
+        _apply_vert_bench_xticklabels(ax, benches, tilted=tilted)
+
+        handles, labels = ax.get_legend_handles_labels()
+        if handles:
+            fig.legend(handles, labels, loc="outside upper left", ncol=min(len(labels), 3), fontsize=7.5, frameon=True)
+
+        _save_pdf(fig, out_dir, out_filename)
+
+
+def plot_mpl_run_dots(
+    df,
+    out_filename: str,
+    out_dir: str,
+    values: str = "test_results_secs",
+    abbrevs=None,
+    use_new_analysis_style=USE_NEW_ANALYSIS_STYLE,
+):
+    """Plot 2-panel MPL Option 1 overview: top geomean across cores, bottom per-benchmark dots colored by core count."""
+    filtered = df[df.groupby("bench")[CHECKSUM_FIELD_PARALLEL].transform("nunique") > 1]
+    if filtered.empty:
+        return
+
+    base_key, test_key = infer_configs(filtered, abbrevs)
+    filtered = filtered[filtered[COMPILER_NAME_FIELD_PARALLEL].isin([base_key, test_key])]
+    filtered = filtered.drop_duplicates(subset=["bench", "procs", COMPILER_NAME_FIELD_PARALLEL], keep="last")
+    piv = filtered.pivot(index=["bench", "procs"], columns=COMPILER_NAME_FIELD_PARALLEL, values=values).dropna(subset=[base_key, test_key])
+    if piv.empty:
+        return
+
+    if use_new_analysis_style:
+        mean_ratios = piv.apply(lambda r: np.mean(r[test_key]) / np.mean(r[base_key]), axis=1)
+    else:
+        mean_ratios = piv.apply(lambda r: np.mean(np.array(r[test_key]) / np.array(r[base_key])), axis=1)
+
+    res_df = pd.DataFrame({
+        "bench": [idx[0] for idx in piv.index],
+        "procs": [int(idx[1]) for idx in piv.index],
+        "ratio": mean_ratios.to_numpy(dtype=float),
+        "relative_pct": (mean_ratios.to_numpy(dtype=float) - 1.0) * 100.0,
+    })
+
+    unique_procs = sorted(res_df["procs"].unique())
+    n_p = len(unique_procs)
+    proc_to_idx = {p: i for i, p in enumerate(unique_procs)}
+
+    geo_by_proc = res_df.groupby("procs")["ratio"].apply(lambda s: (np.exp(np.mean(np.log(s.dropna()))) - 1.0) * 100.0)
+    geo_vals = np.array([geo_by_proc.get(p, np.nan) for p in unique_procs], dtype=float)
+
+    bench_geo = res_df.groupby("bench")["ratio"].apply(lambda s: np.exp(np.mean(np.log(s.dropna()))))
+    benches = list(bench_geo.sort_values(kind="mergesort").index)
+    n_b = len(benches)
+
+    # Sequential lavender -> deep-purple colormap distinct from tab:blue/tab:orange/tab:green
+    purples_trunc = mcolors.LinearSegmentedColormap.from_list(
+        "purples_trunc",
+        cm.Purples(np.linspace(0.24, 0.98, 256)),
+    )
+    norm = mcolors.Normalize(vmin=0, vmax=max(1, n_p - 1))
+
+    with plt.rc_context(THESIS_RC):
+        fig = plt.figure(figsize=(THESIS_TEXTWIDTH_IN, 3.85), layout="constrained")
+        gs = gridspec.GridSpec(2, 2, figure=fig, height_ratios=[1.0, 1.55], width_ratios=[1.0, 0.024])
+        ax_top = fig.add_subplot(gs[0, 0])
+        ax_bot = fig.add_subplot(gs[1, 0])
+        cax = fig.add_subplot(gs[1, 1])
+
+        # Top panel: geomean across core counts (evenly spaced core ticks)
+        x_procs = np.arange(n_p, dtype=float)
+        ax_top.axhline(0.0, color="0.4", linestyle="--", linewidth=0.75, zorder=2)
+        ax_top.plot(
+            x_procs,
+            geo_vals,
+            color="black",
+            marker="D",
+            linewidth=1.7,
+            markersize=4.4,
+            zorder=5,
+        )
+        ax_top.set_xticks(x_procs)
+        ax_top.set_xticklabels([str(p) for p in unique_procs], fontsize=7.6)
+        ax_top.set_xlim(-0.45, max(0, n_p - 1) + 0.45)
+        ax_top.grid(True, linestyle=":", alpha=0.55, zorder=0)
+        top_lo = min(0.0, float(np.nanmin(geo_vals)))
+        top_hi = max(0.0, float(np.nanmax(geo_vals)))
+        top_span = max(0.5, top_hi - top_lo)
+        ax_top.set_ylim(top_lo - 0.16 * top_span, top_hi + 0.16 * top_span)
+        ax_top.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4))
+        ax_top.yaxis.set_major_formatter(_signed_pct_formatter(top_span))
+        ax_top.set_xlabel("Core count", fontsize=8.0)
+        ax_top.set_ylabel(r"Runtime (\%)", fontsize=8.0)
+        ax_top.set_title(r"\textbf{Geomean run time across core counts}", fontsize=8.6, pad=3.5)
+
+        # Bottom panel: per-benchmark dots colored by core count
+        ax_bot.axhline(0.0, color="0.25", linestyle="--", linewidth=0.8, zorder=2)
+        dot_size = 20 if n_b <= 24 else 14
+        for x_idx, bench in enumerate(benches):
+            sub = res_df[res_df["bench"] == bench].sort_values("procs")
+            b_vals = sub["relative_pct"].to_numpy(dtype=float)
+            b_procs = sub["procs"].to_numpy(dtype=int)
+            if len(b_vals) >= 2:
+                ax_bot.plot(
+                    [x_idx, x_idx],
+                    [float(np.min(b_vals)), float(np.max(b_vals))],
+                    color="0.72",
+                    linewidth=0.95,
+                    zorder=2.5,
+                )
+            for p, v in zip(b_procs, b_vals):
+                k = proc_to_idx[p]
+                ax_bot.scatter(
+                    [x_idx],
+                    [v],
+                    color=[purples_trunc(norm(k))],
+                    edgecolor="0.22",
+                    linewidth=0.4,
+                    s=dot_size,
+                    zorder=3.0 + 0.05 * k,
+                )
+
+        all_bot_vals = res_df["relative_pct"].to_numpy(dtype=float)
+        bot_lo = min(0.0, float(np.nanmin(all_bot_vals)))
+        bot_hi = max(0.0, float(np.nanmax(all_bot_vals)))
+        bot_span = max(2.0, bot_hi - bot_lo)
+        ax_bot.set_ylim(bot_lo - 0.08 * bot_span, bot_hi + 0.08 * bot_span)
+        ax_bot.set_xlim(-0.7, max(0, n_b - 1) + 0.7)
+        ax_bot.grid(True, axis="y", linestyle=":", alpha=0.55, zorder=0)
+        ax_bot.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
+        ax_bot.yaxis.set_major_formatter(_signed_pct_formatter(bot_span))
+        ax_bot.set_ylabel(r"Runtime (\%)", fontsize=8.0)
+        _apply_vert_bench_xticklabels(ax_bot, benches, tilted=False)
+
+        lo_c, hi_c = unique_procs[0], unique_procs[-1]
+        ax_bot.set_title(
+            fr"\textbf{{Per-benchmark run time by core count (light = {lo_c}c, dark = {hi_c}c)}}",
+            fontsize=8.6,
+            pad=3.5,
+        )
+
+        # Colorbar aligned to bottom panel
+        sm = cm.ScalarMappable(cmap=purples_trunc, norm=norm)
+        sm.set_array([])
+        cb = fig.colorbar(sm, cax=cax)
+        preferred_ticks = [p for p in (1, 16, 80, 160) if p in proc_to_idx]
+        if len(preferred_ticks) >= 2:
+            cb_ticks = [proc_to_idx[p] for p in preferred_ticks]
+            cb_labels = [f"{p}c" for p in preferred_ticks]
+        else:
+            step = max(1, (n_p - 1) // 3)
+            idxs = sorted(set(list(range(0, n_p, step)) + [n_p - 1]))
+            cb_ticks = idxs
+            cb_labels = [f"{unique_procs[i]}c" for i in idxs]
+        cb.set_ticks(cb_ticks)
+        cb.set_ticklabels(cb_labels)
+        cb.ax.tick_params(labelsize=7.2)
+        cb.set_label("Cores", fontsize=7.8)
+
+        _save_pdf(fig, out_dir, out_filename)
+
+
+OVERVIEW_DEFAULT_MODES = ("tuple", "con", "aos", "soa")
+
+
 def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_analysis_style=USE_NEW_ANALYSIS_STYLE):
     """Build all thesis-formatted charts into `<output_directory>/thesis/`."""
     base_out = config["output_directory"]
@@ -1370,11 +1814,34 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
             df = load_df(data_file)
             if suite == "mlton":
                 plot_mlton_shared(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
+                if type_name in OVERVIEW_DEFAULT_MODES:
+                    plot_runtime_vert(
+                        df,
+                        suite="mlton",
+                        out_filename=f"{type_name}_default_mlton_run_vert",
+                        out_dir=out_dir,
+                        use_new_analysis_style=use_new_analysis_style,
+                    )
             elif suite == "parallel_bench" and compiler == "mlton":
                 plot_parallel_bench_mlton_shared(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
+                if type_name in OVERVIEW_DEFAULT_MODES:
+                    plot_runtime_vert(
+                        df,
+                        suite="parallel_bench",
+                        out_filename=f"{type_name}_default_pbench_mlton_run_vert",
+                        out_dir=out_dir,
+                        use_new_analysis_style=use_new_analysis_style,
+                    )
             elif suite == "parallel_bench" and compiler == "mpl":
                 plot_thesis_trellis(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
                 plot_thesis_mpl_summary(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
+                if type_name in OVERVIEW_DEFAULT_MODES:
+                    plot_mpl_run_dots(
+                        df,
+                        out_filename=f"{type_name}_default_mpl_run_dots",
+                        out_dir=out_dir,
+                        use_new_analysis_style=use_new_analysis_style,
+                    )
 
     # 2. Trial scatter plots
     scatter_cfg = config.get("trial_scatter_plots")
@@ -1477,6 +1944,34 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
             plot_thesis_compare_bars(
                 slist, config=config, values=val_col, out_filename=name, out_dir=out_dir, suite=suite, use_new_analysis_style=use_new_analysis_style
             )
+
+            m_ctrl = re.match(r"^mlton_([a-z0-9]+)_chunkify_one_(mlton_bench|parallel_bench)$", name)
+            if m_ctrl and len(slist) >= 2:
+                mode_key, target_suite = m_ctrl.group(1), m_ctrl.group(2)
+                compact_name = (
+                    f"{mode_key}_controls_mlton_run_vert"
+                    if target_suite == "mlton_bench"
+                    else f"{mode_key}_controls_pbench_mlton_run_vert"
+                )
+                compact_specs = []
+                for idx_s, s_item in enumerate(slist):
+                    if not isinstance(s_item, dict):
+                        continue
+                    item_copy = dict(s_item)
+                    if idx_s == 0:
+                        item_copy["series_name"] = "Default"
+                    elif idx_s == 1:
+                        item_copy["series_name"] = "`-chunkify one`"
+                    compact_specs.append(item_copy)
+                plot_runtime_compare_vert(
+                    compact_specs,
+                    config=config,
+                    out_filename=compact_name,
+                    out_dir=out_dir,
+                    suite=suite or ("mlton" if target_suite == "mlton_bench" else "parallel_bench"),
+                    values=val_col,
+                    use_new_analysis_style=use_new_analysis_style,
+                )
 
 
 def main():
