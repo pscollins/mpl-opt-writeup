@@ -307,11 +307,34 @@ for MLton-compiler results on the MLton benchmark suite,
   \label{fig:tuple_default_overview}
 \end{figure}
 
+Summarizing, this data shows mixed results: on the MLton benchmarks (under
+MLton) we have a small geomean win with some wins and some losses; on
+\texttt{parallel-ml-bench} we see consistent losses under MLton and mixed
+effects for MPL depending on core count. We also note that the impact to both
+binary size and compile time is negligible (% <5\%$ )
+for the cases where it is measured (see \cref{sec:detailed_tuple_flatten}).
+
+We select three measurements out of this data for further investigation:
+\begin{itemize}
+\item For MLton on \texttt{parallel-ml-bench}, \texttt{reverb} shows a large
+  loss accompanied by high noise.
+
+\item For MPL, \texttt{bfs} shows a consistent win at low core counts that
+  transforms into a noisy loss at high core counts.
+
+\item For MPL, \texttt{delaunay} shows a consistent loss at low core counts that
+  disappears at high core counts.
+\end{itemize}
+
+\subsection{Deep Dives}
+
 \hl{TODO: finish writing}
 
 \hl{TODO: CONTENT BELOW IS DEPRECATED. DO NOT EDIT, FOR NOW -- WE'LL CLEAN IT UP
   AT THE END}
 
+
+\FloatBarrier
 \subsection{MLton benchmarks}
 %% \hl{TODO: FORMATTING IS BAD, HOW TO CONDENSE?}
 
