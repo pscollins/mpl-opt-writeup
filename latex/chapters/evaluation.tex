@@ -136,7 +136,7 @@ provided in \cref{tab:shallow_flatten_summary}.
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Impacted benchmarks per pass and suite]{Number of benchmarks with modified compiled binaries out of total benchmarks per suite (invariant across \texttt{default}, \texttt{chunkify\_one}, and \texttt{sync\_gc} configurations). \textsuperscript{*}Under \texttt{chunkify\_one}, \texttt{lexgen} has a modified binary but no recorded run time, so the \texttt{con} + \texttt{chunkify\_one} summary averages 22 benchmarks.}
+  \caption[Impacted benchmarks per pass and suite]{Number of benchmarks with modified compiled binaries out of total benchmarks per suite (invariant across \texttt{default}, \texttt{chunkify\_one}, and \texttt{sync\_gc} configurations).}
   \label{tab:impacted_summary}
   \begin{tabular}{@{}lcccc@{}}
     \toprule
@@ -144,7 +144,7 @@ provided in \cref{tab:shallow_flatten_summary}.
     \cmidrule(lr){2-3} \cmidrule(lr){4-5}
     \textbf{Compiler / Suite} & \texttt{tuple} & \texttt{con} & \texttt{aos} & \texttt{soa} \\
     \midrule
-    MLton / \texttt{mlton} & 7/45 & 23/45\textsuperscript{*} & 1/45 & 1/45 \\
+    MLton / \texttt{mlton} & 7/45 & 23/45 & 1/45 & 1/45 \\
     MLton / \texttt{parallel-ml-bench} & 11/34 & 34/34 & 11/34 & 11/34 \\
     MPL / \texttt{parallel-ml-bench} & 21/34 & 34/34 & 11/34 & 11/34 \\
     \bottomrule

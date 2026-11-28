@@ -55,7 +55,7 @@ Legend:
 | **`mlton`** | `tuple` | `PreFlatten` (tuple, default) | 7 / 45 | **-0.45%** | **-4.45%** (`count-graphs`) | **+2.28%** (`hamlet`) | Fig. 5.2 (§5.2.1) |
 | **`mlton`** | `tuple_chunkify_one` | `PreFlatten` (tuple, `-chunkify one`) | 7 / 45 | **+0.99%** | **-0.02%** (`simple`) | **+2.84%** (`model-elimination`) | *Not in text* (`config.json` only) |
 | **`mlton`** | `con` | `PreFlatten` (`ConApp`, default) | 23 / 45 | **-0.98%** | **-22.29%** (`wc-input1`) | **+8.82%** (`logic`) | Fig. 5.8 (§5.3.1) |
-| **`mlton`** | `con_chunkify_one` | `PreFlatten` (`ConApp`, `-chunkify one`) | 22 / 45 | **+0.33%** | **-3.28%** (`count-graphs`) | **+11.77%** (`logic`) | Fig. 5.9 (§5.4) |
+| **`mlton`** | `con_chunkify_one` | `PreFlatten` (`ConApp`, `-chunkify one`) | 22 / 45† | **+0.42%** | **-3.34%** (`count-graphs`) | **+12.66%** (`logic`) | Fig. 5.9 (§5.4) |
 | **`mlton`** | `aos` | `ShallowFlatten` (AoS, default) | 1 / 45 | **-0.27%** | **-0.27%** (`flat-array`) | **-0.27%** (`flat-array`) | Fig. 5.15 (§5.6.1) |
 | **`mlton`** | `soa` | `ShallowFlatten` (SoA, default) | 1 / 45 | **-0.28%** | **-0.28%** (`flat-array`) | **-0.28%** (`flat-array`) | Fig. 5.25 (§5.7.1) |
 | **`parallel_bench`** | `tuple` | `PreFlatten` (tuple, default) | 11 / 11* | **+4.23%** | **-1.64%** (`delaunay`) | **+18.21%** (`reverb`) | Fig. 5.3 (§5.2.2) |
@@ -66,6 +66,8 @@ Legend:
 | **`parallel_bench`** | `soa` | `ShallowFlatten` (SoA, default) | 11 / 11* | **-10.34%** | **-54.90%** (`linearrec`) | **+26.72%** (`delaunay`) | Fig. 5.26–5.27 (§5.7.2) |
 
 *\*Note: For `parallel-ml-bench`, the processed `.jsonl` files pre-filter or only run the subset of benchmarks impacted by the pass (11 for `tuple`/`aos`/`soa` on MLton, 21 for `tuple` on MPL, 34 for `con`, 11 for `aos`/`soa` on MPL).*
+
+*†Note: Under `MLton / mlton / con_chunkify_one` (`con_chunkify_one:flattening-tests:2194c3541:20261122_013833.jsonl`), all **23 / 45** binaries differ (matching default `con`), but `lexgen` has `runTime: null` for both `MLton0` and `MLton1`, so the run-time summary averages the 22 benchmarks with recorded run times. In the thesis summary table (`tab:impacted_summary`), this is reported simply as 23/45.*
 
 ---
 
