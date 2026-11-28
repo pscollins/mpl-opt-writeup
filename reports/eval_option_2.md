@@ -77,11 +77,11 @@ High-level structure using a compact distributional summary table (which reports
 | MPL / `parallel-ml-bench` | 21/34 | -1.0% to +0.1% | 2 / 19 / 0 | `msort` (-3.2%), `ocaml-lu-decomp` (-3.1%); `low-d-decomp` (+1.2%) | — | +2.2% |
 
 #### Individual Charts
-**(a) MLton / `mlton` — default vs. `-chunkify one`** ([PDF](../analysis/charts/thesis/mlton_tuple_chunkify_one_mlton_bench.pdf))
-![MLton / mlton default vs chunkify_one](eval_options/charts/mlton_tuple_chunkify_one_mlton_bench.png)
+**(a) MLton / `mlton` — default vs. `-chunkify one` (rotated)**
+![MLton / mlton default vs chunkify_one](eval_options/charts/tuple_controls_mlton_run_vert.png)
 
-**(b) MLton / `parallel-ml-bench` — default vs. `-chunkify one`** ([PDF](../analysis/charts/thesis/mlton_tuple_chunkify_one_parallel_bench.pdf))
-![MLton / parallel-ml-bench default vs chunkify_one](eval_options/charts/mlton_tuple_chunkify_one_parallel_bench.png)
+**(b) MLton / `parallel-ml-bench` — default vs. `-chunkify one` (rotated)**
+![MLton / parallel-ml-bench default vs chunkify_one](eval_options/charts/tuple_controls_pbench_mlton_run_vert.png)
 
 **(c) MPL / `parallel-ml-bench` — geomeans (default vs. baseline fixup vs. `-chunkify one`)** ([PDF](../analysis/charts/thesis/tuple_exp_geomeans.pdf))
 ![MPL geomeans default vs fixup vs chunkify_one](eval_options/charts/tuple_exp_geomeans.png)

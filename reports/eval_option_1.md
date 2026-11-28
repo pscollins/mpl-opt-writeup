@@ -33,15 +33,15 @@ High-level structure using two single-page, **runtime-only** 3-subfigure composi
 
 ### 5.3.1 Default Configuration: Summary
 
-#### Full-Page LaTeX Mockup (`figure[p]`, 3 runtime-only subfigures at `0.86\textwidth`)
+#### Full-Page LaTeX Mockup (`figure[p]`, 3 rotated runtime-only subfigures at `0.88\textwidth`)
 ![Option 1 — Default Configuration 1-page runtime composite](eval_options/option1_page-2.png)
 
 #### Individual Charts
-**(a) MLton / `mlton` (7/45 impacted — runtime only)**
-![MLton / mlton default runtime](eval_options/charts/tuple_default_mlton_run.png)
+**(a) MLton / `mlton` (7/45 impacted — runtime only, rotated)**
+![MLton / mlton default runtime](eval_options/charts/tuple_default_mlton_run_vert.png)
 
-**(b) MLton / `parallel-ml-bench` (11/34 impacted — runtime + 95% CIs)**
-![MLton / parallel-ml-bench default runtime](eval_options/charts/tuple_default_pbench_mlton_run.png)
+**(b) MLton / `parallel-ml-bench` (11/34 impacted — runtime + 95% CIs, rotated)**
+![MLton / parallel-ml-bench default runtime](eval_options/charts/tuple_default_pbench_mlton_run_vert.png)
 
 **(c) MPL / `parallel-ml-bench` (21/34 impacted — geomean across cores + per-benchmark spread)**
 ![MPL / parallel-ml-bench default runtime summary](eval_options/charts/tuple_default_mpl_run_summary.png)
@@ -66,18 +66,27 @@ High-level structure using two single-page, **runtime-only** 3-subfigure composi
 
 ### 5.3.3 With Controls (`-chunkify one`)
 
-#### Full-Page LaTeX Mockup (`figure[p]`, 3 runtime-only subfigures at `0.90\textwidth`)
+#### Full-Page LaTeX Mockup (`figure[p]`, 3 rotated runtime-only subfigures at `0.92\textwidth`)
 ![Option 1 — With Controls 1-page runtime composite](eval_options/option1_page-5.png)
 
 #### Individual Charts
-**(a) MLton / `mlton` — default vs. `-chunkify one`** ([PDF](../analysis/charts/thesis/mlton_tuple_chunkify_one_mlton_bench.pdf))
-![MLton / mlton default vs chunkify_one](eval_options/charts/mlton_tuple_chunkify_one_mlton_bench.png)
+**(a) MLton / `mlton` — default vs. `-chunkify one` (rotated)**
+![MLton / mlton default vs chunkify_one](eval_options/charts/tuple_controls_mlton_run_vert.png)
 
-**(b) MLton / `parallel-ml-bench` — default vs. `-chunkify one`** ([PDF](../analysis/charts/thesis/mlton_tuple_chunkify_one_parallel_bench.pdf))
-![MLton / parallel-ml-bench default vs chunkify_one](eval_options/charts/mlton_tuple_chunkify_one_parallel_bench.png)
+**(b) MLton / `parallel-ml-bench` — default vs. `-chunkify one` (rotated)**
+![MLton / parallel-ml-bench default vs chunkify_one](eval_options/charts/tuple_controls_pbench_mlton_run_vert.png)
 
 **(c) MPL / `parallel-ml-bench` — geomeans (default vs. baseline fixup vs. `-chunkify one`)** ([PDF](../analysis/charts/thesis/tuple_exp_geomeans.pdf))
 ![MPL geomeans default vs fixup vs chunkify_one](eval_options/charts/tuple_exp_geomeans.png)
+
+---
+
+### Scalability Check: Same 1-Page Layout on `ConApp` (23 / 34 / 34 Benchmarks)
+
+Because vertical bars keep figure height constant regardless of benchmark count, the exact same 1-page composite layout fits `ConApp` cleanly too:
+
+![ConApp stress test — Default 1-page composite](eval_options/conapp_stress_page-1.png)
+![ConApp stress test — With Controls 1-page composite](eval_options/conapp_stress_page-2.png)
 
 ---
 
