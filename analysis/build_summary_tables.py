@@ -846,8 +846,8 @@ def render_csv(
             "Mode",
             "Configuration",
             "Geomean (%)",
-            f"Best Win (%){ci_hdr}",
-            f"Worst Regression (%){ci_hdr}",
+            f"Best (%){ci_hdr}",
+            f"Worst (%){ci_hdr}",
         ]
     )
     for r in rows:
@@ -884,7 +884,7 @@ def render_markdown(
 ) -> str:
     ci_hdr = " `[95% CI]`" if show_ci else ""
     lines = [
-        f"| Compiler | Suite | Mode | Configuration | Geomean $\\Delta\\%$ | Best Win $\\Delta\\%${ci_hdr} | Worst Regression $\\Delta\\%${ci_hdr} |",
+        f"| Compiler | Suite | Mode | Configuration | Geomean $\\Delta\\%$ | Best $\\Delta\\%${ci_hdr} | Worst $\\Delta\\%${ci_hdr} |",
         "| :--- | :--- | :---: | :--- | :--- | :--- | :--- |",
     ]
     for r in rows:
@@ -930,7 +930,7 @@ def render_latex(
     full_caption = caption
     if show_ci:
         full_caption += (
-            f" Brackets on Best Win and Worst Regression show 95\\% bootstrap confidence intervals ({n_bootstraps:,} resamples);"
+            f" Brackets on Best and Worst show 95\\% bootstrap confidence intervals ({n_bootstraps:,} resamples);"
             " the \\texttt{mlton} suite reports single aggregate timings without per-trial CIs."
         )
     gm_sub_hdr = "{\\scriptsize$\\Delta\\%$}"
@@ -947,8 +947,8 @@ def render_latex(
         (
             "    \\textbf{Mode} & \\textbf{Configuration} & "
             f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Geomean}}\\\\[-2pt]{gm_sub_hdr}\\end{{tabular}} & "
-            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Best Win}}\\\\[-2pt]{ext_sub_hdr}\\end{{tabular}} & "
-            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Worst Regression}}\\\\[-2pt]{ext_sub_hdr}\\end{{tabular}} \\\\"
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Best}}\\\\[-2pt]{ext_sub_hdr}\\end{{tabular}} & "
+            f"\\begin{{tabular}}[b]{{@{{}}l@{{}}}}\\textbf{{Worst}}\\\\[-2pt]{ext_sub_hdr}\\end{{tabular}} \\\\"
         ),
         "    \\midrule",
     ]
