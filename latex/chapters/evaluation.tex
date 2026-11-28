@@ -252,7 +252,7 @@ We can summarize the results at a high level as follows:
 %% \hl{TODO: should we get mlton sync gc? can we?}
 
 \FloatBarrier
-\section{Tuple Flattening}
+\section{\texttt{tuple}-\texttt{PreFlatten}}
 For the evaluation below, we use the following configuration:
 \begin{itemize}
 
@@ -267,6 +267,20 @@ For the evaluation below, we use the following configuration:
 
 \end{itemize}
 
+
+\subsection{Overview}
+
+See \cref{fig:tuple_default_overview} for a summary of the results of the
+\texttt{tuple}-\texttt{PreFlatten} transformation, with detailed results
+available in \cref{sec:detailed_tuple_flatten} (\cref{fig:appendix_tuple_mlton}
+for MLton-compiler results on the MLton benchmark suite,
+\cref{fig:appendix_tuple_parallel_bench} for MLton-compiler results on the
+\texttt{parallel-ml-bench} suite, and
+\cref{fig:appendix:tuple_parallel_bench_mpl} for MPL results on the
+\texttt{parallel-ml-bench} suite.)
+
+\hl{TODO: CONTENT BELOW IS DEPRECATED. DO NOT EDIT, FOR NOW -- WE'LL CLEAN IT UP
+  AT THE END}
 
 \subsection{MLton benchmarks}
 %% \hl{TODO: FORMATTING IS BAD, HOW TO CONDENSE?}
