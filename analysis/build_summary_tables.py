@@ -301,21 +301,53 @@ def summarize_parallel_bench_multicore(
 def build_preflatten_rows(
     config: Dict[str, Any], data_dir: str
 ) -> List[RunSummary]:
-    """Build the 12-row PreFlatten summary table (default vs -chunkify one)."""
+    """Build the 12-row PreFlatten summary table (default vs chunkify_one)."""
     spec = [
         # (config_section, config_key, summarizer, compiler, suite, mode, setting)
         ("mlton_benchmarks_mlton_vs_mlton", "tuple", summarize_mlton_suite, "MLton", "mlton", "tuple", "default"),
-        ("mlton_benchmarks_mlton_vs_mlton", "tuple_chunkify_one", summarize_mlton_suite, "MLton", "mlton", "tuple", "-chunkify one"),
+        ("mlton_benchmarks_mlton_vs_mlton", "tuple_chunkify_one", summarize_mlton_suite, "MLton", "mlton", "tuple", "chunkify_one"),
         ("mlton_benchmarks_mlton_vs_mlton", "con", summarize_mlton_suite, "MLton", "mlton", "con", "default"),
-        ("mlton_benchmarks_mlton_vs_mlton", "con_chunkify_one", summarize_mlton_suite, "MLton", "mlton", "con", "-chunkify one"),
+        ("mlton_benchmarks_mlton_vs_mlton", "con_chunkify_one", summarize_mlton_suite, "MLton", "mlton", "con", "chunkify_one"),
         ("parallel_bench_benchmarks_mlton_vs_mlton", "tuple", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "tuple", "default"),
-        ("parallel_bench_benchmarks_mlton_vs_mlton", "tuple_chunkify_one", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "tuple", "-chunkify one"),
+        ("parallel_bench_benchmarks_mlton_vs_mlton", "tuple_chunkify_one", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "tuple", "chunkify_one"),
         ("parallel_bench_benchmarks_mlton_vs_mlton", "con", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "con", "default"),
-        ("parallel_bench_benchmarks_mlton_vs_mlton", "con_chunkify_one", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "con", "-chunkify one"),
+        ("parallel_bench_benchmarks_mlton_vs_mlton", "con_chunkify_one", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "con", "chunkify_one"),
         ("parallel_bench_benchmarks_mpl_vs_mpl", "tuple", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "tuple", "default"),
-        ("parallel_bench_benchmarks_mpl_vs_mpl", "tuple_chunkify_one", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "tuple", "-chunkify one"),
+        ("parallel_bench_benchmarks_mpl_vs_mpl", "tuple_chunkify_one", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "tuple", "chunkify_one"),
         ("parallel_bench_benchmarks_mpl_vs_mpl", "con", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "con", "default"),
-        ("parallel_bench_benchmarks_mpl_vs_mpl", "con_chunkify_one", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "con", "-chunkify one"),
+        ("parallel_bench_benchmarks_mpl_vs_mpl", "con_chunkify_one", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "con", "chunkify_one"),
+    ]
+
+    summaries: List[RunSummary] = []
+    for section, key, fn, compiler, suite, mode, setting in spec:
+        fname = config[section][key]
+        summaries.append(
+            fn(
+                data_dir,
+                fname,
+                compiler=compiler,
+                suite=suite,
+                mode=mode,
+                setting=setting,
+            )
+        )
+    return summaries
+
+
+def build_shallowflatten_rows(
+    config: Dict[str, Any], data_dir: str
+) -> List[RunSummary]:
+    """Build the ShallowFlatten summary table (aos vs soa; default vs sync_gc)."""
+    spec = [
+        # (config_section, config_key, summarizer, compiler, suite, mode, setting)
+        ("mlton_benchmarks_mlton_vs_mlton", "aos", summarize_mlton_suite, "MLton", "mlton", "aos", "default"),
+        ("mlton_benchmarks_mlton_vs_mlton", "soa", summarize_mlton_suite, "MLton", "mlton", "soa", "default"),
+        ("parallel_bench_benchmarks_mlton_vs_mlton", "aos", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "aos", "default"),
+        ("parallel_bench_benchmarks_mlton_vs_mlton", "soa", summarize_parallel_bench_singlecore, "MLton", "parallel_bench", "soa", "default"),
+        ("parallel_bench_benchmarks_mpl_vs_mpl", "aos", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "aos", "default"),
+        ("parallel_bench_benchmarks_mpl_vs_mpl", "aos_sync_gc", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "aos", "sync_gc"),
+        ("parallel_bench_benchmarks_mpl_vs_mpl", "soa", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "soa", "default"),
+        ("parallel_bench_benchmarks_mpl_vs_mpl", "soa_sync_gc", summarize_parallel_bench_multicore, "MPL", "parallel_bench", "soa", "sync_gc"),
     ]
 
     summaries: List[RunSummary] = []
@@ -426,7 +458,7 @@ def render_markdown(rows: Sequence[RunSummary], precision: int = 2) -> str:
         "| :--- | :--- | :---: | :--- | :---: | :--- | :--- | :--- |",
     ]
     for r in rows:
-        setting_md = f"`{r.setting}`" if r.setting.startswith("-") else r.setting
+        setting_md = f"`{r.setting}`" if r.setting != "default" else r.setting
         best_bench = f"`{r.best_win_bench}`"
         worst_bench = f"`{r.worst_reg_bench}`"
         best_str = (
@@ -476,7 +508,7 @@ def render_latex(
 
         setting_tex = (
             f"\\texttt{{{_latex_escape(r.setting)}}}"
-            if r.setting.startswith("-")
+            if r.setting != "default"
             else _latex_escape(r.setting)
         )
         lines.append(
@@ -516,6 +548,11 @@ TABLE_BUILDERS: Dict[str, Tuple[Callable[[Dict[str, Any], str], List[RunSummary]
         build_preflatten_rows,
         "Summary of \\texttt{PreFlatten} run-time results ($(\\text{test}/\\text{base} - 1) \\times 100\\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\\}$ cores.",
         "tab:summary_preflatten",
+    ),
+    "shallowflatten": (
+        build_shallowflatten_rows,
+        "Summary of \\texttt{ShallowFlatten} run-time results ($(\\text{test}/\\text{base} - 1) \\times 100\\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\\}$ cores.",
+        "tab:summary_shallowflatten",
     ),
 }
 
