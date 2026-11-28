@@ -1470,10 +1470,10 @@ permuting the linear program order of emitted C code can drive comparable (40\%)
 swings. The linear program order that we modify is not subject to any MLton cost
 heuristic -- it is simply a reversed pre-order traversal of the program CFG
 starting from \texttt{main} -- and hence these experiments demonstrate that
-experiments under the default \texttt{-O1} GCC compiler flag suffer from, any
-performance observed changes smaller than roughly a factor of 2 may simply be
-artifacts of incidental perturbations to the generated C rather than true
-effects of the measured pass.
+experiments under the default \texttt{-O1} GCC compiler flag suffer from noise
+such that any performance observed changes smaller than roughly a factor of 2
+may simply be artifacts of incidental perturbations to the generated C rather
+than true effects of the measured pass.
 
 For the experiments that follow, we pick a small sample of 8 benchmarks from
 across the MLton (\texttt{imp-for}, \texttt{wc-input1}, \texttt{fft},
@@ -1581,8 +1581,33 @@ synthetic code layout perturbations. Next, we recreate this effect using no-op
 perturbations to MLton IR that more closely mirror the (unintentional) impact of
 a new compiler pass.
 
-MLton emits C code \hl{TODO: first we say the order that we generate in is
-  arbitrary, then we say we permute it, then we present the data}
+The textual order of the generated C program is selected as follows by MLton (as
+part of the conversion from \texttt{RSSA} to \texttt{Machine}): first, we do a
+DFS on the control-flow graph starting from the \texttt{main} function in order
+to construct a linear order of (a) \texttt{RSSA} functions and (b) ``entry
+blocks.'' An \texttt{RSSA} function behaves roughly the same as an \texttt{SSA}
+function: control flows into/out of it via \texttt{call} and \texttt{return}
+statements. An ``entry block'' is a block that is reachable via interprocedural
+control flow, i.e. it is the first block executed after a \texttt{call}, or it
+is the continuation handler for a \texttt{return} (where we omit some items from
+this discussion like exception handling that we have not covered in the rest of
+the document, since they were not relevant to our implemented optimizations).
+
+
+\texttt{RSSA} functions which behave the same as
+the \texttt{SSA} functions that we have discussed throughout this document (i.e.
+they are the valid targets for an \texttt{SSA}-like \texttt{call} statement).
+Next, the \texttt{Chunkify} pass uses heuristics to assign chunk labels to each
+\texttt{RSSA} function. Finally, we visit each \texttt{RSSA} function in our
+selected linear order 
+
+traverse each \texttt{RSSA} function 
+
+first, we assign
+\texttt{RSSA} functions to chunks; next, we iterate on each 
+
+%% \hl{TODO: first we say the order that we generate in is
+%%   arbitrary, then we say we permute it, then we present the data}
 
 \FloatBarrier
 
