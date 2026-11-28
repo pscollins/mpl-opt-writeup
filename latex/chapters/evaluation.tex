@@ -1584,27 +1584,74 @@ a new compiler pass.
 The textual order of the generated C program is selected as follows by MLton (as
 part of the conversion from \texttt{RSSA} to \texttt{Machine}): first, we do a
 DFS on the control-flow graph starting from the \texttt{main} function in order
-to construct a linear order of (a) \texttt{RSSA} functions and (b) ``entry
-blocks.'' An \texttt{RSSA} function behaves roughly the same as an \texttt{SSA}
-function: control flows into/out of it via \texttt{call} and \texttt{return}
-statements. An ``entry block'' is a block that is reachable via interprocedural
-control flow, i.e. it is the first block executed after a \texttt{call}, or it
-is the continuation handler for a \texttt{return} (where we omit some items from
-this discussion like exception handling that we have not covered in the rest of
-the document, since they were not relevant to our implemented optimizations).
+to construct a linear order of (a) \texttt{RSSA} functions (across the whole
+program) and (b) the ``entry blocks'' that they contain (within a single
+\texttt{RSSA} function).
+
+An \texttt{RSSA} function behaves roughly the same as an \texttt{SSA} function:
+control flows into/out of it via \texttt{call} and \texttt{return} statements.
+An ``entry block'' is a block that is reachable via interprocedural control
+flow, i.e. it is the first block executed after a \texttt{call}, or it is the
+continuation handler for a \texttt{return} (where we omit some items from this
+discussion like exception handling that we have not covered in the rest of the
+document, since they were not relevant to our implemented optimizations).
+
+Next, the \texttt{Chunkify} pass assigns a chunk label to each \texttt{RSSA}
+function. Finally, the compiler walks through the linear ordering of
+\texttt{RSSA} functions, and appends each ``entry block'' into a ``per-chunk
+entry block list.'' Intra-chunk code generation proceeds by iterating over
+entries in the chunk's entry block list and visiting each subgraph of reachable
+non-entry blocks in DFS order.
+
+In this experiment, we run through the process as normal, but randomly permute
+the entry block list within each chunk before the final code generation step.
+This has the effect of reordering each entry block's connected component of the
+CFG in linear C program order, without interleaving blocks that belong to
+different connected components. Under \texttt{-O1}, GCC respects the textual
+program order when emitting code for each chunk, which we expect will impact the
+performance of the generated code in two ways: first, it randomizes alignment;
+second, it may inhibit cases of fallthrough optimization
+(\cref{fig:fallthrough_opt_example}) that happened to succeed in the default
+order. The first should show up, as in the \texttt{-fpatchable-function-entry}
+experiments, as increased CPU time but roughly identical instruction count; the
+second should show up as increased instruction count.
 
 
-\texttt{RSSA} functions which behave the same as
-the \texttt{SSA} functions that we have discussed throughout this document (i.e.
-they are the valid targets for an \texttt{SSA}-like \texttt{call} statement).
-Next, the \texttt{Chunkify} pass uses heuristics to assign chunk labels to each
-\texttt{RSSA} function. Finally, we visit each \texttt{RSSA} function in our
-selected linear order 
+TODO(agy): fig fallthrough opt example should be a small illustration of the
+unconditional jump -> fallthrough optimization (maybe in SSA IR for consistency
+with the rest of the document)
 
-traverse each \texttt{RSSA} function 
+\cref{fig:measure_shuffled_cycles} shows measured CPU time as a function of the
+choice of random seed (with seed 0 corresponding to the default ordering), and
+\cref{tab:compare_shuffled_cycles} shows the same best-to-worst percentage
+increase in this metric as in \cref{tab:compare_o1_cycles}.
 
-first, we assign
-\texttt{RSSA} functions to chunks; next, we iterate on each 
+
+TODO(agy): fig measured shuffled cycles show the data from o1 codegen permute
+sweep, but with the formatting matching the chart above (e.g. \%s, and let's
+stick to the same order for consistency)
+
+\hl{TODO: would be nice to rerun to see if the dense matmul was just unlucky}
+
+%% we should see similar
+%% alignment effects as in the \texttt{-fpatchable-function-entry} experiment;
+%% second, we 
+
+
+%% per-chunk entry block list and traversing the
+
+
+%% \texttt{RSSA} functions which behave the same as
+%% the \texttt{SSA} functions that we have discussed throughout this document (i.e.
+%% they are the valid targets for an \texttt{SSA}-like \texttt{call} statement).
+%% Next, the \texttt{Chunkify} pass uses heuristics to assign chunk labels to each
+%% \texttt{RSSA} function. Finally, we visit each \texttt{RSSA} function in our
+%% selected linear order 
+
+%% traverse each \texttt{RSSA} function 
+
+%% first, we assign
+%% \texttt{RSSA} functions to chunks; next, we iterate on each 
 
 %% \hl{TODO: first we say the order that we generate in is
 %%   arbitrary, then we say we permute it, then we present the data}
