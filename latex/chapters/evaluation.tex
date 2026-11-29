@@ -741,21 +741,45 @@ For the evaluation below, we use the following configuration:
 \end{itemize}
 
 \subsection{Overview}
-TODO(agy): build the appropriate figures (use the checked-in script) and rework
-this prose to update the figure names appopriately
 
-See \cref{fig:tuple_default_overview} for a summary of the results of the
-\texttt{tuple}-\texttt{PreFlatten} transformation, with detailed results
-available in \cref{sec:detailed_tuple_flatten} (\cref{fig:appendix_tuple_mlton}
+See \cref{fig:con_default_overview} for a summary of the results of the
+\texttt{ConApp}-\texttt{PreFlatten} transformation, with detailed results
+available in \cref{sec:detailed_con_flatten} (\cref{fig:appendix_con_mlton}
 for MLton-compiler results on the MLton benchmark suite,
-\cref{fig:appendix_tuple_parallel_bench} for MLton-compiler results on the
+\cref{fig:appendix_con_parallel_bench} for MLton-compiler results on the
 \texttt{parallel-ml-bench} suite, and
-\cref{fig:appendix:tuple_parallel_bench_mpl} /
-\cref{fig:appendix:tuple_parallel_bench_mpl_summary} for detailed performance
+\cref{fig:appendix:con_parallel_bench_mpl} /
+\cref{fig:appendix:con_parallel_bench_mpl_summary} for detailed performance
 and binary size results for MPL on the \texttt{parallel-ml-bench} suite,
 respectively).
 
-TODO(agy): chart goes here
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/con_default_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{mlton} suite (23/45 impacted; detailed results in \cref{fig:appendix_con_mlton})}
+    \label{fig:con_default_overview_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/con_default_pbench_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix_con_parallel_bench})}
+    \label{fig:con_default_overview_pbench_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/con_default_mpl_run_dots.pdf}
+    \caption{MPL / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix:con_parallel_bench_mpl,fig:appendix:con_parallel_bench_mpl_summary})}
+    \label{fig:con_default_overview_mpl}
+  \end{subfigure}
+  \caption[Default \texttt{ConApp}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{ConApp}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \label{fig:con_default_overview}
+\end{figure}
 
 Summarizing, \hl{TODO: WRITE SUMMARY}
 
