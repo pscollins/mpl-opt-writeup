@@ -114,7 +114,7 @@
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
-          "series_name": "Tuple-vs-tuple, with basline fixup",
+          "series_name": "Tuple-vs-tuple, with `baseline_fixup`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_vs_fixup"
         },
         {
@@ -131,7 +131,7 @@
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
-          "series_name": "Tuple-vs-tuple, with basline fixup",
+          "series_name": "Tuple-vs-tuple, with `baseline_fixup`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_vs_fixup"
         },
         {
@@ -148,7 +148,7 @@
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
-          "series_name": "Tuple-vs-tuple, with basline fixup",
+          "series_name": "Tuple-vs-tuple, with `baseline_fixup`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_vs_fixup"
         },
         {
