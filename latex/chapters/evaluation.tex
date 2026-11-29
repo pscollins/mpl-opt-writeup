@@ -1746,7 +1746,10 @@ In broad strokes, this simple model matches what we see in
 \cref{fig:aos_scatter_plot}. For clarity, we extract distributions of
 \texttt{linearrec} runtimes for the base vs test configurations across a variety
 of core counts values into \cref{fig:linearrec_distributions}, where we can see
-\hl{TODO}
+exactly the signature that we expect -- at the highest core counts, the test
+\texttt{ShallowFlatten} side has ``fast runs'' that are consistently faster than
+the corresponding baseline ``fast runs,'' but the \texttt{ShallowFlatten} side
+shows worse performance on average due to extra-unlucky long-tail ``slow runs.''
 
 \begin{figure}[htbp]
   \centering
@@ -1755,10 +1758,25 @@ of core counts values into \cref{fig:linearrec_distributions}, where we can see
   \label{fig:linearrec_distributions}
 \end{figure}
 
-To control for GC pause placement, \cref{fig:aos_sync_gc_focus} compares the
-default configuration against \texttt{sync\_gc} (full results in
-\cref{sec:detailed_aos_sync_gc}): \hl{TODO: fill in sync\_gc setup and
-  discussion}.
+We can control for the effect of unlucky GC pause placement by running a
+synchronous GC at the beginning of each benchmark trial iteration. This,
+unfortunately, ``controls for too much'' by removing the MPL GC heuristics from
+the benchmark, but still provides useful signal on the isolated impact from
+\texttt{ShallowFlatten}. We achieve this in MPL by (for both sides) 1) passing
+\texttt{max-cc-depth 0 min-collection-depth 1}, and 2) adding a call to
+\texttt{MLton.GC.Collect} at the start of each benchmark iterations.
+
+See \cref{fig:aos_sync_gc_focus} for the results in this configuration on this
+section's ``deep dive'' benchmarks: as we see, the effect of worse relative
+performance at high core counts is completley eliminated; both
+\texttt{quickhull} and \texttt{linearrec} show performance improvements that
+increase monotonically with core count. This effect holds for the other
+benchmarks in the suite, as we will discuss further in the following section.
+
+%% To control for GC pause placement, \cref{fig:aos_sync_gc_focus} compares the
+%% default configuration against \texttt{sync\_gc} (full results in
+%% \cref{sec:detailed_aos_sync_gc}): \hl{TODO: fill in sync\_gc setup and
+%%   discussion}.
 
 \begin{figure}[htbp]
   \centering
@@ -1766,6 +1784,16 @@ default configuration against \texttt{sync\_gc} (full results in
   \caption[Default AoS-\texttt{ShallowFlatten} vs.\ \texttt{sync\_gc} for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL)]{Comparison of relative run-time changes across core counts for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL) under default AoS-\texttt{ShallowFlatten} versus \texttt{sync\_gc} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
   \label{fig:aos_sync_gc_focus}
 \end{figure}
+
+Finally, as a quick test of methodology, we examine the effect of the
+\texttt{-chunkify one} transformation on the AoS benchmark: given that the
+transformation does not impact function boundaries, we should expect to see no
+effect here, and this data point would help to confirm that ``controlling for
+chunk boundary effects'' in the previous experiments did not have other,
+unintended effects. The results in \cref{aos:aos_chunkify_one_focus} confirm
+what we expect: \texttt{-chunkify one} is roughly neutral in both full-suite
+geomean impact and ``deep dive benchmark'' impact, at all core counts. See
+\cref{sec:detailed_aos_chunkify_one} for the full suite of measurements.
 
 Finally, as a methodology sanity check, \cref{fig:aos_chunkify_one_focus}
 compares the default configuration against \texttt{-chunkify one} (full results
@@ -1779,13 +1807,16 @@ in \cref{sec:detailed_aos_chunkify_one}): \hl{TODO: fill in chunkify\_one sanity
   \label{fig:aos_chunkify_one_focus}
 \end{figure}
 
+%% Putting a barrier here to make sure the chunkify one charts don't end up next
+%% to the MPL-sync_gc charts
+\FloatBarrier
 \subsection{Results under \texttt{sync\_gc}}
 Based on the ``deep dive'' data from above, we argue that controlling for
 GC-pause placement by measuring under \texttt{sync\_gc} provides a cleaner
 evaluation of the algorithmic and memory-layout impact of
 AoS-\texttt{ShallowFlatten} on MPL than the default configuration (while noting
 that \texttt{sync\_gc} is MPL-only and disables MPL's asynchronous GC
-heuristics).
+heuristics, and hence is somewhat unrepresentative).
 
 \cref{fig:aos_sync_gc_overview} presents the full set of \texttt{parallel-ml-bench}
 workloads measured under \texttt{sync\_gc} for MPL, with detailed data in
@@ -1801,7 +1832,14 @@ per-benchmark performance and binary size data, respectively).
   \label{fig:aos_sync_gc_overview}
 \end{figure}
 
-\hl{TODO: fill in}
+In this configuration, the impact of AoS-\texttt{ShallowFlatten} is nearly
+uniformly positive across the benchmark suite, with consistently-larger wins at
+higher core counts: the geomean impact scales from a ??\% win at 1 core up to a
+??\% win at 160 cores, driven primarily by large wins on a handful of benchmarks
+(\texttt{delaunay}, \texttt{linearrec}, \texttt{nearest-nbrs}, and
+\texttt{quickhull}). Most other benchmarks are broadly neutral, apart from a
+??\% regression on \texttt{ocaml-game-of-life} which warrants further
+investigation (beyond the scope of this document).
 
 \FloatBarrier
 \pagebreak
