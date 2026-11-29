@@ -868,12 +868,36 @@ benchmark suite, interactions with donwstream \texttt{Chunkify} drive most of
 the positive effect observed in \cref{fig:con_default_overview_mlton}, rather
 than a true win from the pass's transformation.
 
+One benchmark with consistent results with our without \texttt{-chunkify one} is
+\texttt{logic}: combined with the large increase in binary size observed in that
+benchmark (\cref{fig:appendix_con_mlton}), this seems to confirm a real
+regression attributable to code bloat, rather than an artifact of
+chunkification.
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_controls_mlton_run_vert.pdf}
   \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{PreFlatten} (MLton / \texttt{mlton} suite)]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{PreFlatten} on the MLton benchmark suite under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
   \label{fig:mlton_compare_chunkify_one}
 \end{figure}
+
+For completeness, we also include side-by-side measurements for MLton in the
+\texttt{ConApp}-\texttt{PreFlatten} configuration on the
+\texttt{parallel-ml-bench} suite in
+\cref{fig:con_parallel_bench_mlton_chunkify}. As we can see, the largest wins in
+\texttt{linearrec} and \texttt{quickhull} persist: this suggests an
+individually-meaningful impact of the \texttt{ConApp} flattening transformation,
+unlike the \texttt{tuple} case.
+
+However, it surfaces one significant loss on \texttt{mcss-opt} that likely
+requires further investigation. We also see a number of significant wins
+disappear (e.g. \texttt{primes} and \texttt{sparse-mxv-opt}), suggesting that
+the baseline measurement does contain significant incidental performance changes
+due to chunkification.
+
+TODO(agy): pull up the comparison chart from below as the new con parallel bench
+mlton chunkify; change it to be horizontal and preserve the original ordering
+(for consistency with the chart right above)
 
 %% \hl{TODO: THE DATA CHANGED AND WE NEED TO REWORK THE ANALYSIS A BIT}
 
