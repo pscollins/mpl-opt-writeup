@@ -618,6 +618,39 @@ neutral-to-positive impact from tuple flattening.
 
 
 \subsection{Results under \texttt{-chunkify one}}
+Based on the investigation above -- i.e. that both the loss in \texttt{delaunay}
+and the win in \texttt{bfs} are spurious artifacts of changes to chunkification
+rather than \texttt{PreFlatten}'s attempted optimization -- we argue that the
+default-condition measurements of \cref{fig:tuple_default_overview} primarily
+capture the degree to the \texttt{Chunkify} heuristic has been tuned to match
+MLton and MPL's benchmark workloads, rather than the efficacy of
+\texttt{tuple}-\texttt{PreFlatten}. \cref{fig:tuple_chunkify_one_overview}
+presents the full set of workloads measured under \texttt{-chunkify one}, with
+detailed data available in \cref{sec:detailed_tuple_chunkify_one}
+(\cref{fig:appendix_tuple_chunkify_one_mlon} contains MLton measurements on the
+MLton benchmark suite, \cref{fig:appendix_tuple_chunkify_one_parallel_bench}
+contains MLton measurements on the MLton benchmark suite, and
+\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl} /
+\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary} show detailed
+performance and binary size data for MPL against \texttt{parallel-ml-bench},
+respectively).
+
+From this data, we see a consistent small loss on the MLton benchmark suite, and
+a small win on both \texttt{parallel-ml-bench} measurements. This suggests that
+on MLton's own benchmark suite, the compiler generally selects the a
+near-optimal calling convention, but that opportunites for improvement may exist
+across a wider selection of benchmark workloads.
+
+%% MLton's benchmark suite already selects the optimal calling convention O
+
+
+%% MLton and MPL have been
+
+\texttt{delaunay} and \texttt{bfs}
+
+See \cref{fig:tuple_chunkify_one_overview} for the summary of results across all
+measured conditions under \texttt{-chunkify one}
+
 %% See the full set of benchmark data for \texttt{-chunkify one} in
 %% \cref{fig:tuple_all_chunkify_one}. This data indicates that while the
 %% transformation does appear to have a significant impact on a handful of
