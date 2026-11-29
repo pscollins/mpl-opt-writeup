@@ -886,3 +886,48 @@
   howpublished = {OpenJDK Enhancement Proposal, \url{https://openjdk.org/jeps/401}},
   year         = {2025}
 }
+
+@ARTICLE{prefix-scan-paper,
+  title     = "Prefix sums and their applications",
+  author    = "Blelloch, Guy E",
+  publisher = "School of Computer Science, Carnegie Mellon University,
+               Pittsburgh, PA, USA",
+  abstract  = "Experienced algorithm designers rely heavily on a set of building
+               blocks and on the tools needed to put the blocks together into an
+               algorithm. The understanding of these basic blocks and tools is
+               therefore critical to the understanding of algorithms. Many of
+               the blocks and tools needed for parallel algorithms extend from
+               sequential algorithms, such as dynamic-programming and
+               divide-and-conquer, but others are new. This paper introduces one
+               of the simplest and most useful building blocks for parallel
+               algorithms: the all-prefixsums operation. The paper defines the
+               operation, shows how to implement it on a P-RAM and illustrates
+               many applications of the operation. In addition to being a useful
+               building block, the all-prefix-sums operation is a good example
+               of a computation that seems inherently sequential, but for which
+               there is an efficient parallel algorithm.",
+  year      =  1990
+}
+
+@INPROCEEDINGS{blocked-prefix-scan,
+  title     = "Parallel block-delayed sequences",
+  author    = "Westrick, Sam and Rainey, Mike and Anderson, Daniel and Blelloch,
+               Guy E",
+  booktitle = "Proceedings of the 27th ACM SIGPLAN Symposium on Principles and
+               Practice of Parallel Programming",
+  publisher = "ACM",
+  address   = "New York, NY, USA",
+  abstract  = "Programming languages using functions on collections of values,
+               such as map, reduce, scan and filter, have been used for over
+               fifty years. Such collections have proven to be particularly
+               useful in the context of parallelism because such functions are
+               naturally parallel. However, if implemented naively they lead to
+               the generation of temporary intermediate collections that can
+               significantly increase memory usage and runtime. To avoid this
+               pitfall, many approaches use ``fusion'' to combine operations and
+               avoid temporary results. However, most of these approaches
+               involve significant changes to a compiler and are limited to a
+               small set of functions, such as maps and reduces.",
+  month     =  apr,
+  year      =  2022
+}

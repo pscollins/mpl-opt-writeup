@@ -1083,8 +1083,9 @@ The \texttt{quickhull} benchmark calculates the convex hull of a 2D set of
 points; \texttt{linearrec} calculates a first-order linear recurrence. For
 \texttt{quickhull}, work is distributed across threads as part of a
 divide-and-conquer algortithm (like quicksort, but partitioning elements based
-on a 2D geometry calculation); \texttt{linearrec} uses an a standard parallel
-prefix scan operation to calculate $n$ output points in $O(n)$ work and a
+on a 2D geometry calculation); \texttt{linearrec} uses an a work-efficient
+parallel prefix scan algorithm (introduced by \citet{prefix-scan-paper} with
+subsequent improvements in \citet{blocked-prefix-scan}) to calculate $n$ output points in $O(n)$ work and a
 $O(\log n)$ critical path. See \cref{fig:quickhull_before} and
 \cref{fig:linearrec_before} for a loose representation of each algorithm.
 
@@ -1403,28 +1404,27 @@ Continuing with \texttt{perf} topdown investigation, see
 \end{table}
 
 Initially, these numbers appear contradictory: low core counts see a massive
-decrease in total instruction count (-72.8\%) but significantly worse
+decrease in total instruction count (-72.9\%) but significantly worse
 performance on a per-instruction basis (-45.3\% IPC, +26.4 pp backend bound) for
 an overall win (-50\% execution time); high core counts see a massive
-\textit{increase} in total instruction count (+46.3\%) accompanied by minor
+\textit{increase} in total instruction count (+46.4\%) accompanied by minor
 improvements to per-instruction efficiency metrics (+2.5\% IPC, -3.3 pp backend
-bound) for an overall loss (+42\% execution time). Additionally, the most-direct
+bound) for an overall loss (+42\% aggregate CPU time). Additionally, the most-direct
 measure of memory subsystem pressure, LLC load misses, shows consistent wins in
 favor of \texttt{ShallowFlatten} at both measured core counts (-4.2 pp / -5.6 pp
 at 1 core / 160 cores).
 
 We suggest the following explanation for these contradictory effects, which we
-will develop further in the next section.
+will develop further in the next step of our investigation.
 
-First, considering low core counts: in the default configuration, the
+First, considering low core counts: in the baseline, the
 out-of-line tuple allocations generate significant work for the garbage
 collector, manifesting (at low core counts) as inflated instruction counts due
-to cycles spent executing GC code. The GC codepaths corresponding to the GC are
-much more friendly to the CPU and put less pressure on the memory subsystem than
-the core algorithm, diluting the portion of time spent backend bound. In both
-configurations, the core \texttt{linearrec} algorithm is responsible for most
-LLC load misses: consequently, the improved locality of \texttt{ShallowFlatten}
-is still reflected in better LLC load miss rates despite overall lower IPC.
+to cycles spent executing GC code. These allocation and GC codepaths are
+much more CPU-friendly and put less pressure on the memory subsystem than
+the core algorithm, diluting the portion of time spent backend bound. Meanwhile,
+eliminating pointer indirection and boxed-tuple traffic improves locality, which
+still shows up in the lower LLC load miss rate despite the drop in aggregate IPC.
 
 
 At high core counts, we argue that \texttt{ShallowFlatten} continues to drive
@@ -1434,14 +1434,83 @@ that we will argue below) ends up incurring higher overheads
 related to the MPL runtime and garbage collector -- for example, more worker
 threads spinning during GC pauses.
 
-Next, we continue the investigation by attempting to control for confounding
-effects.
 
 %% As for \texttt{PreFlatten}, we continue the investigation in the following
 %% section by attempting to control for confounding effects.
 
 
 \paragraph{Controlling for GC and runtime effects: \texttt{quickhull}, \texttt{linearrec}}
+We continue the investigation by attempting to control for confounding effects.
+
+First, we examine per-trial execution time for each benchmark in
+\cref{fig:aos_scatter_plot}. Here, we can see that while \texttt{quickhull} has
+fairly stable performance from trial to trial at all core counts,
+\texttt{linearrec} shows a clear bimodal pattern, alternating between fast and
+slow iterations on both sides. We note, furthermore, that the regressions
+observed in \texttt{linearrec} are driven by a handfull of unlucky long-tail
+slow trials that pull up the overall execution time, rather than a losses on the
+``fast'' trials.
+
+It seems likely that this is an effect from the garbage collector: as described
+by \citet{mpl-orig}, running the MPL garbage collector has the effect of pausing
+one of the worker threads, and hence for workloads with a uniform balance of
+work between worker threads (like \texttt{linearrec}, whose innermost loop is
+identical across processors), we should expect the GC pause to land on the
+critical path -- since all units of work take nearly the same time, there is no
+option to hide latency.
+
+For \texttt{linearrec} in particular, we argue that the benchmark workload is
+structured such that improving performance in the generated code makes long,
+unlucky GC pauses more likely: following the design described in
+\citet{blocked-prefix-scan}, the total work performed by the algorithm is
+described by a recurrence tree whose interior nodes have a cost of $O(1)$, and
+whose leaf nodes have a cost that is linear in the number of input points. See
+\cref{fig:recurrence_tree} for an illustration: here, $n$ corresponds to the
+number of input points; and $B$ is a tuning constant for the algorithm (the
+``block size'').
+
+If we assume that GC pauses are uniformly likely at any instant in time, then we
+note that the probability that a GC pause ``lands'' on a particular node in the
+recurrence tree is proportional to the number of cycles that we spend executing
+that node. Furthermore, we note that 1) the action of the
+\texttt{ShallowFlatten} pass is to improve the multiplicative constant factor
+attached to the work done at the leaf nodes, and 2) the parallelism lost to a GC
+pause is proportional to the height of the node that it lands on -- taking a GC
+pause at the root of the tree blocks all 160 threads; taking a GC pause at a
+leaf node blocks only a single thread. Consequently, a 10x reduction in
+execution time for leaf nodes implies a 10x increase in the probability of
+unlucky GC pauses, matching the behavior that we see in
+\cref{fig:aos_scatter_plot}. See \cref{fig:work_prob_tree} for an illustration.
+
+TODO(agy): fig reurrence tree is the plain recurrence tree
+
+TODO(agy): fig work prob tree shows a similar tree, with some measure attached
+of how likely we are to take a GC pause in each layer. maybe we just use real
+constant numbers (e.g. each interior node takes 1 unit, each leaf node takes B
+units scaled by some factor) and demonstrate how the probability of landing at a
+particular layer increases as the scaling factor gets smaller
+
+The \texttt{ShallowFlatten} 
+
+TODO(agy): add fig recurrence tree
+
+%% Executing the prefix scan algorithm involves a
+%% fanout of tasks in a tree structure: each interior node 
+
+%% where each node consumes some roughly-fixed
+%% time, and the bottom-most leaf nodes are more expensive 
+
+For the \texttt{linearrec} case, we can make an argument that changing
+allocation patterns introduces ``noise'' by permuting the location of GC pauses:
+executing the prefix scan algorithm involves a fanout of tasks, where each node
+consumes some roughly-fixed time. For any given node, there is some probability
+that a GC pause ``lands'' on that node, and the higher up in the tree the GC
+pause lands, the more parallelism is wasted (since the GC pause blocks child
+tasks at lower levels in the tree from spawing). \hl{TODO: need a diagram here}
+
+%% slow iterations on both sides.
+
+
 Examining per-trial execution times in \cref{fig:aos_scatter_plot},
 \hl{TODO: fill in scatter and bimodal GC pause discussion}.
 

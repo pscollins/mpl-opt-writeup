@@ -8,16 +8,20 @@ This note documents the newly booked Chameleon Cloud bare-metal reservation and 
 
 Two sequential `CHI@TACC` leases are booked under `OS_CLOUD=tacc_chi_251524` (Project `CHI-251524` / `254ad72b67aa4ae0b7360408dc7ed8e2`):
 
-### Lease A — Short-Term Bridge (`compute_icelake_r650`, 40h)
+### Lease A — Short-Term Bridge (`compute_icelake_r650`, 40h) — **ACTIVE & PROVISIONED**
 | Field | Value |
 | :--- | :--- |
 | **Lease Name** | `flattening_tests` |
-| **Lease ID** | `69deabaa-aded-4919-a971-be202b0bf664` |
-| **Reservation ID** | `c276e852-fef9-4a51-ad45-cbb710d2a0f9` |
-| **Node Type / Host** | `compute_icelake_r650` (`c15-21`) |
+| **Lease ID** | `69deabaa-aded-4919-a971-be202b0bf664` (`ACTIVE`) |
+| **Reservation ID** | `c276e852-fef9-4a51-ad45-cbb710d2a0f9` (`active`) |
+| **Node Type / Host** | `compute_icelake_r650` (`c15-21` / `1689a303-527a-4628-8161-bfa0e4ea6382`) |
 | **Start Time** | **2026-11-29 21:11:00 UTC** (**Sun Nov 29, 2026 — 4:11 PM EST**) |
 | **End Time** | **2026-12-01 13:28:00 UTC** (**Tue Dec 1, 2026 — 8:28 AM EST**) |
 | **Duration / Extendable?** | **40h 17m** — **NOT extendable** (next user's lease on `c15-21` starts `2026-12-01 13:38 UTC`) |
+| **Server Name / ID** | `flattening_tests` / `205e8b01-238f-4123-98d2-cfcf13b6582a` (`ACTIVE`, launched `2026-11-29 21:33:36 UTC`) |
+| **Booted Image** | `save_2026_11_26` (`0ce28866-c9b9-4f20-8c15-4fcd1754566c`) |
+| **IPs** | Fixed `10.52.0.204` (`sharednet1`) / Floating **`129.114.108.135`** (attached) |
+| **SSH Status** | **Blocked (`Permission denied (publickey)`)** — `OpenSSH_10.2p1 Ubuntu-2ubuntu3.8` is up on port 22, `config_drive: True`, `key_name: mpl-testing-home` (verified matching `~/.ssh/id_ed25519.pub`), but `cc@`, `ubuntu@`, `root@`, and `patrick@` all reject the key. Likely caused by `analysis/save_snapshot.sh` running bare `virt-sysprep` + excluding `var/lib/cloud`, leaving `/home/cc/.ssh/authorized_keys` unpopulated by `cloud-init`. |
 
 ### Lease B — Follow-On 7-Day Lease (`compute_icelake_r750`, exact previous HW)
 | Field | Value |
@@ -35,7 +39,7 @@ Two sequential `CHI@TACC` leases are booked under `OS_CLOUD=tacc_chi_251524` (Pr
 | :--- | :--- |
 | **Network** | `sharednet1` (`1a03cf65-8fd6-4fce-94fd-bbaabe68a8e1`) |
 | **SSH Keypair** | `mpl-testing-home` (fingerprint `16:ca:13:67:95:a6:f0:ae:fa:96:44:3a:7b:c3:e2:c8`, matches `~/.ssh/id_ed25519` on `home`) |
-| **Previous Floating IP (available to reuse)** | `129.114.108.135` (ID `10af6e31-d8b6-4b7e-88dd-ab5a85c83562`, currently unattached) |
+| **Floating IP** | `129.114.108.135` (ID `10af6e31-d8b6-4b7e-88dd-ab5a85c83562`, currently attached to `flattening_tests` / `205e8b01-238f-4123-98d2-cfcf13b6582a`) |
 
 ### Hardware Comparison vs. Previous `compute_icelake_r750`
 The previous lease (`4d4c28b4-d71b-4cc5-a592-466615a1fb62`, expired `2026-11-28 12:34 UTC`) ran on `compute_icelake_r750` (2U Dell PowerEdge R750).
