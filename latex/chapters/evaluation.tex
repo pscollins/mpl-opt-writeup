@@ -1085,7 +1085,7 @@ points; \texttt{linearrec} calculates a first-order linear recurrence. For
 divide-and-conquer algortithm (like quicksort, but partitioning elements based
 on a 2D geometry calculation); \texttt{linearrec} uses an a standard parallel
 prefix scan operation to calculate $n$ output points in $O(n)$ work and a
-$O(\log n)$ critical path. See \cref{fig:TODO QUICKHULL ORIG} and \cref{fig:TODO
+$O(\log n)$ critical path. See \cref{fig:quickhull_before} and \cref{fig:TODO
   LINEARREC ORIG} for a loose representation of each algorithm.
 
 \paragraph{Observed IR changes: \texttt{quickhull}}
@@ -1093,12 +1093,93 @@ Representing the \texttt{SSA} more-compactly as SML, the transformation of
 AoS-\texttt{ShallowFlatten} on \texttt{quickhull} is illustrated in
 \cref{fig:quickhull_before_after} -- the global \texttt{points} array
 (containing the set of 2D points whose convex hull we wish to compute) is
-transformed from a length $n$ container of $(float * float)$ into a length $2n$
-container of $float$, with indexing operations updated appropriately.
+transformed from a length $n$ container of \texttt{(real * real)} into a length
+$2n$ container of \texttt{real}, with indexing operations updated appropriately.
 
-TODO(agy): take the python pseudocode from below and render it as a figure
-quickhull before after that shows the changes, using SML instead of python for
-clarity. update TODO QUICKHULL ORIG to point to the ``before'' subfigure
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{Before AoS-\texttt{ShallowFlatten}}
+    \label{fig:quickhull_before}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{sml}
+val points : (real * real) array =
+  (* ...initialized on startup... *)
+
+fun partition (indices : int array) =
+  let
+    fun isLeft (i : int) : bool =
+      let
+        (* Indexed load into `points` *)
+        val p : real * real =
+          Array.sub (points, i)
+      in
+        (* ...2D geometry using p... *)
+      end
+
+    fun isRight (i : int) : bool =
+      (* ...similar... *)
+
+    val left = filter isLeft indices
+    val right = filter isRight indices
+  in
+    (left, right)
+  end
+
+fun quickhull (indices : int array) =
+  if Array.length indices < C then
+    (* ...base case... *)
+  else
+    let
+      val (left, right) = partition indices
+      val (lRes, rRes) =
+        par (fn () => quickhull left,
+             fn () => quickhull right)
+    in
+      (* ...merge lRes and rRes... *)
+    end
+\end{minted}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{After AoS-\texttt{ShallowFlatten}}
+    \label{fig:quickhull_after}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{sml}
+val points : real array =
+  (* ...initialized on startup... *)
+
+fun partition (indices : int array) =
+  let
+    fun isLeft (i : int) : bool =
+      let
+        (* Strided loads into flat `points` *)
+        val px : real =
+          Array.sub (points, i * 2)
+        val py : real =
+          Array.sub (points, i * 2 + 1)
+        (* Temporary tuple inserted by
+           ShallowFlatten (elided later) *)
+        val p : real * real = (px, py)
+      in
+        (* ...2D geometry using p... *)
+      end
+
+    fun isRight (i : int) : bool =
+      (* ...similar... *)
+
+    val left = filter isLeft indices
+    val right = filter isRight indices
+  in
+    (left, right)
+  end
+
+fun quickhull (indices : int array) =
+  (* ...unchanged... *)
+\end{minted}
+  \end{subfigure}
+  \caption[Simplified SML representation of \texttt{quickhull} before and after AoS-\texttt{ShallowFlatten}]{Simplified Standard ML representation of \texttt{quickhull} before and after AoS-\texttt{ShallowFlatten}. The global \texttt{points} array is flattened from \texttt{(real * real) array} to \texttt{real array} with strided indexing; the temporary tuple \texttt{p} introduced by \texttt{ShallowFlatten} is subsequently eliminated by downstream optimization passes.}
+  \label{fig:quickhull_before_after}
+\end{figure}
 
 \hl{TODO: fill in}
 
