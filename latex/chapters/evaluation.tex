@@ -350,8 +350,8 @@ The \texttt{delaunay} benchmark solves the computational geometry problem of
 points into triangles whose smallest angles are maximal; \texttt{bfs} implements
 a standard breadth-first search. Since these are parallel MPL benchmarks, both
 utilize multiple cores: speaking loosely, both benchmarks achieve parallelism by
-allowing worker threads to opportunistically ``claim'' input data points via CaS
-primitives.
+allowing worker threads to opportunistically ``claim'' vertices via
+compare-and-swap primitives.
 
 %% In \texttt{delaunay},
 %% the pass flattens arguments to 3 called functions (via duplication):
