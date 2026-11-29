@@ -179,3 +179,20 @@ brevity.
   \label{fig:appendix:aos_sync_gc_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
+
+\subsection{\texttt{-chunkify one} Configuration} \label{sec:detailed_aos_chunkify_one}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
+  \caption{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{-chunkify one} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:aos_chunkify_one_parallel_bench_mpl}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_chunkify_one_parallel_bench_mpl_summary.pdf}
+  \caption{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:aos_chunkify_one_parallel_bench_mpl_summary}
+\end{figure}
+\FloatBarrier

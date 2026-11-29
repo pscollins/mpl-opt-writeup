@@ -1137,8 +1137,52 @@ respectively).
 \end{table}
 
 \paragraph{Controlling for GC and runtime effects: \texttt{quickhull}, \texttt{linearrec}}
+Examining per-trial execution times in \cref{fig:aos_scatter_plot},
+\hl{TODO: fill in scatter and bimodal GC pause discussion}.
 
-\hl{TODO: fill in}
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../analysis/charts/thesis/quickhull_default_aos_mpl_parallel_ml_bench_scatter.pdf}
+    \caption{\texttt{quickhull}}
+    \label{fig:aos_scatter_quickhull}
+  \end{subfigure}
+
+  \vspace{0.6em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../analysis/charts/thesis/linearrec_default_aos_mpl_parallel_ml_bench_scatter_nolegend.pdf}
+    \caption{\texttt{linearrec}}
+    \label{fig:aos_scatter_linearrec}
+  \end{subfigure}
+  \caption[Per-trial execution times for \texttt{quickhull} and \texttt{linearrec} under default AoS-\texttt{ShallowFlatten} (MPL)]{Trial-by-trial execution time for \texttt{quickhull} and \texttt{linearrec} across core counts under default AoS-\texttt{ShallowFlatten} versus baseline for the MPL compiler.}
+  \label{fig:aos_scatter_plot}
+\end{figure}
+
+To control for GC pause placement, \cref{fig:aos_sync_gc_focus} compares the
+default configuration against \texttt{sync\_gc} (full results in
+\cref{sec:detailed_aos_sync_gc}): \hl{TODO: fill in sync\_gc setup and
+  discussion}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_sync_gc_focus.pdf}
+  \caption[Default AoS-\texttt{ShallowFlatten} vs.\ \texttt{sync\_gc} for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL)]{Comparison of relative run-time changes across core counts for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL) under default AoS-\texttt{ShallowFlatten} versus \texttt{sync\_gc} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:aos_sync_gc_focus}
+\end{figure}
+
+Finally, as a methodology sanity check, \cref{fig:aos_chunkify_one_focus}
+compares the default configuration against \texttt{-chunkify one} (full results
+in \cref{sec:detailed_aos_chunkify_one}): \hl{TODO: fill in chunkify\_one sanity
+  check}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_chunkify_one_focus.pdf}
+  \caption[Default AoS-\texttt{ShallowFlatten} vs.\ \texttt{-chunkify one} for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL)]{Comparison of relative run-time changes across core counts for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL) under default AoS-\texttt{ShallowFlatten} versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression; full results in \cref{sec:detailed_aos_chunkify_one}).}
+  \label{fig:aos_chunkify_one_focus}
+\end{figure}
 
 \subsection{Results under \texttt{sync\_gc}}
 Based on the ``deep dive'' data from above, we argue that controlling for
