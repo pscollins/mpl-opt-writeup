@@ -1010,22 +1010,44 @@ For the evaluation below, we use the following configuration:
 \end{itemize}
 
 \subsection{Overview}
-See \cref{fig:tuple_default_overview} for a summary of the results of the
-\texttt{tuple}-\texttt{PreFlatten} transformation, with detailed results
-available in \cref{sec:detailed_tuple_flatten} (\cref{fig:appendix_tuple_mlton}
-for MLton-compiler results on the MLton benchmark suite,
-\cref{fig:appendix_tuple_parallel_bench} for MLton-compiler results on the
+See \cref{fig:aos_default_overview} for a summary of the results of the
+AoS-\texttt{ShallowFlatten} transformation, with detailed results available in
+\cref{sec:detailed_aos_flatten} (\cref{fig:appendix_aos_mlton} for
+MLton-compiler results on the MLton benchmark suite,
+\cref{fig:appendix_aos_parallel_bench} for MLton-compiler results on the
 \texttt{parallel-ml-bench} suite, and
-\cref{fig:appendix:tuple_parallel_bench_mpl} /
-\cref{fig:appendix:tuple_parallel_bench_mpl_summary} for detailed performance
-and binary size results for MPL on the \texttt{parallel-ml-bench} suite,
+\cref{fig:appendix:aos_parallel_bench_mpl} /
+\cref{fig:appendix:aos_parallel_bench_mpl_summary} for detailed performance and
+binary size results for MPL on the \texttt{parallel-ml-bench} suite,
 respectively).
 
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/aos_default_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{mlton} suite (1/45 impacted; detailed results in \cref{fig:appendix_aos_mlton})}
+    \label{fig:aos_default_overview_mlton}
+  \end{subfigure}
 
-TODO(agy): produce a unified single-page figure with all of the AoS data,
-matching the style from the previous sections -- you probably need to update the
-script -- add it here and then update the prose / labels above to refer to this
-section
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/aos_default_pbench_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix_aos_parallel_bench})}
+    \label{fig:aos_default_overview_pbench_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/aos_default_mpl_run_dots.pdf}
+    \caption{MPL / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix:aos_parallel_bench_mpl,fig:appendix:aos_parallel_bench_mpl_summary})}
+    \label{fig:aos_default_overview_mpl}
+  \end{subfigure}
+  \caption[Default AoS-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations]{Default AoS-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \label{fig:aos_default_overview}
+\end{figure}
 
 \hl{TODO: fill in}
 
