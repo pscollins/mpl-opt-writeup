@@ -388,11 +388,11 @@
         "suite": "parallel_bench",
         "source_series": [
             {
-                "series_name": "Baseline MLton ConApp-vs-ConApp",
+                "series_name": "Default ConApp-vs-ConApp",
                 "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.con"
             },
             {
-                "series_name": "MLton ConApp-vs-ConApp, with -chunkify one",
+                "series_name": "ConApp-vs-ConApp, with `-chunkify one`",
                 "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.con_chunkify_one"
             }
         ]
