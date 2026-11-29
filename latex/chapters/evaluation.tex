@@ -415,12 +415,17 @@ For \texttt{BFS}, \texttt{PreFlatten} flattens calls to three functions:
 \item \texttt{parfor}: the same inline-the-right-hand-branch as in
   \texttt{delaunay} (\cref{fig:compare_delaunay_parfor})
 
-\item \texttt{parVisitMany}: structurally identical to \texttt{parfor}, manages
-  parallel fanout across graph nodes based on their indices. \hl{TODO: what does
-    this mean?}
+\item \texttt{parVisitMany}: identical to \texttt{parfor}, with an identical
+  flattening decision (\cref{fig:compare_delaunay_parfor}).
 
-\item \texttt{sumOfOutDegrees}: avoids constructing a temporary tuple to pass as
-  an argument to a parallel reduce operation, roughly:
+\item \texttt{sumOfOutDegrees}: flattens a tuple corresponding to a closure
+  capture environment
+
+\end{enumerate}
+
+TODO(agy): maybe? make this into compare bfs sumOfOutDegrees -- make it valid SSA,
+do_reduce should be a function andjthere shouldbe a call statement in
+sumOfOutDegrees. need to think about how best to represent it
 
 \begin{minted}{python}
   def sumOfOutDegrees(all_nodes: int array):
@@ -428,7 +433,6 @@ For \texttt{BFS}, \texttt{PreFlatten} flattens calls to three functions:
       ... calculate sum ...
     reduce(do_reduce, all_nodes)
 \end{minted}
-\end{enumerate}
 
 %% In \texttt{delaunay},
 %% the pass flattens arguments to 3 called functions (via duplication):
