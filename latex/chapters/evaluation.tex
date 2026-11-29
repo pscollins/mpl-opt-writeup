@@ -781,22 +781,23 @@ respectively).
   \label{fig:con_default_overview}
 \end{figure}
 
-Summarizing, \hl{TODO: WRITE SUMMARY}
+Summarizing, \hl{TODO: DISCUSS default runtime results across all three suites (small geomean win on MLton/mlton driven by wc-input1 and wc-scanStream; stronger geomean win on MLton/parallel-ml-bench driven by linearrec and quickhull; consistent geomean loss on MPL driven by suffix-array), plus compile-time and binary-size overhead (unlike tuple-PreFlatten, logic has +192.7\% compile time / +565.2\% binary size on MLton, and MPL binary size geomean is +8.5\%)}
 
 \subsection{Deep Dives}
-\hl{TODO}
+\hl{TODO: DISCUSS which standout measurements we select for deep dives below (wc-input1 on MLton; suffix-array and linearrec on MPL)}
 
+\FloatBarrier
 \subsubsection{\texttt{wc-input1} (MLton)}
 
-\hl{TODO}
+\hl{TODO: DISCUSS buffered IO newline-counting loop, IR changes limited to cold error-reporting and init string-concatenation paths (no hot codepaths modified), and controlling for Chunkify (wc-input1 and wc-scanStream wins disappear under -chunkify one, leaving a small geomean loss)}
 
-\subsubsection{\texttt{nqueens}, \texttt{suffix-array} (MPL)}
+\subsubsection{\texttt{suffix-array} and \texttt{linearrec} (MPL)}
 
-\hl{TODO}
+\hl{TODO: DISCUSS suffix-array's large consistent regression (+33\% to +48\%) disappearing under -chunkify one (chunkification artifact) versus linearrec's noisy high-core swings persisting under -chunkify one (include con\_chunkify\_one\_outliers.pdf)}
 
 \subsection{Results under \texttt{-chunkify one}}
 
-\hl{TODO}
+\hl{TODO: DISCUSS full -chunkify one results across all three suites (add 3-panel con\_chunkify\_one overview figure + appendix subsection, plus con\_exp\_geomean.pdf): MLton/mlton loses the wc-input1 and wc-scanStream wins for a small geomean loss; MLton/parallel-ml-bench retains the large linearrec (-54\%) and quickhull (-30\%) wins (genuine ConApp-PreFlatten effect unlike tuple), surfaces a regression on mcss-opt (+15\%), and drops smaller default regressions (msort-strings, linefit-opt); MPL/parallel-ml-bench becomes broadly neutral-to-positive once chunk overhead is removed}
 
 \FloatBarrier
 \pagebreak
