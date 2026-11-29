@@ -442,8 +442,12 @@ observed performance results are precisely opposite between \texttt{bfs} and
 not the \texttt{tuple} flattening itself, but rather some secondary interaction.
 
 \paragraph{Microarchitectural effects: \texttt{delaunay}}
-See \cref{tab:uarch_delaunay} for top-down \texttt{perf} performance data
-(collected as descibed in \cref{sec:methodology}).
+Here, we use top-down \texttt{perf} performance counterq data (collected as
+descibed in \cref{sec:methodology}) so as to determine if there is an obvious
+microarchitectural mechanism for the observed performance changes in
+\texttt{delaunay} -- for example, a significant increase in memory traffic
+attributable to \texttt{tuple} copy operations, or increases to bad speculation
+due to extra jump table entries.
 
 \begin{table}[htbp]
   \centering
@@ -476,26 +480,39 @@ See \cref{tab:uarch_delaunay} for top-down \texttt{perf} performance data
   \end{tabular}
 \end{table}
 
-This allows us to draw the following conclusions:
-\begin{itemize}
-\item On an instruction-for-instruction basis, the \texttt{tuple} transformation
-  increases efficiency: both instructions per cycle and the fraction of retiring
-  slots increase between the base and test side, while backend-bound stalls
-  decrease slightly.
-\item The \texttt{tuple} transformation increases the total instruction count
-  required to complete the benchmark by a sufficiently-large amount to outweigh
-  the IPC improvement (for 1 core).
-\item Single-threaded performance is primarily backend-bound (53.8\%), with a
-  substantial secondary contribution from bad speculation (20.2\%, consistent
-  with the 2.6\% branch miss rate). At 160 cores, per-thread retiring slots
-  increase under SMT while backend stalls remain the dominant bottleneck (44.4\%)
-  and bad speculation drops to 5.8\%.
-\item \hl{TODO: MISS RATE METRICS?}
-\end{itemize}
- 
+%% This allows us to draw the following conclusions:
+%% \begin{itemize}
+%% \item On an instruction-for-instruction basis, the \texttt{tuple} transformation
+%%   increases efficiency: both instructions per cycle and the fraction of retiring
+%%   slots increase between the base and test side, while backend-bound stalls
+%%   decrease slightly.
+%% \item The \texttt{tuple} transformation increases the total instruction count
+%%   required to complete the benchmark by a sufficiently-large amount to outweigh
+%%   the IPC improvement (for 1 core).
+%% \item Single-threaded performance is primarily backend-bound (53.8\%), with a
+%%   substantial secondary contribution from bad speculation (20.2\%, consistent
+%%   with the 2.6\% branch miss rate). At 160 cores, per-thread retiring slots
+%%   increase under SMT while backend stalls remain the dominant bottleneck (44.4\%)
+%%   and bad speculation drops to 5.8\%.
+%% \item \hl{TODO: MISS RATE METRICS?}
+%% \end{itemize}
+
+This data does not point to a clear ``smoking gun'' for the observed performance
+changes as a function of microarchitectural bottlenecks: neither the ``miss
+rates'' nor the ``topdown L1 metrics'' exhibit signifcant changes (at most 2.5
+percentage points in magnitude across all measured metrics). Instead, the
+slodown on a single core is driven by a 13\% increase in total instruction count
+that outweighs a 8.9\% increase in instructions-per-cycle: 13\% additional
+instructions seems too large to plausibly result from eliminating \texttt{tuple}
+pack operations, and hence we must suspect that another factor is in play.
+
 \paragraph{Microarchitectural effects: \texttt{bfs}}
-See \cref{tab:uarch_bfs} for top-down \texttt{perf} performance data
-(collected as descibed in \cref{sec:methodology}).
+Continuing the topdown-style investigation of the previous section, see
+\cref{tab:uarch_bfs} for \texttt{perf} performance counter data for the
+\texttt{bfs} benchmark.
+
+%% See \cref{tab:uarch_bfs} for top-down \texttt{perf} performance data
+%% (collected as descibed in \cref{sec:methodology}).
 
 \begin{table}[htbp]
   \centering
@@ -527,6 +544,10 @@ See \cref{tab:uarch_bfs} for top-down \texttt{perf} performance data
     \bottomrule
   \end{tabular}
 \end{table}
+
+Our finding here is essentially the same as for \texttt{delaunay}: neither the
+miss rate nor the topdown L1 metrics point to a clear culprit.
+
 %% In \texttt{delaunay},
 %% the pass flattens arguments to 3 called functions (via duplication):
 
