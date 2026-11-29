@@ -1074,7 +1074,7 @@ MPL on \texttt{parallel-ml-bench}:
   counts (-30\%) that increase at higher core counts (-60\%).
 
 \item \texttt{linearrec}, which demonstrates large, non-noisy wins at low core
-  counts (-60\%) that become large, noisy losses at high core counts (+30\%).
+  counts (-54\%) that become large, noisy losses at high core counts (+24\%).
 \end{itemize}
 
 \FloatBarrier
@@ -1082,10 +1082,10 @@ MPL on \texttt{parallel-ml-bench}:
 The \texttt{quickhull} benchmark calculates the convex hull of a 2D set of
 points; \texttt{linearrec} calculates a first-order linear recurrence. For
 \texttt{quickhull}, work is distributed across threads as part of a
-divide-and-conquer algortithm (like quicksort, but partitioning elements based
-on a 2D geometry calculation); \texttt{linearrec} uses an a work-efficient
-parallel prefix scan algorithm (introduced by \citet{prefix-scan-paper} with
-subsequent improvements in \citet{blocked-prefix-scan}) to calculate $n$ output points in $O(n)$ work and a
+divide-and-conquer algorithm (like quicksort, but partitioning elements based
+on a 2D geometry calculation); \texttt{linearrec} uses a work-efficient
+parallel prefix scan algorithm (popularized by \citet{prefix-scan-paper} with
+subsequent improvements in \citet{blocked-prefix-scan}) to calculate $n$ output points in $O(n)$ work and an
 $O(\log n)$ critical path. See \cref{fig:quickhull_before} and
 \cref{fig:linearrec_before} for a loose representation of each algorithm.
 
@@ -1315,9 +1315,10 @@ fun linearRec points =
 Like for \texttt{quickhull}, we expect a savings in memory bandwidth driven by
 eliminating pointer chases -- unlike \texttt{quickhull}, we note that for
 \texttt{linearrec}, \texttt{ShallowFlatten}'s rewrite has a potential
-interaction with the garbage collector: the temporary \texttt{blockSums} arrays
-allocate at each level of the recursion are created and destroyed in the
-benchmarked region.
+interaction with the garbage collector: the temporary \texttt{blockSums} and
+\texttt{blockPrefixes} arrays (along with their boxed tuple elements in the
+baseline) are allocated and destroyed in every iteration inside the benchmarked
+region.
 
 
 \paragraph{Microarchitectural effects: \texttt{quickhull}}
@@ -1581,13 +1582,30 @@ recurrence tree is proportional to the number of cycles that we spend executing
 that node. Furthermore, we note that 1) the action of the
 \texttt{ShallowFlatten} pass is to improve the multiplicative constant factor
 attached to the work done at the leaf nodes, and 2) the parallelism lost to a GC
-pause is proportional to the height of the node that it lands on -- taking a GC
+pause grows exponentially with the height of the node that it lands on
+(proportional to the size of its subtree) -- taking a GC
 pause at the root of the tree blocks all 160 threads; taking a GC pause at a
-leaf node blocks only a single thread. Consequently, a $10\times$ reduction in
-execution time for leaf nodes implies roughly a $10\times$ increase in the
-probability of unlucky GC pauses landing on interior nodes, matching the
-behavior that we see in \cref{fig:aos_scatter_plot}. See
-\cref{fig:work_prob_tree} for a concrete illustration.
+leaf node blocks only a single thread.
+
+Consequently, any constant-factor impovements in the execution time for leaf
+nodes (like the one driven by \textt{ShallowFlatten}) lead to a proportional
+increase in the expected threads blocked by a GC pause. See
+\cref{fig:work_prob_tree} for an illustration of this effect with a simplified
+model: suppose that on some instance of \texttt{linearrec} corresponds to a tree
+of height 4 with unit cost for interior nodes and a cost of 100 for leaf nodes
+-- then a $10\times$ reduction in leaf node cost corresponds to a $9.3\times$
+increase that a GC pause lands on an interior node, with a corresponding ??
+increase in the expected number of blocked threads.
+
+In broad strokes, this simple model matches what we see in
+\cref{fig:aos_scatter_plot}. For clarity, we extract distributions of the high
+core count runs for \texttt{linearrec} into \hl{TODO: finish}
+
+%% , a $10\times$ reduction in
+%% execution time for leaf nodes implies roughly a $10\times$ increase in the
+%% probability of unlucky GC pauses landing on interior nodes, matching the
+%% behavior that we see in \cref{fig:aos_scatter_plot}. See
+%% \cref{fig:work_prob_tree} for a concrete illustration.
 
 \begin{figure}[htbp]
   \centering
