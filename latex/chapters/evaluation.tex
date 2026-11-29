@@ -365,8 +365,66 @@ For \texttt{delaunay}, \texttt{PreFlatten} flattens calls to three functions:
   construct, depicted in \cref{fig:compare_delaunay_parfor}.
 \end{enumerate}
 
-TODO(agy): grab the code from below and make it into fig copare delaunay parfor,
-LHS vs RHS, matching existing style
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{Before \texttt{PreFlatten}}
+    \label{fig:compare_delaunay_parfor_before}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
+# Parallel for loop over (lo, hi)
+def parfor(f: a -> b,
+           lo_hi: int * int,
+           grain: int):
+  (lo, hi) = lo_hi  # unpack tuple
+  # ...end conditions...
+  # recursive spawn
+  mid = lo + (hi - lo) / 2
+  def left():
+    parfor(f, (lo, mid), grain)
+  def right():
+    parfor(f, (mid, hi), grain)
+  # launch left + right in parallel
+  par(left, right)
+\end{minted}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{After \texttt{PreFlatten}}
+    \label{fig:compare_delaunay_parfor_after}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
+# Parallel for loop over (lo, hi)
+def parfor(f: a -> b,
+           lo_hi: int * int,
+           grain: int):
+  # ...as before...
+  def right():
+    # flattened recursive call
+    parfor_flat(f, mid, hi, grain)
+  # launch left + right in parallel
+  par(left, right)
+
+# Flattened specialization of `parfor`
+def parfor_flat(f: a -> b,
+                lo: int, hi: int,
+                grain: int):
+  # ...end conditions...
+  # recursive spawn
+  mid = lo + (hi - lo) / 2
+  def left():
+    # construct tuple for unflattened call
+    lo_hi = (lo, mid)
+    parfor(f, lo_hi, grain)
+  def right():
+    # flattened recursive call
+    parfor_flat(f, mid, hi, grain)
+  # launch left + right in parallel
+  par(left, right)
+\end{minted}
+  \end{subfigure}
+  \caption{Action of \texttt{PreFlatten} on MPL's \texttt{parfor} construct in \texttt{delaunay}: the pass introduces a flattened specialization \texttt{parfor\_flat} for the right-hand recursive branch while leaving the left-hand branch unflattened.}
+  \label{fig:compare_delaunay_parfor}
+\end{figure}
 
 %% In \texttt{delaunay},
 %% the pass flattens arguments to 3 called functions (via duplication):
