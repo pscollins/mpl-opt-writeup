@@ -1844,6 +1844,163 @@ benchmarks (\texttt{delaunay}, \texttt{linearrec}, \texttt{nearest-nbrs}, and
 up-to-13.3\% regression on \texttt{ocaml-game-of-life} (at 1 core) which
 warrants further investigation (beyond the scope of this document).
 
+
+\FloatBarrier
+\section{SoA-\texttt{ShallowFlatten}}
+For the evaluation below, we use the following configuration:
+
+\begin{itemize}
+\item \texttt{ShallowFlatten} runs in the struct-of-arrays (SoA) configuration.
+
+\item \texttt{ShallowFlatten} runs before \texttt{Flatten} (so that
+  \texttt{Flatten} can eliminate unnecessary temporary \texttt{tuple} objects).
+
+\item \texttt{ShallowFlatten} applies to all containers-of-\texttt{tuple} with
+  homogeneous types and at most three elements (matching the AoS configuration).
+
+\end{itemize}
+
+\subsection{Overview}
+See \cref{fig:soa_default_overview} for a summary of the results of the
+SoA-\texttt{ShallowFlatten} transformation, with detailed results available in
+\cref{sec:detailed_soa_flatten} (\cref{fig:appendix_soa_mlton} for
+MLton-compiler results on the MLton benchmark suite,
+\cref{fig:appendix_soa_parallel_bench} for MLton-compiler results on the
+\texttt{parallel-ml-bench} suite, and
+\cref{fig:appendix:soa_parallel_bench_mpl} /
+\cref{fig:appendix:soa_parallel_bench_mpl_summary} for detailed performance and
+binary size results for MPL on the \texttt{parallel-ml-bench} suite,
+respectively).
+
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/soa_default_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{mlton} suite (1/45 impacted; detailed results in \cref{fig:appendix_soa_mlton})}
+    \label{fig:soa_default_overview_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/soa_default_pbench_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix_soa_parallel_bench})}
+    \label{fig:soa_default_overview_pbench_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/soa_default_mpl_run_dots.pdf}
+    \caption{MPL / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix:soa_parallel_bench_mpl,fig:appendix:soa_parallel_bench_mpl_summary})}
+    \label{fig:soa_default_overview_mpl}
+  \end{subfigure}
+  \caption[Default SoA-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations]{Default SoA-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \label{fig:soa_default_overview}
+\end{figure}
+
+\hl{TODO: summarize default SoA overview across all three suites (MLton / mlton: only flat-array, -0.3\% runtime / +3.3\% compile / +0.2\% size; MLton and MPL parallel-ml-bench: geomean broadly similar to AoS per fig:soa\_vs\_aos\_mpl\_geomean, negligible binary size impact, but per-benchmark divergences such as delaunay).}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_vs_aos_geomean.pdf}
+  \caption[Geometric mean run-time comparison for AoS vs.\ SoA-\texttt{ShallowFlatten} (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts for AoS versus SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} for the MPL compiler ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:soa_vs_aos_mpl_geomean}
+\end{figure}
+
+\subsection{Deep Dives}
+\hl{TODO: introduce side-by-side AoS vs. SoA comparison on MLton parallel-ml-bench (fig:soa\_mlton\_aos\_vs\_soa) and select two benchmarks for investigation: linearrec (consistent win under both AoS and SoA) vs. delaunay (small win under AoS, large regression under SoA).}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/mlton_aos_vs_soa_parallel_bench.pdf}
+  \caption[AoS vs.\ SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} (MLton)]{Comparison of relative run-time changes for AoS versus SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} under MLton ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:soa_mlton_aos_vs_soa}
+\end{figure}
+
+\FloatBarrier
+\subsubsection{\texttt{linearrec} vs.\ \texttt{delaunay} (MLton)}
+
+\paragraph{Microarchitectural effects: \texttt{linearrec}}
+\hl{TODO: pull in existing linearrec AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_linearrec (both improve IPC, DRAM traffic, and backend-bound stalls; AoS has lower instruction count / lower IPC, SoA has slightly higher instruction count / higher IPC and lower L1D misses).}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{linearrec}: AoS vs.\ SoA (MLton, 1 core)]{Microarchitectural performance counter comparison for \texttt{linearrec} (MLton, 1 core) under AoS-\texttt{ShallowFlatten} versus SoA-\texttt{ShallowFlatten}. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_soa_linearrec}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{AoS (1 Core)}} & \multicolumn{3}{c}{\textbf{SoA (1 Core)}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       &  57.80 &  26.45 & $-54.24\%$ &  57.44 &  25.18 & $-56.16\%$ \\
+    \quad Instructions ($10^9$)& 304.44 & 150.59 & $-50.54\%$ & 304.38 & 166.83 & $-45.19\%$ \\
+    \quad IPC                  &   1.77 &   1.92 & $+8.47\%$  &   1.78 &   2.23 & $+25.28\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    0.0 &    0.0 & $0.0$\,pp   &    0.0 &    0.0 & $0.0$\,pp  \\
+    \quad L1 D-Cache Miss      &    5.2 &    6.5 & $+1.3$\,pp  &    5.2 &    4.7 & $-0.5$\,pp \\
+    \quad LLC Load Miss        &   47.6 &   37.2 & $-10.4$\,pp &   47.4 &   40.0 & $-7.4$\,pp \\
+    \quad dTLB Load Miss       &    0.0 &    0.0 & $0.0$\,pp   &    0.0 &    0.0 & $0.0$\,pp  \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   36.3 &   38.4 & $+2.1$\,pp  &   36.4 &   44.1 & $+7.7$\,pp \\
+    \quad Bad Speculation      &    2.5 &    2.3 & $-0.2$\,pp  &    2.6 &    2.3 & $-0.3$\,pp \\
+    \quad Frontend Bound       &   13.1 &   13.2 & $+0.1$\,pp  &   13.1 &   12.9 & $-0.2$\,pp \\
+    \quad Backend Bound        &   48.1 &   46.1 & $-2.0$\,pp  &   47.9 &   40.6 & $-7.3$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Microarchitectural effects: \texttt{delaunay}}
+\hl{TODO: pull in existing delaunay AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_delaunay (sharp IPC drop at fixed instruction count, +9.0 pp backend-bound jump vs. -1.6 pp under AoS, L1D +5.1 pp and dTLB +2.9 pp miss spikes, and separate-array locality explanation).}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{delaunay}: AoS vs.\ SoA (MLton, 1 core)]{Microarchitectural performance counter comparison for \texttt{delaunay} (MLton, 1 core) under AoS-\texttt{ShallowFlatten} versus SoA-\texttt{ShallowFlatten}. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_soa_delaunay}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{AoS (1 Core)}} & \multicolumn{3}{c}{\textbf{SoA (1 Core)}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       &  97.69 &  96.22 & $-1.50\%$  &  97.84 & 120.30 & $+22.96\%$ \\
+    \quad Instructions ($10^9$)& 248.33 & 250.89 & $+1.03\%$  & 246.62 & 246.92 & $+0.12\%$  \\
+    \quad IPC                  &   0.86 &   0.88 & $+2.33\%$  &   0.85 &   0.69 & $-18.82\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    3.8 &    3.9 & $+0.1$\,pp &    3.8 &    4.1 & $+0.3$\,pp \\
+    \quad L1 D-Cache Miss      &   11.9 &   12.0 & $+0.1$\,pp &   11.9 &   17.0 & $+5.1$\,pp \\
+    \quad LLC Load Miss        &   17.6 &   16.9 & $-0.7$\,pp &   16.9 &   17.4 & $+0.5$\,pp \\
+    \quad dTLB Load Miss       &    2.5 &    2.6 & $+0.1$\,pp &    2.5 &    5.4 & $+2.9$\,pp \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   16.5 &   16.9 & $+0.4$\,pp &   16.9 &   13.5 & $-3.4$\,pp \\
+    \quad Bad Speculation      &   25.7 &   26.6 & $+0.9$\,pp &   26.4 &   23.0 & $-3.4$\,pp \\
+    \quad Frontend Bound       &    8.8 &    9.1 & $+0.3$\,pp &    9.0 &    6.8 & $-2.2$\,pp \\
+    \quad Backend Bound        &   48.9 &   47.3 & $-1.6$\,pp &   47.7 &   56.7 & $+9.0$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Results under \texttt{sync\_gc}}
+\hl{TODO: briefly point to fig:soa\_sync\_gc\_overview (detailed data in sec:detailed\_soa\_sync\_gc) and note that, as with AoS, controlling for GC pause placement yields consistent scaling wins across core counts (-8.3\% at 1 core up to -48.4\% at 128 cores).}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_sync_gc_mpl_run_dots.pdf}
+  \caption[SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} for MPL on \texttt{parallel-ml-bench} (11/34 impacted; $< 0\%$ is faster; detailed results in \cref{fig:appendix:soa_sync_gc_parallel_bench_mpl,fig:appendix:soa_sync_gc_parallel_bench_mpl_summary}).}
+  \label{fig:soa_sync_gc_overview}
+\end{figure}
+
 \FloatBarrier
 \pagebreak
 

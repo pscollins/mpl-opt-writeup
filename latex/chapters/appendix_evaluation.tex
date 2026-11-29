@@ -196,3 +196,53 @@ brevity.
   \label{fig:appendix:aos_chunkify_one_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
+
+\section{SoA-\texttt{ShallowFlatten}} \label{sec:detailed_soa_flatten}
+
+\subsection{Default Configuration}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_mlton_shared.pdf}
+  \caption{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix_soa_mlton}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_parallel_bench_mlton_shared.pdf}
+  \caption{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix_soa_parallel_bench}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
+  \caption{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:soa_parallel_bench_mpl}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_parallel_bench_mpl_summary.pdf}
+  \caption{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:soa_parallel_bench_mpl_summary}
+\end{figure}
+\FloatBarrier
+
+\subsection{\texttt{sync\_gc} Configuration} \label{sec:detailed_soa_sync_gc}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_sync_gc_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
+  \caption{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (SoA) under \texttt{sync\_gc} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:soa_sync_gc_parallel_bench_mpl}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_sync_gc_parallel_bench_mpl_summary.pdf}
+  \caption{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (SoA) under \texttt{sync\_gc} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:soa_sync_gc_parallel_bench_mpl_summary}
+\end{figure}
+\FloatBarrier
