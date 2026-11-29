@@ -350,8 +350,23 @@ The \texttt{delaunay} benchmark solves the computational geometry problem of
 points into triangles whose smallest angles are maximal; \texttt{bfs} implements
 a standard breadth-first search. Since these are parallel MPL benchmarks, both
 utilize multiple cores: speaking loosely, both benchmarks achieve parallelism by
-allowing worker threads to opportunistically ``claim'' vertices via
-compare-and-swap primitives.
+allowing worker threads to opportunistically ``claim'' vertices from a shared
+pool via compare-and-swap primitives.
+
+
+\paragraph{Observed IR changes: \texttt{delaunay}}
+For \texttt{delaunay}, \texttt{PreFlatten} flattens calls to three functions:
+\begin{enumerate}
+\item \texttt{flushArr}: an implementation detail of the \texttt{print}
+  function (not responsible for significant benchmark time)
+\item \texttt{makeTreeBounded}: one-time initiaization logic, not included in
+  the benchmarked region
+\item \texttt{parfor}: transforms one branch of MPL's parallel-\texttt{for}
+  construct, depicted in \cref{fig:compare_delaunay_parfor}.
+\end{enumerate}
+
+TODO(agy): grab the code from below and make it into fig copare delaunay parfor,
+LHS vs RHS, matching existing style
 
 %% In \texttt{delaunay},
 %% the pass flattens arguments to 3 called functions (via duplication):
