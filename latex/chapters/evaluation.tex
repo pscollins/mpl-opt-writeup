@@ -566,8 +566,8 @@ continue the investigation by attempting to control for
 %% out the actual intended change implemented by the pass (as described above) from
 %% other downstream effects.
 
-Digging more deeply into the action of the pass, we can identify three direct
-consequences:
+Digging more deeply into the action of the pass, we can identify three distinct
+impacts of \texttt{PreFlatten} on the program:
 \begin{enumerate}
 \item The actual observed function duplication/\texttt{tuple}-flattening
   (described in ``\nameref{para:delaunay_change}'' and
@@ -589,11 +589,35 @@ consequences:
 
 \end{enumerate}
 
-In \cref{fig:tuple_standouts_only}, we see the impact of these three different
-configurations: the relative performance when enabling \texttt{baseline\_fixup}
-is generally the same as our standard experimental configuration, the
-performance under \texttt{-chunkify one} is virtually identical between the
-baseline and the test.
+In \cref{fig:tuple_standouts_only}, we compare the default configuration against
+two configurations that control for the effects above on \texttt{bfs} and
+\texttt{delaunay}: \texttt{baseline\_fixup} (which introduces an extra
+\texttt{Simplify} call), and \texttt{-chunkify one}, (which forces all generated
+C code into a single chunk). This data demonstrates that the consistent
+default-configuration effects at low core counts for both \texttt{bfs} (a win)
+and \texttt{delaunay} (a loss) persist under \texttt{baseline\_fixup} disappear
+under \texttt{-chunkify one} -- indicating that the main driver for these
+effects was simply the perturbation of chunk boundaries rather than the changes
+to calling conventions. This also suggests an explanation for the 13\%
+instruction count increase observed in \nameref{para:delaunay_change}: extra
+trampoline dispatches, and more stack operations to pass data across chunk
+boundaries.
+
+%% \cref{fig:tuple_standouts_only} demonstrates shows that
+
+
+%% \cref{fig:tuple_standouts_only} demonstrates that
+%% while while the defult configuration and \texttt{baseline\_fixup} produce the
+%% consistent slowdown at low core counts observed in
+%% \cref{fig:tuple_default_overview}, this slowdown disappears under
+%% \texttt{-chunkify one}.
+
+
+%% we see the impact of these three different
+%% configurations: the relative performance when enabling \texttt{baseline\_fixup}
+%% is generally the same as our standard experimental configuration, the
+%% performance under \texttt{-chunkify one} is virtually identical between the
+%% baseline and the test.
 
 \begin{figure}[htbp]
   \centering
@@ -602,14 +626,16 @@ baseline and the test.
   \label{fig:tuple_standouts_only}
 \end{figure}
 
-Therefore, on these two benchmarks, the actual transformation of the pass has
-nearly zero impact on performance: the most important driver of performance
-changes is simply the accidental permutation of chunk boundaries by creating new
-functions. Looking at a comparison of the geomeans across all benchmarks in
-\cref{fig:tuple_exp_geomeans} broadly confirms that this observation holds
-across the entire benchmark suite, showing roughly identical performance between
-the regular configuration and the with-baseline-fixup configuration, and
-neutral-to-positive impact from tuple flattening.
+%% Therefore, on these two benchmarks, the actual transformation of the pass has
+%% nearly zero impact on performance: the most important driver of performance
+%% changes is simply the accidental permutation of chunk boundaries by creating new
+%% functions. Looking at a comparison of the geomeans across all benchmarks in
+%% \cref{fig:tuple_exp_geomeans} broadly confirms that this observation holds
+%% across the entire benchmark suite, showing roughly identical performance between
+%% the regular configuration and the with-baseline-fixup configuration, and
+%% neutral-to-positive impact from tuple flattening.
+
+%% We conclude that 
 
 \begin{figure}[htbp]
   \centering
@@ -618,6 +644,13 @@ neutral-to-positive impact from tuple flattening.
   \label{fig:tuple_exp_geomeans}
 \end{figure}
 
+
+Expanding to the rest of the dataset in \cref{fig:tuple_exp_geomeans} broadly
+confirms this observation: the default configuration and \texttt{baseline_fixup}
+track closely in most measurements, with \texttt{-chunkify one} showing small
+wins across most core counts. This suggests that for MPL on
+\texttt{parallel-ml-bench}, \texttt{tuple}-\texttt{PreFlatten} has a small
+positive effect after eliminating overhead from intra-chunk control flow.
 
 \subsection{Results under \texttt{-chunkify one}}
 Based on the investigation above -- i.e. that both the loss in \texttt{delaunay}
