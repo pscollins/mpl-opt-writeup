@@ -1443,13 +1443,33 @@ threads spinning during GC pauses.
 \paragraph{Controlling for GC and runtime effects: \texttt{quickhull}, \texttt{linearrec}}
 We continue the investigation by attempting to control for confounding effects.
 
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../analysis/charts/thesis/quickhull_default_aos_mpl_parallel_ml_bench_scatter.pdf}
+    \caption{\texttt{quickhull}}
+    \label{fig:aos_scatter_quickhull}
+  \end{subfigure}
+
+  \vspace{0.6em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../analysis/charts/thesis/linearrec_default_aos_mpl_parallel_ml_bench_scatter_nolegend.pdf}
+    \caption{\texttt{linearrec}}
+    \label{fig:aos_scatter_linearrec}
+  \end{subfigure}
+  \caption[Per-trial execution times for \texttt{quickhull} and \texttt{linearrec} under default AoS-\texttt{ShallowFlatten} (MPL)]{Trial-by-trial execution time for \texttt{quickhull} and \texttt{linearrec} across core counts under default AoS-\texttt{ShallowFlatten} versus baseline for the MPL compiler.}
+  \label{fig:aos_scatter_plot}
+\end{figure}
+
 First, we examine per-trial execution time for each benchmark in
 \cref{fig:aos_scatter_plot}. Here, we can see that while \texttt{quickhull} has
 fairly stable performance from trial to trial at all core counts,
 \texttt{linearrec} shows a clear bimodal pattern, alternating between fast and
 slow iterations on both sides. We note, furthermore, that the regressions
-observed in \texttt{linearrec} are driven by a handfull of unlucky long-tail
-slow trials that pull up the overall execution time, rather than a losses on the
+observed in \texttt{linearrec} are driven by a handful of unlucky long-tail
+slow trials that pull up the overall execution time, rather than losses on the
 ``fast'' trials.
 
 It seems likely that this is an effect from the garbage collector: as described
@@ -1585,8 +1605,8 @@ the \texttt{ShallowFlatten} pass is to improve the multiplicative constant
 factor attached to the work done at the leaf nodes, and 2) the parallelism lost
 to a GC pause grows exponentially with the height of the node that it lands on
 (proportional to the size of its subtree) -- taking a GC pause at the root of
-the tree blocks all 160 threads; taking a GC pause at a leaf node blocks only a
-single thread.
+the tree blocks all 160 threads (idling 159 others); taking a GC pause at a leaf
+node blocks only a single thread (idling 0 others).
 
 Consequently, any constant-factor improvement in the execution time of leaf
 nodes (like the one driven by \texttt{ShallowFlatten}) leads to a proportional
@@ -1597,10 +1617,6 @@ with unit cost for interior nodes and a cost of 100 for leaf nodes -- then a
 $10\times$ reduction in leaf node cost produces a $9.3\times$ increase in the
 probability that a GC pause lands on an interior node, and a matching
 $9.3\times$ increase in expected idle threads.
-
-In broad strokes, this simple model matches what we see in
-\cref{fig:aos_scatter_plot}. For clarity, we extract distributions of the high
-core count runs for \texttt{linearrec} into \hl{TODO: finish}
 
 %% , a $10\times$ reduction in
 %% execution time for leaf nodes implies roughly a $10\times$ increase in the
@@ -1726,29 +1742,13 @@ core count runs for \texttt{linearrec} into \hl{TODO: finish}
 
 %% slow iterations on both sides.
 
+In broad strokes, this simple model matches what we see in
+\cref{fig:aos_scatter_plot}. For clarity, we extract distributions of
+\texttt{linearrec} runtimes for some high core count values into
+\cref{fig:linearrec_distributions}, where we can see \hl{TODO}
 
-Examining per-trial execution times in \cref{fig:aos_scatter_plot},
-\hl{TODO: fill in scatter and bimodal GC pause discussion}.
-
-\begin{figure}[htbp]
-  \centering
-  \begin{subfigure}[b]{\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{../analysis/charts/thesis/quickhull_default_aos_mpl_parallel_ml_bench_scatter.pdf}
-    \caption{\texttt{quickhull}}
-    \label{fig:aos_scatter_quickhull}
-  \end{subfigure}
-
-  \vspace{0.6em}
-  \begin{subfigure}[b]{\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{../analysis/charts/thesis/linearrec_default_aos_mpl_parallel_ml_bench_scatter_nolegend.pdf}
-    \caption{\texttt{linearrec}}
-    \label{fig:aos_scatter_linearrec}
-  \end{subfigure}
-  \caption[Per-trial execution times for \texttt{quickhull} and \texttt{linearrec} under default AoS-\texttt{ShallowFlatten} (MPL)]{Trial-by-trial execution time for \texttt{quickhull} and \texttt{linearrec} across core counts under default AoS-\texttt{ShallowFlatten} versus baseline for the MPL compiler.}
-  \label{fig:aos_scatter_plot}
-\end{figure}
+TODO(agy): linearrec distributions should be 80 / 128 / 160 cores, with a
+histogram of base/test times for linearrec (ignore warmups)
 
 To control for GC pause placement, \cref{fig:aos_sync_gc_focus} compares the
 default configuration against \texttt{sync\_gc} (full results in
