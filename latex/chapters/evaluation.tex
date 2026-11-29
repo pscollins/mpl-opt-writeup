@@ -314,10 +314,13 @@ effects for MPL depending on core count. We also note that the impact to both
 binary size and compile time is negligible (% <5\%$ )
 for the cases where it is measured (see \cref{sec:detailed_tuple_flatten}).
 
+\subsection{Deep Dives}
+
 We select three measurements out of this data for further investigation:
 \begin{itemize}
 \item For MLton on \texttt{parallel-ml-bench}, \texttt{reverb} shows a large
-  loss accompanied by high noise.
+  loss accompanied by high noise (95\% confidence interval spanning 40
+  percentage points)
 
 \item For MPL, \texttt{bfs} shows a consistent win at low core counts that
   transforms into a noisy loss at high core counts.
@@ -326,15 +329,41 @@ We select three measurements out of this data for further investigation:
   disappears at high core counts.
 \end{itemize}
 
-\subsection{Deep Dives}
+\FloatBarrier
+\subsubsection{\texttt{reverb} noise (MLton)}
 
-\hl{TODO: finish writing}
+Examing raw per-trial data in \cref{fig:reverb_tuple_scatter} makes it clear
+that both the base and test sides exhibit extreme run-to-run variance (more than
+a factor of 2) and so the noise is inherent to the benchmark rather than a new
+effect of the tuple flattening optimzation.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/reverb_mlton_parallel_ml_bench_scatter.pdf}
+  \caption{Trial-by-trial execution time for \texttt{reverb} in the \texttt{tuple}-flattening configuration.}
+  \label{fig:reverb_tuple_scatter}
+\end{figure}
+
+\subsubsection{\texttt{delaunay} vs \texttt{bfs} (MPL)}
+The \texttt{delaunay} benchmark solves the computational geometry problem of
+\textit{Delaunay triangulation}, which partitions the convex hull of a set of
+points into triangles whose smallest angles are maximal; \texttt{bfs} implements
+a standard breadth-first search. Since these are parallel MPL benchmarks, both
+utilize multiple cores: speaking loosely, both benchmarks achieve parallelism by
+allowing worker threads to opportunistically ``claim'' input data points via CaS
+primitives.
+
+%% In \texttt{delaunay},
+%% the pass flattens arguments to 3 called functions (via duplication):
+
+
+
+\FloatBarrier
+\pagebreak
 
 \hl{TODO: CONTENT BELOW IS DEPRECATED. DO NOT EDIT, FOR NOW -- WE'LL CLEAN IT UP
   AT THE END}
 
-
-\FloatBarrier
 \subsection{MLton benchmarks}
 %% \hl{TODO: FORMATTING IS BAD, HOW TO CONDENSE?}
 
@@ -371,7 +400,7 @@ effect of the tuple flattening optimzation.
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/reverb_mlton_parallel_ml_bench_scatter.pdf}
   \caption{Trial-by-trial execution time for \texttt{reverb} in the \texttt{tuple}-flattening configuration.}
-  \label{fig:reverb_tuple_scatter}
+  \label{fig:reverb_tuple_scatter_old}
 \end{figure}
 
 
