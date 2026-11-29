@@ -1744,11 +1744,12 @@ $9.3\times$ increase in expected idle threads.
 
 In broad strokes, this simple model matches what we see in
 \cref{fig:aos_scatter_plot}. For clarity, we extract distributions of
-\texttt{linearrec} runtimes for some high core count values into
-\cref{fig:linearrec_distributions}, where we can see \hl{TODO}
+\texttt{linearrec} runtimes for the base vs test configurations across a variety
+of core counts values into \cref{fig:linearrec_distributions}, where we can see
+\hl{TODO}
 
-TODO(agy): linearrec distributions should be 80 / 128 / 160 cores, with a
-histogram of base/test times for linearrec (ignore warmups)
+TODO(agy): linearrec distributions should be 1 / 32 / 80 / 160 cores, with a
+histogram of base/test times for linearrec (ignore warmups) that shows their overlaps
 
 To control for GC pause placement, \cref{fig:aos_sync_gc_focus} compares the
 default configuration against \texttt{sync\_gc} (full results in
