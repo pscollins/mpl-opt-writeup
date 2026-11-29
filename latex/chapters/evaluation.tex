@@ -1907,10 +1907,11 @@ MLton performance for \texttt{parallel-mpl-bench} (-10.3\% geomean) is largely
 the same as for AoS (-11.4 geomean) with the exception of a large, non-noisy
 ??\% regression on \texttt{delaunay}, which we investigate further below. For
 MPL, we see broadly the same results between AoS and SoA: wins at low core
-counts that shrink at high core counts (??\% / ??\% at 1 core / 160 cores). We
-also note based on \cref{sec:detailed_soa_flatten} that overall overall impact
-on binary size and compile times are minor -- less than 3.3\% in magnitude in
-all measured configuration.
+counts that shrink at high core counts (??\% / ??\% at 1 core / 160 cores) --
+see \cref{fig:soa_vs_aos_mpl_geomean} for a direct comparison. We also note
+based on \cref{sec:detailed_soa_flatten} that overall overall impact on binary
+size and compile times are minor -- less than 3.3\% in magnitude in all measured
+configuration.
 
 
 \begin{figure}[htbp]
@@ -1920,14 +1921,20 @@ all measured configuration.
   \label{fig:soa_vs_aos_mpl_geomean}
 \end{figure}
 
+%% Want to keep the mpl-vs-mpl data separate because it's not really comparable
+\FloatBarrier
 \subsection{Deep Dives}
-We choose the following benchmarks for further investigation below:
+We choose the following benchmarks for further investigation below, both for
+MLton on \texttt{parallel-ml-bench}:
 
 \begin{itemize}
-\item For MLton vs 
+\item \texttt{linearrec}, which shows a conistent win under both AoS and SoA
+\item \texttt{delaunay}, which demonstrates a small win (??\%) under AoS but a
+  large loss (??\%) under SoA.
 \end{itemize}
 
-\hl{TODO: introduce side-by-side AoS vs. SoA comparison on MLton parallel-ml-bench (fig:soa\_mlton\_aos\_vs\_soa) and select two benchmarks for investigation: linearrec (consistent win under both AoS and SoA) vs. delaunay (small win under AoS, large regression under SoA).}
+%% To motivate the chice of MLton over MPL for this analysis, see \cref{fig:soa_mlton_aos_vs
+%%   MAKE A MERGED FIGURE} for a side by side comparison of
 
 \begin{figure}[htbp]
   \centering
@@ -1936,7 +1943,12 @@ We choose the following benchmarks for further investigation below:
   \label{fig:soa_mlton_aos_vs_soa}
 \end{figure}
 
-\FloatBarrier
+
+See \cref{fig:soa_mlton_aos_vs_soa} for a side-by-side comparison of AoS vs SoA
+performance under MLton on \texttt{parallel-ml-bench}.
+
+
+%% \FloatBarrier
 \subsubsection{\texttt{linearrec} vs.\ \texttt{delaunay} (MLton)}
 
 \paragraph{Microarchitectural effects: \texttt{linearrec}}
