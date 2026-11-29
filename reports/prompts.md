@@ -10,3 +10,6 @@ contains the parallel ML bench suite.
 Other things to keep an eye out for:
 
 * Overly-verbose captions for figures
+
+* All code snippets that claim to be "SSA" (i.e. anything with python syntax)
+  should match the formal grammar of background.tex
