@@ -367,101 +367,22 @@ For \texttt{delaunay}, \texttt{PreFlatten} flattens calls to three functions:
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.48\textwidth}
-    \begin{subfigure}[t]{\textwidth}
-      \caption{Standard ML source}
-      \label{fig:compare_delaunay_parfor_sml}
-      \vspace{1mm}
-\begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{sml}
-fun parfor f (lo, hi) grain =
+  \begin{minipage}{0.68\textwidth}
+\begin{minted}[fontsize=\footnotesize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{sml}
+fun parfor grain (lo, hi) f =
   (* ...base case... *)
   let
     val mid = lo + (hi - lo) div 2
   in
-    (* fork: launch left and right
-     * sides in parallel *)
+    (* fork: launch left and right sides in parallel *)
     par (
-      fn () => parfor f (lo, mid) grain,
-      fn () => parfor f (mid, hi) grain
+      fn () => parfor grain (lo, mid) f,
+      fn () => parfor grain (mid, hi) f
     )
   end
 \end{minted}
-    \end{subfigure}
-
-    \vspace{2mm}
-
-    \begin{subfigure}[t]{\textwidth}
-      \caption{Before \texttt{PreFlatten} (\texttt{SSA})}
-      \label{fig:compare_delaunay_parfor_before}
-      \vspace{1mm}
-\begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
-def parfor(env: Env,
-           lo_hi: int * int,
-           grain: int) -> unit:
-  block bb0():
-    lo: int = select(lo_hi, 0)
-    hi: int = select(lo_hi, 1)
-
-  # ...base case & compute midpoint...
-  # fork: launch bbLeft & bbRight in parallel
-  # (not shown here for simplicity)
-
-  block bbLeft():
-    t_l: int * int = tuple(lo, mid)
-    call bbJoin parfor(env, t_l, grain)
-
-  block bbRight():
-    t_r: int * int = tuple(mid, hi)
-    call bbJoin parfor(env, t_r, grain)
-
-  block bbJoin():
-    join()
-    return ()
-\end{minted}
-    \end{subfigure}
-  \end{minipage}\hfill
-  \begin{subfigure}[t]{0.48\textwidth}
-    \caption{After \texttt{PreFlatten} + \texttt{Simplify} (\texttt{SSA})}
-    \label{fig:compare_delaunay_parfor_after}
-    \vspace{1mm}
-\begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
-def parfor(env: Env,
-           lo_hi: int * int,
-           grain: int) -> unit:
-  # ...bb0 and bbLeft as before...
-
-  block bbRight():
-    # flattened recursive call
-    call bbJoin parfor_flat(
-      env, mid, hi, grain)
-
-  # ...bbJoin as before...
-
-def parfor_flat(env: Env,
-                lo: int, hi: int,
-                grain: int) -> unit:
-  block bb0():
-    # no tuple unpack needed
-
-  # ...base case & compute midpoint...
-  # fork: launch bbLeft & bbRight in parallel
-  # (not shown here for simplicity)
-
-  block bbLeft():
-    t_l: int * int = tuple(lo, mid)
-    call bbJoin parfor(env, t_l, grain)
-
-  block bbRight():
-    # flattened recursive call
-    call bbJoin parfor_flat(
-      env, mid, hi, grain)
-
-  block bbJoin():
-    join()
-    return ()
-\end{minted}
-  \end{subfigure}
-  \caption{Action of \texttt{PreFlatten} (followed by \texttt{Simplify}) on MPL's \texttt{parfor} construct in \texttt{delaunay}: starting from the SML implementation (\subref{fig:compare_delaunay_parfor_sml}) and its \texttt{SSA} lowering (\subref{fig:compare_delaunay_parfor_before}), the pass introduces a flattened specialization \texttt{parfor\_flat} for the right-hand recursive branch while leaving the left-hand branch unflattened (\subref{fig:compare_delaunay_parfor_after}).}
+  \end{minipage}
+  \caption{Simplified Standard ML implementation of MPL's \texttt{parfor} construct in \texttt{delaunay}.}
   \label{fig:compare_delaunay_parfor}
 \end{figure}
 
