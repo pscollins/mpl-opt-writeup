@@ -134,21 +134,38 @@ ssh -i ~/.ssh/id_ed25519 cc@129.114.108.135
 
 ---
 
-## 4. Post-Boot Checks & Syncing Work Since Nov 26
+## 4. Post-Boot Checks, GitHub SSH Key & Syncing Work
 
 Once logged in as `cc@<ip>`:
 
-1. **Verify restored repositories & compilers** (all were baked into `save_2026_11_26`):
+1. **Generate a GitHub SSH key on the remote host & register it via local `gh`:**
+   Because `analysis/save_snapshot.sh` runs `virt-sysprep` (which strips `/home/cc/.ssh/`), every freshly booted or restored Chameleon node needs a new SSH keypair for `git@github.com` (unless using interactive-only `ssh -A` agent forwarding). From this local workstation (`home`, where `gh` is logged in as `pscollins` with `admin:public_key`):
+   ```bash
+   # On Lease A (c15-21), already completed as title "chameleon-flattening-tests-r650".
+   # For Lease B (c15-02) or future machines, pick a descriptive title (e.g. chameleon-flattening-tests-r750):
+   SSH_AUTH_SOCK=/run/user/1000/gcr/ssh ssh -o BatchMode=yes cc@129.114.108.135 \
+     'test -f ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N "" -C "cc@flattening-tests-r750" -f ~/.ssh/id_ed25519'
+
+   SSH_AUTH_SOCK=/run/user/1000/gcr/ssh ssh -o BatchMode=yes cc@129.114.108.135 \
+     'cat ~/.ssh/id_ed25519.pub' | gh ssh-key add - --title "chameleon-flattening-tests-r750"
+
+   # Verify GitHub auth (note: ssh -T exits 1 even on success)
+   SSH_AUTH_SOCK=/run/user/1000/gcr/ssh ssh -o BatchMode=yes cc@129.114.108.135 \
+     'ssh -o StrictHostKeyChecking=accept-new -T git@github.com || true'
+   ```
+   *(When retiring an old machine, remove its key with `gh ssh-key list` and `gh ssh-key delete <id>`.)*
+
+2. **Verify restored repositories & compilers** (all were baked into `save_2026_11_26`):
    - `~/code/mlton` (compiler at `~/code/mlton/build/bin/mlton`)
    - `~/code/mpl` (compiler at `~/code/mpl/build/bin/mpl`)
    - `~/code/parallel-ml-bench`
    - `~/code/mpl-opt-writeup`
-2. **Pull any commits made between `2026-11-26 23:14Z` and now** (e.g., check `git status` / `jj status` in each repo and `git fetch`/`pull` from `origin` or `scp`/`rsync` any unpushed local changes from `/home/patrick/code/...`):
+3. **Pull any commits made between the snapshot date and now** (e.g., check `git status` / `jj status` in each repo and `git fetch`/`pull` from `origin` or `scp`/`rsync` any unpushed local changes from `/home/patrick/code/...`):
    - `mpl-opt-writeup`: `git@github.com:pscollins/mpl-opt-writeup.git`
    - `mlton`: `git@github.com:pscollins/mlton`
    - `mpl`: `git@github.com:pscollins/mpl.git`
    - `parallel-ml-bench`: `git@github.com:pscollins/parallel-ml-bench.git`
-3. **Verify hardware & OS settings** (sanity check vs. `reports/benchmark_machine.md`):
+4. **Verify hardware & OS settings** (sanity check vs. `reports/benchmark_machine.md`):
    ```bash
    lscpu | grep -E 'Model name|CPU\(s\)|Thread|Core|Socket|NUMA'
    uname -r
@@ -156,7 +173,7 @@ Once logged in as `cc@<ip>`:
    cat /sys/devices/system/cpu/intel_pstate/no_turbo
    gcc --version
    ```
-4. **Re-authenticate `ccauth` on the remote host (if needed for snapshotting later):**
+5. **Re-authenticate `ccauth` on the remote host (if needed for snapshotting later):**
    `analysis/save_snapshot.sh` explicitly excludes `home/cc/.cache/ccauth`, so if you plan to run `save_snapshot.sh` from the Chameleon node, run `ccauth login` on the node first (and confirm `/home/cc/.config/openstack/clouds.yaml` or `OS_CLIENT_CONFIG_FILE` points to `tacc_chi_251524`).
 
 ---
