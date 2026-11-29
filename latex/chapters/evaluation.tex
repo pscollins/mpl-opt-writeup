@@ -129,7 +129,8 @@ configurations. Here, we provide data for:
 \item default: the stock settings described in \cref{sec:methodology}
 
 \item \texttt{chunkify\_one}: like default, but with the \texttt{Chunkify} pass
-  set to merge all generated code into a single C-function chunk (see \cref{sec:TODO})
+  set to merge all generated code into a single C-function chunk (see
+  \cref{sec:background_ssa_c})
 
 \item \texttt{sync\_gc} (MPL-only): inserts a synchronous GC pause at the start
   of each benchmark iteration, with GC otherwise disabled
@@ -364,7 +365,7 @@ allowing worker threads to opportunistically ``claim'' vertices from a shared
 pool via compare-and-swap primitives.
 
 
-\paragraph{Observed IR changes: \texttt{delaunay}}
+\paragraph{Observed IR changes: \texttt{delaunay}}\label{para:delaunay_change}
 For \texttt{delaunay}, \texttt{PreFlatten} flattens calls in three functions:
 \begin{enumerate}
 \item \texttt{flushArr}: an implementation detail of the \texttt{print}
@@ -417,7 +418,7 @@ we would expect a larger savings at higher core counts. However, the consistent
 loss at lower core counts is hard to explain on the basis of the observed IR
 transformation.
 
-\paragraph{Observed IR changes: \texttt{bfs}}
+\paragraph{Observed IR changes: \texttt{bfs}}\label{para:bfs_change}
 
 For \texttt{BFS}, \texttt{PreFlatten} flattens calls in three functions:
 
@@ -452,7 +453,7 @@ due to extra jump table entries.
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Microarchitectural performance counters for \texttt{delaunay} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{delaunay} under \texttt{tuple}-\texttt{PreFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point change for miss rates and Topdown L1 metrics.}
+  \caption[Microarchitectural performance counters for \texttt{delaunay} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{delaunay} under \texttt{tuple}-\texttt{PreFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
   \label{tab:uarch_delaunay}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -499,7 +500,7 @@ due to extra jump table entries.
 
 This data does not point to a clear ``smoking gun'' for the observed performance
 changes as a function of microarchitectural bottlenecks: neither the ``miss
-rates'' nor the ``topdown L1 metrics'' exhibit signifcant changes (at most 2.5
+rates'' nor the ``topdown L1 metrics'' exhibit signifcant changes (at most 1.3
 percentage points in magnitude across all measured metrics). Instead, the
 slodown on a single core is driven by a 13\% increase in total instruction count
 that outweighs a 8.9\% increase in instructions-per-cycle: 13\% additional
@@ -507,9 +508,12 @@ instructions seems too large to plausibly result from eliminating \texttt{tuple}
 pack operations, and hence we must suspect that another factor is in play.
 
 \paragraph{Microarchitectural effects: \texttt{bfs}}
-Continuing the topdown-style investigation of the previous section, see
-\cref{tab:uarch_bfs} for \texttt{perf} performance counter data for the
-\texttt{bfs} benchmark.
+Applying the same topdown-style investigation to \texttt{bfs} as
+\texttt{delaunay} yields the data in \cref{tab:uarch_bfs}.
+
+%% Continuing the topdown-style investigation of the previous section, see
+%% \cref{tab:uarch_bfs} for \texttt{perf} performance counter data for the
+%% \texttt{bfs} benchmark.
 
 %% See \cref{tab:uarch_bfs} for top-down \texttt{perf} performance data
 %% (collected as descibed in \cref{sec:methodology}).
@@ -545,13 +549,85 @@ Continuing the topdown-style investigation of the previous section, see
   \end{tabular}
 \end{table}
 
-Our finding here is essentially the same as for \texttt{delaunay}: neither the
-miss rate nor the topdown L1 metrics point to a clear culprit.
+Our finding here is similar to that of \texttt{delaunay}: neither the miss rate
+nor the topdown L1 metrics point to a clear culprit (with all changes less than
+2.5 percentage points in magnitude). We see a similar 8\% increase in IPC, which
+here is sufficient to outweigh a 2\% increase to total instructions.
 
-%% In \texttt{delaunay},
-%% the pass flattens arguments to 3 called functions (via duplication):
+
+\paragraph{Downstream interactions: \texttt{delaunay}, \texttt{bfs}}
+In the absence of a clear explanation motivated by \texttt{perf} data, we
+continue the investigation by attempting to control for
+\texttt{ShallowFlatten}'s impact on downstream passes.
+
+%% Another strategy we can use to understand how the pass impacted performance
+%% (trying to compensate for the lack of source-level profiling with MPL that we
+%% might use to understand performance in another language) is to try to separate
+%% out the actual intended change implemented by the pass (as described above) from
+%% other downstream effects.
+
+Digging more deeply into the action of the pass, we can identify three direct
+consequences:
+\begin{enumerate}
+\item The actual observed function duplication/\texttt{tuple}-flattening
+  (described in \cref{para:delaunay_change} and \cref{para:bfs_change}).
+
+\item The post-change IR cleanup, running the generic MLton \texttt{Simplify}
+  pass to perform optimizations after flattening: perhaps the \texttt{tuple}
+  optimization itself is unhelpful, and any wins are just from running
+  \texttt{Simplify} again. We can control for this by running \texttt{Simplify}
+  on both the baseline and the test.
+
+\item Later on, during the \texttt{Chunkify} pass, introducing the new,
+  flattened functions: perhaps the \texttt{tuple} optimization's change to tuple
+  layout has no direct impact, but the new functions happen to move around chunk
+  boundaries in a way that is helpful/unhelpful. We can control for this by
+  using the compiler flag \texttt{-chunkify one} to force all functions into a
+  single C chunk (improving performance at the cost of C compile time).
+
+\end{enumerate}
+
+In \cref{fig:tuple_standouts_only}, we see the impact of these three different
+configurations: the relative performance when enabling ``baseline fixup'' is
+generally the same as our standard experimental configuration, the performance
+under \texttt{-chunkify one} is virtually identical between the baseline and the
+test.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_standouts_only.pdf}
+  \caption[Relative run-time changes for \texttt{bfs} and \texttt{delaunay} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{bfs} and \texttt{delaunay} (MPL) under three configurations: default (\texttt{tuple}-vs-\texttt{tuple}), baseline with fixup, and \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:tuple_standouts_only}
+\end{figure}
+
+Therefore, on these two benchmarks, the actual transformation of the pass has
+nearly zero impact on performance: the most important driver of performance
+changes is simply the accidental permutation of chunk boundaries by creating new
+functions. Looking at a comparison of the geomeans across all benchmarks in
+\cref{fig:tuple_exp_geomeans} broadly confirms that this observation holds
+across the entire benhcmark suite, showing roughly identical performance between
+the regular configuration and the with-baseline-fixup configuration, and
+neutral-to-positive impact from tuple flattening.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_exp_geomeans.pdf}
+  \caption[Geometric mean run-time changes across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{tuple} configuration, baseline with fixup, and \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:tuple_exp_geomeans}
+\end{figure}
 
 
+\subsection{Results under \texttt{-chunkify one}}
+%% See the full set of benchmark data for \texttt{-chunkify one} in
+%% \cref{fig:tuple_all_chunkify_one}. This data indicates that while the
+%% transformation does appear to have a significant impact on a handful of
+%% benchmarks (\texttt{ocaml-lu-decomp}, \texttt{tokens}), it is otherwise
+%% neutral-to-positive, with an impact of $< 2\%$ on performance in most cases.
+
+%% See \cref
+
+TODO(agy): i will add more surrounding text here, but you need to add a chart
+with the ``overview'' style that covers chunkify one data for tuple
 
 \FloatBarrier
 \pagebreak
@@ -998,14 +1074,14 @@ neutral-to-positive, with an impact of $< 2\%$ on performance in most cases.
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_standouts_only.pdf}
   \caption{Comparison of speedups across core counts for \texttt{bfs} and \texttt{delaunay} under three configurations: baseline tuple-vs-tuple, baseline with fixup, and with \texttt{-chunkify one}. <0\% represents an improvement, >0\% represents a regression.}
-  \label{fig:tuple_standouts_only}
+  \label{fig:tuple_standouts_only_old}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_exp_geomeans.pdf}
   \caption{Comparison of geometric mean speedups across core counts for the baseline tuple configuration, baseline with fixup, and with \texttt{-chunkify one}. <0\% represents an improvement, >0\% represents a regression.}
-  \label{fig:tuple_exp_geomeans}
+  \label{fig:tuple_exp_geomeans_old}
 \end{figure}
 
 \begin{figure}[htbp]
