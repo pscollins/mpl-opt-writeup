@@ -231,7 +231,7 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
 
 2. **Existing `soa_sync_gc` and `soa_fixed_iters` charts (`analysis/charts/`) missing from §5.7.3 ([`evaluation.tex:1642-1683`](../latex/chapters/evaluation.tex#L1642-L1683)):**
    - Currently §5.7.3 is only one 4-line paragraph, even though `soa_sync_gc` (`-48.08%` geomean at 160c, `-48.39%` at 128c, `quickhull` `-96.67%`) and `soa_fixed_iters` (`-14.64%` at 1c to `-3.78%` at 160c) are already measured and plotted in `analysis/charts/`. Including them (or adding `soa_sync_gc_geomean` / `soa_fixed_iters_geomean` in `config.json`) makes §5.7 symmetric with §5.6 and backs up the Introduction's claim that *both* `ShallowFlatten` flavors achieve ~50% geomean wins under synchronous GC.
-   - Similarly, `-chunkify func` datasets exist in `config.json` for `tuple`, `con`, and `aos`; even a 1–2 sentence footnote or remark in §5.2.6 noting that `-chunkify func` behaves similarly would put that data to work.
+   - Similarly, `-chunkify func` datasets exist in `config.json` for `tuple`, `con`, and `aos`; even a 1–2 sentence footnote or remark in the `tuple-PreFlatten` downstream-interactions discussion noting that `-chunkify func` behaves similarly would put that data to work. **Note (Nov 29, 2026 — deferred):** Consider coming back to `-chunkify func` later; in `tuple_chunkify_func_parallel_bench_run_mpl_vs_mpl_trellis.pdf`, both `bfs` and `delaunay` likewise flatten to ~`0%` across core counts, corroborating the `-chunkify one` conclusion from the opposite chunking extreme (one chunk per SSA function).
 
 ### 4.3 Complete Inventory of `\hl{...}` Markers (44 Total)
 
