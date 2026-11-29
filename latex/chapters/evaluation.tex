@@ -920,21 +920,48 @@ we control for chunkification. We can also see how the large swings reported by
 legitimate effect on the benchmark at higher core counts which merits further
 investigation. 
 
-TODO(agy): pull up the con chunkify one outliers chart to here -- use the word
-``default'' rather than baseline, for consistency again
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_outliers.pdf}
+  \caption[Relative run-time changes for \texttt{suffix-array} and \texttt{linearrec} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{suffix-array} and \texttt{linearrec} (MPL) under the default \texttt{ConApp}-\texttt{PreFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:con_chunkify_one_outliers}
+\end{figure}
 
 \cref{fig:con_chunkify_one_compare_geomean} compares the geomean impact for
-\texttt{ConApp}-\texttt{Chunkify} across the full benchmark suite for MPL:
+\texttt{ConApp}-\texttt{PreFlatten} across the full benchmark suite for MPL:
 regressions at most core counts disappear, suggesting again that the primary
 measured effect in the default configuration for this benchmark suite is the
 quality of the chunkify heuristic, rather than \texttt{PreFlatten} itself.
 
-TODO(agy): pull up con chunkify one compare geomean, fix ``default'' vs
-``baseline'' again
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_exp_geomean.pdf}
+  \caption[Geometric mean run-time changes for \texttt{ConApp}-\texttt{PreFlatten} across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{ConApp}-\texttt{PreFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:con_chunkify_one_compare_geomean}
+\end{figure}
 
 %% \hl{TODO: DISCUSS suffix-array's large consistent regression (+33\% to +48\%) disappearing under -chunkify one (chunkification artifact) versus linearrec's noisy high-core swings persisting under -chunkify one (include con\_chunkify\_one\_outliers.pdf)}
 
 \subsection{Results under \texttt{-chunkify one}}
+Based on the ``deep dive'' data from above, we once again argue that excluding
+the effect of chunkification by measuring under \texttt{-chunkify one} is a
+more-meaningful evaluation of the impact of \texttt{ConApp}-\texttt{PreFlatten}
+than the default configuration.
+
+\cref{fig:tuple_chunkify_one_overview}
+presents the full set of workloads measured under \texttt{-chunkify one}, with
+detailed data available in \cref{sec:detailed_tuple_chunkify_one}
+(\cref{fig:appendix_tuple_chunkify_one_mlton} contains MLton measurements on the
+MLton benchmark suite, \cref{fig:appendix_tuple_chunkify_one_parallel_bench}
+contains MLton measurements on the \texttt{parallel-ml-bench} benchmark suite, and
+\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl} /
+\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary} show detailed
+performance and binary size data for MPL against \texttt{parallel-ml-bench},
+respectively).
+
+TODO(agy): build the appropriate figure and update the labels in the paragraph
+above to refer to it
+
 
 \hl{TODO: DISCUSS full -chunkify one results across all three suites (add 3-panel con\_chunkify\_one overview figure + appendix subsection, plus con\_exp\_geomean.pdf): MLton/mlton loses the wc-input1 and wc-scanStream wins for a small geomean loss; MLton/parallel-ml-bench retains the large linearrec (-54\%) and quickhull (-30\%) wins (genuine ConApp-PreFlatten effect unlike tuple), surfaces a regression on mcss-opt (+15\%), and drops smaller default regressions (msort-strings, linefit-opt); MPL/parallel-ml-bench becomes broadly neutral-to-positive once chunk overhead is removed}
 
@@ -1076,11 +1103,11 @@ In the default experiment configuration, we see an overall loss for
 regression against \texttt{suffix-array}.
 
 Re-running this particular benchmark under \texttt{-chunkify one} shows that the
-effect disappears, as we can see in \cref{fig:con_chunkify_one_outliers}:
+effect disappears, as we can see in \cref{fig:con_chunkify_one_outliers_deprecated}:
 \texttt{suffix-array} is roughly neutral under \texttt{ConApp} flattening once
 we control for chunkification. We can also see how the large swings reported by
 \texttt{linearrec} change under \texttt{-chunkify one} in
-\cref{fig:con_chunkify_one_outliers}: here, it appears that there is a
+\cref{fig:con_chunkify_one_outliers_deprecated}: here, it appears that there is a
 legitimate effect on the benchmark at higher core counts which merits further
 investigation.
 
@@ -1088,7 +1115,7 @@ investigation.
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_outliers.pdf}
   \caption{Comparison of speedups across core counts for \texttt{suffix-array} and \texttt{linearrec} under baseline \texttt{ConApp} flattening versus with \texttt{-chunkify one}. <0\% represents an improvement, >0\% represents a regression.}
-  \label{fig:con_chunkify_one_outliers}
+  \label{fig:con_chunkify_one_outliers_deprecated}
 \end{figure}
 
 In \cref{fig:con_chunkify_one_geomeans}, we see that (like \texttt{tuple}
