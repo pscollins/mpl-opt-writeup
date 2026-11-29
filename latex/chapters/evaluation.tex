@@ -830,13 +830,19 @@ counts newlines -- the entire benchmarked program is depicted in
 reads a single character from a provided input stream (here, a temporary file),
 analogous to C's \texttt{fgetc}.
 
-TODO(agy): make this a figure
-\begin{minted}{sml}
-  fun loop (i: int): int =
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}{0.68\textwidth}
+\begin{minted}[fontsize=\footnotesize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{sml}
+fun loop (i: int): int =
   case input1 ins of
-  NONE => i
+    NONE => i
   | SOME c => loop (if c = #"\n" then i + 1 else i)
 \end{minted}
+  \end{minipage}
+  \caption{Core newline-counting loop of the \texttt{wc-input1} benchmark in Standard ML.}
+  \label{fig:wc_input1_code}
+\end{figure}
 
 Examining the \texttt{SSA} program before and after
 \texttt{ConApp}-\texttt{PreFlatten} reveals two changes:
@@ -848,7 +854,8 @@ Examining the \texttt{SSA} program before and after
 \item On error handling paths (which never fire during our benchmark runs), some
   closure capture environments are passed as flattened.
 \end{itemize}
-No hot codepaths whatsoever are impacted. What is the cause of the regression?
+No hot codepaths whatsoever are impacted. What is the cause of the large win
+that we observed?
 
 Like above, we can run in \texttt{-chunkify one} in order to control for the
 effect of chunkification, which is impacted by the introduction of any new
@@ -858,14 +865,15 @@ large, implausible (on the basis of the observed IR transformation) wins for
 \texttt{wc-input1} disappear, flipping the overall geaomean result from a small
 win (-1\%) to a small loss (0.4\%). This indicates that, for MLton on the MLton
 benchmark suite, interactions with donwstream \texttt{Chunkify} drive most of
-the positive effect observed in \cref{fig:WHICH ONE IS THE SUMMARY BENCHMARK
-  ABOVE}, rather than a true win from the pass's transformation.
+the positive effect observed in \cref{fig:con_default_overview_mlton}, rather
+than a true win from the pass's transformation.
 
-TODO(agy): mlton compare chunkify one should be the same as the existing
-comparison benchmark below, but let's change it so use the same ordering as the
-summary list and also make it veritcal for consistency. Also let's call the
-baseline ``Default ConApp-vs-ConApp'' instead of ``Basline ConApp-vs-ConApp''
-for consistency with the data from the previous section.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_controls_mlton_run_vert.pdf}
+  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{PreFlatten} (MLton / \texttt{mlton} suite)]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{PreFlatten} on the MLton benchmark suite under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \label{fig:mlton_compare_chunkify_one}
+\end{figure}
 
 %% \hl{TODO: THE DATA CHANGED AND WE NEED TO REWORK THE ANALYSIS A BIT}
 

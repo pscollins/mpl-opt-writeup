@@ -1651,7 +1651,8 @@ def plot_runtime_compare_vert(
 
         handles, labels = ax.get_legend_handles_labels()
         if handles:
-            fig.legend(handles, labels, loc="outside upper left", ncol=min(len(labels), 3), fontsize=7.5, frameon=True)
+            ncol = 1 if sum(len(l) for l in labels) > 120 else min(len(labels), 3)
+            fig.legend(handles, labels, loc="outside upper center", ncol=ncol, fontsize=7.3, frameon=True)
 
         _save_pdf(fig, out_dir, out_filename)
 
@@ -1980,15 +1981,17 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
                     if target_suite == "mlton_bench"
                     else f"{mode_key}_controls_pbench_mlton_run_vert"
                 )
+                mode_label = "ConApp-vs-ConApp" if mode_key == "con" else "tuple-vs-tuple"
+                mode_label_cap = "ConApp-vs-ConApp" if mode_key == "con" else "Tuple-vs-tuple"
                 compact_specs = []
                 for idx_s, s_item in enumerate(slist):
                     if not isinstance(s_item, dict):
                         continue
                     item_copy = dict(s_item)
                     if idx_s == 0:
-                        item_copy["series_name"] = "Default"
+                        item_copy["series_name"] = f"Default {mode_label}"
                     elif idx_s == 1:
-                        item_copy["series_name"] = "`-chunkify one`"
+                        item_copy["series_name"] = f"{mode_label_cap}, with `-chunkify one`"
                     compact_specs.append(item_copy)
                 plot_runtime_compare_vert(
                     compact_specs,
