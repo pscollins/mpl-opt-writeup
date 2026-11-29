@@ -93,6 +93,16 @@ performance.
 
 \end{itemize}
 
+In some single-benchmark ``deep dives'' below, we provide performance-counter
+data in the ``topdown'' style of \citet{topdown-paper} -- the purpose of these
+measurements is to attempt to explain observed performance changes in terms of
+shifting microarchitectural bottlenecks: did we introduce extra memory traffic,
+such that the workload is backend-bound, did we introduce code bloat that caused
+the workload to become frontend-bound, etc. When present, this data was
+collected using the standard Linux \texttt{perf} tool, invoked using the
+\texttt{-D \$DELAY} flag using a manually-selected \texttt{\$DELAY} value in
+order to exclude the (untimed) benchmark initialization phase.
+
 Across both suites, the MLton benchmark suite contains 45 benchmarks and
 \texttt{parallel-ml-bench} contains 34 benchmarks. Because we filter out
 bit-identical binaries, each section below reports only the subset of benchmarks
@@ -355,7 +365,7 @@ pool via compare-and-swap primitives.
 
 
 \paragraph{Observed IR changes: \texttt{delaunay}}
-For \texttt{delaunay}, \texttt{PreFlatten} flattens calls to three functions:
+For \texttt{delaunay}, \texttt{PreFlatten} flattens calls in three functions:
 \begin{enumerate}
 \item \texttt{flushArr}: an implementation detail of the \texttt{print}
   function (not responsible for significant benchmark time)
@@ -407,9 +417,9 @@ we would expect a larger savings at higher core counts. However, the consistent
 loss at lower core counts is hard to explain on the basis of the observed IR
 transformation.
 
-\paragraph{Observed IR changes: \texttt{BFS}}
+\paragraph{Observed IR changes: \texttt{bfs}}
 
-For \texttt{BFS}, \texttt{PreFlatten} flattens calls to three functions:
+For \texttt{BFS}, \texttt{PreFlatten} flattens calls in three functions:
 
 \begin{enumerate}
 \item \texttt{parfor}: the same inline-the-right-hand-branch as in
@@ -419,20 +429,20 @@ For \texttt{BFS}, \texttt{PreFlatten} flattens calls to three functions:
   flattening decision (\cref{fig:compare_delaunay_parfor}).
 
 \item \texttt{sumOfOutDegrees}: flattens a tuple corresponding to a closure
-  capture environment
+  cpature environment -- in a flag-guarded function that is never called in our
+  benchmark configuration.
 
 \end{enumerate}
 
-TODO(agy): maybe? make this into compare bfs sumOfOutDegrees -- make it valid SSA,
-do_reduce should be a function andjthere shouldbe a call statement in
-sumOfOutDegrees. need to think about how best to represent it
+Therefore, the changes to \texttt{bfs} along code paths that actually contribute
+to benchmark time are basically identical -- flattening a temporary tuple on one
+branch of a parallel-\texttt{for} call. However, as we noted originally,
+observed performance results are precisely opposite between \texttt{bfs} and
+\texttt{delaunay}! This strongly suggests that the actual impact of our pass is
+not the \texttt{tuple} flattening itself, but rather some secondary interaction.
 
-\begin{minted}{python}
-  def sumOfOutDegrees(all_nodes: int array):
-    def do_reduce(env: (...complex, 7-element tuple type...)):
-      ... calculate sum ...
-    reduce(do_reduce, all_nodes)
-\end{minted}
+\paragraph{Microarchitectural effects: \texttt{delaunay}}
+
 
 %% In \texttt{delaunay},
 %% the pass flattens arguments to 3 called functions (via duplication):
