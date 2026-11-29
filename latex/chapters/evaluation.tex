@@ -1856,7 +1856,8 @@ For the evaluation below, we use the following configuration:
   \texttt{Flatten} can eliminate unnecessary temporary \texttt{tuple} objects).
 
 \item \texttt{ShallowFlatten} applies to all containers-of-\texttt{tuple} with
-  homogeneous types and at most three elements (matching the AoS configuration).
+  homogeneous types and at most three elements (not required for correctness,
+  but selected to match AoS-\texttt{ShallowFlatten} for easier comparisons).
 
 \end{itemize}
 
@@ -1900,7 +1901,17 @@ respectively).
   \label{fig:soa_default_overview}
 \end{figure}
 
-\hl{TODO: summarize default SoA overview across all three suites (MLton / mlton: only flat-array, -0.3\% runtime / +3.3\% compile / +0.2\% size; MLton and MPL parallel-ml-bench: geomean broadly similar to AoS per fig:soa\_vs\_aos\_mpl\_geomean, negligible binary size impact, but per-benchmark divergences such as delaunay).}
+Like for the AoS case, the impact on the MLton benchmark suite is minimal, with
+a negligible -0.3\% savings reported for \texttt{flat-array}. The impact on
+MLton performance for \texttt{parallel-mpl-bench} (-10.3\% geomean) is largely
+the same as for AoS (-11.4 geomean) with the exception of a large, non-noisy
+??\% regression on \texttt{delaunay}, which we investigate further below. For
+MPL, we see broadly the same results between AoS and SoA: wins at low core
+counts that shrink at high core counts (??\% / ??\% at 1 core / 160 cores). We
+also note based on \cref{sec:detailed_soa_flatten} that overall overall impact
+on binary size and compile times are minor -- less than 3.3\% in magnitude in
+all measured configuration.
+
 
 \begin{figure}[htbp]
   \centering
@@ -1910,6 +1921,12 @@ respectively).
 \end{figure}
 
 \subsection{Deep Dives}
+We choose the following benchmarks for further investigation below:
+
+\begin{itemize}
+\item For MLton vs 
+\end{itemize}
+
 \hl{TODO: introduce side-by-side AoS vs. SoA comparison on MLton parallel-ml-bench (fig:soa\_mlton\_aos\_vs\_soa) and select two benchmarks for investigation: linearrec (consistent win under both AoS and SoA) vs. delaunay (small win under AoS, large regression under SoA).}
 
 \begin{figure}[htbp]
