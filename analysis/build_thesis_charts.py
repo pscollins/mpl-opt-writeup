@@ -1505,10 +1505,27 @@ def plot_runtime_vert(
         ax.set_ylabel(r"Runtime (\%)", fontsize=8.2)
         _apply_vert_bench_xticklabels(ax, benches, tilted=tilted)
 
-        # Since bars are sorted ascending, upper-left is open unless even the leftmost bars are tall positive
-        left_k = max(1, min(3, n_b // 3))
-        left_max = float(np.nanmax(his[:left_k])) if n_b > 0 else 0.0
-        corner = "upper left" if left_max < ylim_lo + 0.68 * span else "upper right"
+        # Prefer upper-left when clear; otherwise pick the corner with the most vertical clearance
+        k = max(1, min(3, n_b // 3))
+        if n_b > 0:
+            clear_ul = (ylim_hi - max(0.0, float(np.nanmax(his[:k])))) / span
+            clear_ur = (ylim_hi - max(0.0, float(np.nanmax(his[-k:])))) / span
+            clear_ll = (min(0.0, float(np.nanmin(los[:k]))) - ylim_lo) / span
+            clear_lr = (min(0.0, float(np.nanmin(los[-k:]))) - ylim_lo) / span
+            if clear_ul >= 0.32:
+                corner = "upper left"
+            else:
+                corner = max(
+                    [
+                        (clear_lr + 0.02, "lower right"),
+                        (clear_ul + 0.01, "upper left"),
+                        (clear_ur, "upper right"),
+                        (clear_ll, "lower left"),
+                    ],
+                    key=lambda item: item[0],
+                )[1]
+        else:
+            corner = "upper left"
         place_geomean_badge(ax, geomean_pct, corner=corner, fontsize=7.6)
 
         _save_pdf(fig, out_dir, out_filename)
@@ -1790,6 +1807,15 @@ def plot_mpl_run_dots(
 
 
 OVERVIEW_DEFAULT_MODES = ("tuple", "con", "aos", "soa")
+OVERVIEW_CONFIG_MODES = ("tuple_chunkify_one", "con_chunkify_one", "aos_sync_gc", "soa_sync_gc")
+
+
+def _overview_prefix(type_name: str):
+    if type_name in OVERVIEW_DEFAULT_MODES:
+        return f"{type_name}_default"
+    if type_name in OVERVIEW_CONFIG_MODES:
+        return type_name
+    return None
 
 
 def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_analysis_style=USE_NEW_ANALYSIS_STYLE):
@@ -1812,33 +1838,34 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
             if type_name in METADATA_KEYS:
                 continue
             df = load_df(data_file)
+            overview_prefix = _overview_prefix(type_name)
             if suite == "mlton":
                 plot_mlton_shared(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
-                if type_name in OVERVIEW_DEFAULT_MODES:
+                if overview_prefix is not None:
                     plot_runtime_vert(
                         df,
                         suite="mlton",
-                        out_filename=f"{type_name}_default_mlton_run_vert",
+                        out_filename=f"{overview_prefix}_mlton_run_vert",
                         out_dir=out_dir,
                         use_new_analysis_style=use_new_analysis_style,
                     )
             elif suite == "parallel_bench" and compiler == "mlton":
                 plot_parallel_bench_mlton_shared(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
-                if type_name in OVERVIEW_DEFAULT_MODES:
+                if overview_prefix is not None:
                     plot_runtime_vert(
                         df,
                         suite="parallel_bench",
-                        out_filename=f"{type_name}_default_pbench_mlton_run_vert",
+                        out_filename=f"{overview_prefix}_pbench_mlton_run_vert",
                         out_dir=out_dir,
                         use_new_analysis_style=use_new_analysis_style,
                     )
             elif suite == "parallel_bench" and compiler == "mpl":
                 plot_thesis_trellis(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
                 plot_thesis_mpl_summary(df, type_name, out_dir=out_dir, use_new_analysis_style=use_new_analysis_style)
-                if type_name in OVERVIEW_DEFAULT_MODES:
+                if overview_prefix is not None:
                     plot_mpl_run_dots(
                         df,
-                        out_filename=f"{type_name}_default_mpl_run_dots",
+                        out_filename=f"{overview_prefix}_mpl_run_dots",
                         out_dir=out_dir,
                         use_new_analysis_style=use_new_analysis_style,
                     )

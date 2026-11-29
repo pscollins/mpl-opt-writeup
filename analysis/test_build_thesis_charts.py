@@ -127,6 +127,7 @@ def test_process_thesis_config_isolates_subdirectory(tmp_path):
             "compiler": "mlton",
             "suite": "mlton",
             "tuple": "fix_hashes4:big-mpl:99fe634ab:20260719_202336.jsonl",
+            "tuple_chunkify_one": "fix_hashes4:big-mpl:99fe634ab:20260719_202336.jsonl",
         },
     }
     process_thesis_config(config)
@@ -134,6 +135,7 @@ def test_process_thesis_config_isolates_subdirectory(tmp_path):
     assert sentinel.read_text(encoding="utf-8") == "UNCHANGED"
     assert (charts_dir / "thesis" / "tuple_mlton_shared.pdf").exists()
     assert (charts_dir / "thesis" / "tuple_default_mlton_run_vert.pdf").exists()
+    assert (charts_dir / "thesis" / "tuple_chunkify_one_mlton_run_vert.pdf").exists()
     assert THESIS_TEXTWIDTH_IN == 6.50
 
 

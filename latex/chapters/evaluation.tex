@@ -626,8 +626,33 @@ neutral-to-positive impact from tuple flattening.
 
 %% See \cref
 
-TODO(agy): i will add more surrounding text here, but you need to add a chart
-with the ``overview'' style that covers chunkify one data for tuple
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{mlton} suite (7/45 impacted)}
+    \label{fig:tuple_chunkify_one_overview_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_pbench_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted)}
+    \label{fig:tuple_chunkify_one_overview_pbench_mlton}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_mpl_run_dots.pdf}
+    \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; full per-benchmark trellis in \cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl})}
+    \label{fig:tuple_chunkify_one_overview_mpl}
+  \end{subfigure}
+  \caption[\texttt{tuple}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{tuple}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \label{fig:tuple_chunkify_one_overview}
+\end{figure}
 
 \FloatBarrier
 \pagebreak
