@@ -1402,6 +1402,45 @@ Continuing with \texttt{perf} topdown investigation, see
   \end{tabular}
 \end{table}
 
+Initially, these numbers appear contradictory: low core counts see a massive
+decrease in total instruction count (-72.8\%) but significantly worse
+performance on a per-instruction basis (-45.3\% IPC, +26.4 pp backend bound) for
+an overall win (-50\% execution time); high core counts see a massive
+\textit{increase} in total instruction count (+46.3\%) accompanied by minor
+improvements to per-instruction efficiency metrics (+2.5\% IPC, -3.3 pp backend
+bound) for an overall loss (+42\% execution time). Additionally, the most-direct
+measure of memory subsystem pressure, LLC load misses, shows consistent wins in
+favor of \texttt{ShallowFlatten} at both measured core counts (-4.2 pp / -5.6 pp
+at 1 core / 160 cores).
+
+We suggest the following explanation for these contradictory effects, which we
+will develop further in the next section.
+
+First, considering low core counts: in the default configuration, the
+out-of-line tuple allocations generate significant work for the garbage
+collector, manifesting (at low core counts) as inflated instruction counts due
+to cycles spent executing GC code. The GC codepaths corresponding to the GC are
+much more friendly to the CPU and put less pressure on the memory subsystem than
+the core algorithm, diluting the portion of time spent backend bound. In both
+configurations, the core \texttt{linearrec} algorithm is responsible for most
+LLC load misses: consequently, the improved locality of \texttt{ShallowFlatten}
+is still reflected in better LLC load miss rates despite overall lower IPC.
+
+
+At high core counts, we argue that \texttt{ShallowFlatten} continues to drive
+better efficiency in the core \texttt{linearrec} algorithm (evidenced by lower
+LLC load miss rates), but that the \texttt{ShallowFlatten} side (for reasons
+that we will argue below) ends up incurring higher overheads
+related to the MPL runtime and garbage collector -- for example, more worker
+threads spinning during GC pauses.
+
+Next, we continue the investigation by attempting to control for confounding
+effects.
+
+%% As for \texttt{PreFlatten}, we continue the investigation in the following
+%% section by attempting to control for confounding effects.
+
+
 \paragraph{Controlling for GC and runtime effects: \texttt{quickhull}, \texttt{linearrec}}
 Examining per-trial execution times in \cref{fig:aos_scatter_plot},
 \hl{TODO: fill in scatter and bimodal GC pause discussion}.
