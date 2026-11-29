@@ -295,7 +295,7 @@ for MLton-compiler results on the MLton benchmark suite,
   \begin{subfigure}[b]{\textwidth}
     \centering
     \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_default_mlton_run_vert.pdf}
-    \caption{MLton / \texttt{mlton} suite (7/45 impacted)}
+    \caption{MLton / \texttt{mlton} suite (7/45 impacted; detailed results in \cref{fig:appendix_tuple_mlton})}
     \label{fig:tuple_default_overview_mlton}
   \end{subfigure}
 
@@ -303,7 +303,7 @@ for MLton-compiler results on the MLton benchmark suite,
   \begin{subfigure}[b]{\textwidth}
     \centering
     \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_default_pbench_mlton_run_vert.pdf}
-    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted)}
+    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix_tuple_parallel_bench})}
     \label{fig:tuple_default_overview_pbench_mlton}
   \end{subfigure}
 
@@ -311,7 +311,7 @@ for MLton-compiler results on the MLton benchmark suite,
   \begin{subfigure}[b]{\textwidth}
     \centering
     \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_default_mpl_run_dots.pdf}
-    \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; full per-benchmark trellis in \cref{fig:appendix:tuple_parallel_bench_mpl})}
+    \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; detailed results in \cref{fig:appendix:tuple_parallel_bench_mpl,fig:appendix:tuple_parallel_bench_mpl_summary})}
     \label{fig:tuple_default_overview_mpl}
   \end{subfigure}
   \caption[Default \texttt{tuple}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{tuple}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
@@ -645,11 +645,10 @@ across a wider selection of benchmark workloads.
 
 
 %% MLton and MPL have been
+%% \texttt{delaunay} and \texttt{bfs}
 
-\texttt{delaunay} and \texttt{bfs}
-
-See \cref{fig:tuple_chunkify_one_overview} for the summary of results across all
-measured conditions under \texttt{-chunkify one}
+%% See \cref{fig:tuple_chunkify_one_overview} for the summary of results across all
+%% measured conditions under \texttt{-chunkify one}
 
 %% See the full set of benchmark data for \texttt{-chunkify one} in
 %% \cref{fig:tuple_all_chunkify_one}. This data indicates that while the
@@ -664,7 +663,7 @@ measured conditions under \texttt{-chunkify one}
   \begin{subfigure}[b]{\textwidth}
     \centering
     \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_mlton_run_vert.pdf}
-    \caption{MLton / \texttt{mlton} suite (7/45 impacted)}
+    \caption{MLton / \texttt{mlton} suite (7/45 impacted; detailed results in \cref{fig:appendix_tuple_chunkify_one_mlton})}
     \label{fig:tuple_chunkify_one_overview_mlton}
   \end{subfigure}
 
@@ -672,7 +671,7 @@ measured conditions under \texttt{-chunkify one}
   \begin{subfigure}[b]{\textwidth}
     \centering
     \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_pbench_mlton_run_vert.pdf}
-    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted)}
+    \caption{MLton / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix_tuple_chunkify_one_parallel_bench})}
     \label{fig:tuple_chunkify_one_overview_pbench_mlton}
   \end{subfigure}
 
@@ -680,7 +679,7 @@ measured conditions under \texttt{-chunkify one}
   \begin{subfigure}[b]{\textwidth}
     \centering
     \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_mpl_run_dots.pdf}
-    \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; full per-benchmark trellis in \cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl})}
+    \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; detailed results in \cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl,fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary})}
     \label{fig:tuple_chunkify_one_overview_mpl}
   \end{subfigure}
   \caption[\texttt{tuple}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{tuple}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
