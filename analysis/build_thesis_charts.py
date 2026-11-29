@@ -1040,7 +1040,7 @@ def plot_thesis_trial_histograms(
     out_filename: str = "linearrec_default_aos_mpl_distributions",
     out_dir: str = "charts/thesis",
     abbrevs=None,
-    n_bins: int = 30,
+    n_bins: int = 95,
 ):
     """Plot 2x2 overlapping base-vs-test histograms of trial times (excluding warmups) for selected core counts."""
     extracted = _extract_drilldown_data(df, bench_name, abbrevs=abbrevs)
@@ -1115,7 +1115,7 @@ def plot_thesis_trial_histograms(
                         align="edge",
                         facecolor=(*rgb, 0.44),
                         edgecolor=(*rgb, 0.95),
-                        linewidth=0.8,
+                        linewidth=0.65,
                         label=lbl,
                         zorder=z_bar,
                     )
