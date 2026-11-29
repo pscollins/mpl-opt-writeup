@@ -110,7 +110,7 @@
       "source_series_type": "geomeans",
       "source_series": [
         {
-          "series_name": "Baseline tuple-vs-tuple",
+          "series_name": "Default tuple-vs-tuple",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
@@ -127,7 +127,7 @@
       "source_series_type": "delaunay",
       "source_series": [
         {
-          "series_name": "Baseline tuple-vs-tuple",
+          "series_name": "Default tuple-vs-tuple",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
@@ -144,7 +144,7 @@
       "source_series_type": "bfs",
       "source_series": [
         {
-          "series_name": "Baseline tuple-vs-tuple",
+          "series_name": "Default tuple-vs-tuple",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
