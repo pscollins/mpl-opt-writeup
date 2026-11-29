@@ -1253,7 +1253,7 @@ def plot_thesis_compare_series_group(panel_specs, config: dict, out_filename: st
             ax = axes[idx]
             _draw_compare_series_ax(ax, comp, use_new_analysis_style=use_new_analysis_style)
             ax.set_title(p_title, fontsize=9.0, pad=4)
-            ax.tick_params(axis="x", labelsize=6.8 if n_p >= 3 else 7.3, rotation=35 if n_p >= 3 else 0)
+            ax.tick_params(axis="x", labelsize=6.8 if n_p >= 3 else 7.1, rotation=35)
             ax.tick_params(axis="y", labelsize=7.2)
 
         axes[0].set_ylabel(r"Runtime change (\%)", fontsize=8.2)
@@ -1981,8 +1981,8 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
                     if target_suite == "mlton_bench"
                     else f"{mode_key}_controls_pbench_mlton_run_vert"
                 )
-                mode_label = "ConApp-vs-ConApp" if mode_key == "con" else "tuple-vs-tuple"
-                mode_label_cap = "ConApp-vs-ConApp" if mode_key == "con" else "Tuple-vs-tuple"
+                mode_label = "`ConApp`-`PreFlatten`" if mode_key == "con" else "tuple-vs-tuple"
+                mode_label_cap = "`ConApp`-`PreFlatten`" if mode_key == "con" else "Tuple-vs-tuple"
                 compact_specs = []
                 for idx_s, s_item in enumerate(slist):
                     if not isinstance(s_item, dict):

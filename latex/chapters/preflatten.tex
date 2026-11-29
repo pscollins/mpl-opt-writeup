@@ -480,8 +480,11 @@ argument over a type with $k$ constructors increases the total possible
 specializations by a factor of $k$. It is therefore necessary to apply
 heuristics so that we only duplicate functions in the most-profitable cases --
 which we will describe in the following section. After applying these
-heuristics, we observe that the code bloat is marginal -- $< 10\%$ in nearly all
-benchmarks. \hl{TODO: add a cref pointing to the benchmarks}
+heuristics, we observe that the code bloat is modest in nearly all benchmarks
+(\cref{fig:appendix_tuple_mlton,fig:appendix:tuple_parallel_bench_mpl_summary,fig:appendix_con_mlton,fig:appendix:con_parallel_bench_mpl_summary}),
+with geomean binary-size increases below $10\%$ across both \texttt{tuple}- and
+\texttt{ConApp}-\texttt{PreFlatten}, aside from a single pathological outlier
+(\texttt{logic} under \texttt{ConApp}-\texttt{PreFlatten}).
 
 %% \hl{TODO: MORE CONCRETE EXAMPLE?}
 
