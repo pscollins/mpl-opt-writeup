@@ -948,22 +948,59 @@ the effect of chunkification by measuring under \texttt{-chunkify one} is a
 more-meaningful evaluation of the impact of \texttt{ConApp}-\texttt{PreFlatten}
 than the default configuration.
 
-\cref{fig:tuple_chunkify_one_overview}
+\cref{fig:con_chunkify_one_overview}
 presents the full set of workloads measured under \texttt{-chunkify one}, with
-detailed data available in \cref{sec:detailed_tuple_chunkify_one}
-(\cref{fig:appendix_tuple_chunkify_one_mlton} contains MLton measurements on the
-MLton benchmark suite, \cref{fig:appendix_tuple_chunkify_one_parallel_bench}
+detailed data available in \cref{sec:detailed_con_chunkify_one}
+(\cref{fig:appendix_con_chunkify_one_mlton} contains MLton measurements on the
+MLton benchmark suite, \cref{fig:appendix_con_chunkify_one_parallel_bench}
 contains MLton measurements on the \texttt{parallel-ml-bench} benchmark suite, and
-\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl} /
-\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary} show detailed
+\cref{fig:appendix:con_chunkify_one_parallel_bench_mpl} /
+\cref{fig:appendix:con_chunkify_one_parallel_bench_mpl_summary} show detailed
 performance and binary size data for MPL against \texttt{parallel-ml-bench},
 respectively).
 
-TODO(agy): build the appropriate figure and update the labels in the paragraph
-above to refer to it
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/con_chunkify_one_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{mlton} suite (23/45 impacted, 22 with recorded run times; detailed results in \cref{fig:appendix_con_chunkify_one_mlton})}
+    \label{fig:con_chunkify_one_overview_mlton}
+  \end{subfigure}
 
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/con_chunkify_one_pbench_mlton_run_vert.pdf}
+    \caption{MLton / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix_con_chunkify_one_parallel_bench})}
+    \label{fig:con_chunkify_one_overview_pbench_mlton}
+  \end{subfigure}
 
-\hl{TODO: DISCUSS full -chunkify one results across all three suites (add 3-panel con\_chunkify\_one overview figure + appendix subsection, plus con\_exp\_geomean.pdf): MLton/mlton loses the wc-input1 and wc-scanStream wins for a small geomean loss; MLton/parallel-ml-bench retains the large linearrec (-54\%) and quickhull (-30\%) wins (genuine ConApp-PreFlatten effect unlike tuple), surfaces a regression on mcss-opt (+15\%), and drops smaller default regressions (msort-strings, linefit-opt); MPL/parallel-ml-bench becomes broadly neutral-to-positive once chunk overhead is removed}
+  \vspace{0.5em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{../analysis/charts/thesis/con_chunkify_one_mpl_run_dots.pdf}
+    \caption{MPL / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix:con_chunkify_one_parallel_bench_mpl,fig:appendix:con_chunkify_one_parallel_bench_mpl_summary})}
+    \label{fig:con_chunkify_one_overview_mpl}
+  \end{subfigure}
+  \caption[\texttt{ConApp}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{ConApp}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \label{fig:con_chunkify_one_overview}
+\end{figure}
+
+In this data, we see a similar picture to \texttt{tuple}-\texttt{PreFlatten}
+under \texttt{-chunkify one}: MLton shows a small loss on the MLton benchmark
+suite and a moderate win on \texttt{parallel-ml-bench}; MPL shows a small win at
+low core counts and extreme noise at high core counts.
+
+We also note that, while \texttt{logic} still displays an enormous 675\%
+increase in binary size (up from 565\%), we do not see clear evidence of
+corresponding superlinear growth in overall compile times (up 249\% with
+\texttt{-chunkify one}, vs 192\% in the default configuration). This suggests
+that with modern C compilers at high optimization levels, MLton can likely
+target significantly larger chunk sizes without inducing prohibitively-long
+compile times.
+
+%% \hl{TODO: DISCUSS full -chunkify one results across all three suites (add 3-panel con\_chunkify\_one overview figure + appendix subsection, plus con\_exp\_geomean.pdf): MLton/mlton loses the wc-input1 and wc-scanStream wins for a small geomean loss; MLton/parallel-ml-bench retains the large linearrec (-54\%) and quickhull (-30\%) wins (genuine ConApp-PreFlatten effect unlike tuple), surfaces a regression on mcss-opt (+15\%), and drops smaller default regressions (msort-strings, linefit-opt); MPL/parallel-ml-bench becomes broadly neutral-to-positive once chunk overhead is removed}
 
 \FloatBarrier
 \pagebreak

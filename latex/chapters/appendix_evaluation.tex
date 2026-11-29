@@ -98,3 +98,34 @@ brevity.
   \label{fig:appendix:con_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
+
+\subsection{\texttt{-chunkify one} Configuration} \label{sec:detailed_con_chunkify_one}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_mlton_shared.pdf}
+  \caption{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{PreFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix_con_chunkify_one_mlton}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_parallel_bench_mlton_shared.pdf}
+  \caption{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{PreFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix_con_chunkify_one_parallel_bench}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
+  \caption{Relative run-time performance for with- vs.\ without-\texttt{PreFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:con_chunkify_one_parallel_bench_mpl}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_parallel_bench_mpl_summary.pdf}
+  \caption{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{PreFlatten} (\texttt{ConApp}) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \label{fig:appendix:con_chunkify_one_parallel_bench_mpl_summary}
+\end{figure}
+\FloatBarrier
