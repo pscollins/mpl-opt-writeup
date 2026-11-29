@@ -1081,6 +1081,26 @@ respectively).
 \hl{TODO: fill in}
 
 \subsection{Results under \texttt{sync\_gc}}
+Based on the ``deep dive'' data from above, we argue that controlling for
+GC-pause placement by measuring under \texttt{sync\_gc} provides a cleaner
+evaluation of the algorithmic and memory-layout impact of
+AoS-\texttt{ShallowFlatten} on MPL than the default configuration (while noting
+that \texttt{sync\_gc} is MPL-only and disables MPL's asynchronous GC
+heuristics).
+
+\cref{fig:aos_sync_gc_overview} presents the full set of \texttt{parallel-ml-bench}
+workloads measured under \texttt{sync\_gc} for MPL, with detailed data in
+\cref{sec:detailed_aos_sync_gc}
+(\cref{fig:appendix:aos_sync_gc_parallel_bench_mpl} /
+\cref{fig:appendix:aos_sync_gc_parallel_bench_mpl_summary} for detailed
+per-benchmark performance and binary size data, respectively).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_sync_gc_mpl_run_dots.pdf}
+  \caption[AoS-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{AoS-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} for MPL on \texttt{parallel-ml-bench} (11/34 impacted; $< 0\%$ is faster; detailed results in \cref{fig:appendix:aos_sync_gc_parallel_bench_mpl,fig:appendix:aos_sync_gc_parallel_bench_mpl_summary}).}
+  \label{fig:aos_sync_gc_overview}
+\end{figure}
 
 \hl{TODO: fill in}
 
