@@ -16,8 +16,8 @@ If you are triaging edits before submission, the highest-impact items to address
    - ~~[`shallowflatten.tex:1128`](../latex/chapters/shallowflatten.tex#L1128) says `PreFlatten` where it means `ShallowFlatten`, and [`shallowflatten.tex:1213`](../latex/chapters/shallowflatten.tex#L1213) has a truncated sentence (*"and no examples of, this..."*).~~
    - ~~[`related_work.tex:191-199`](../latex/chapters/related_work.tex#L191-L199) says `AoS` three times for NESL and Data Parallel Haskell, both of which use **SoA**; [`related_work.tex:143`](../latex/chapters/related_work.tex#L143) says `SoA` for Jane Street's unboxed product arrays, which are **AoS**.~~
    - ~~[`evaluation.tex:114`](../latex/chapters/evaluation.tex#L114) says `PreFlatten` only transforms *non-tail-recursive* functions (inverted: it only transforms `tail` calls)~~, alongside several stale numbers/claims left over from earlier benchmark runs (§5.1, §5.2.2, §5.3.1, §5.5, §5.7.2).
-2. **`perf stat -dd` Multiplexing Artifact in `Topdown L1` Metrics (Part 1.4):**
-   - Every `perf` table in Chapter 5 reports `80%–97.3%` `Bad Speculation` and `0.9%–9.6%` `Retiring`—even on 1-core `linearrec` where `Branch Miss Rate = 0.0%` and `IPC = 3.20` (physically impossible on a 5-wide Ice Lake pipeline, where `3.3%` retiring caps IPC at $\le 0.17$). Raw files in `analysis/perf_data/*.txt` show that `-dd` multiplexed ~18 counters at mismatched duty cycles (`14%–57%`), corrupting Ice Lake's `PERF_METRICS` Topdown L1 registers. This directly explains your open `\hl{TODO}` questions at [`evaluation.tex:1070`](../latex/chapters/evaluation.tex#L1070) and [`evaluation.tex:1092`](../latex/chapters/evaluation.tex#L1092).
+2. ~~**`perf stat -dd` Multiplexing Artifact in `Topdown L1` Metrics (Part 1.4):**~~
+   - ~~Every `perf` table in Chapter 5 reports `80%–97.3%` `Bad Speculation` and `0.9%–9.6%` `Retiring`—even on 1-core `linearrec` where `Branch Miss Rate = 0.0%` and `IPC = 3.20` (physically impossible on a 5-wide Ice Lake pipeline, where `3.3%` retiring caps IPC at $\le 0.17$). Raw files in `analysis/perf_data/*.txt` show that `-dd` multiplexed ~18 counters at mismatched duty cycles (`14%–57%`), corrupting Ice Lake's `PERF_METRICS` Topdown L1 registers. This directly explains your open `\hl{TODO}` questions at [`evaluation.tex:1070`](../latex/chapters/evaluation.tex#L1070) and [`evaluation.tex:1092`](../latex/chapters/evaluation.tex#L1092).~~ (Resolved via Nov 22 unmultiplexed rerun.)
 3. **Formalism & Code-Snippet Bugs (Part 2):**
    - ~~Concrete bugs in the lowered C code for `fib` in Chapter 2 (which actually computes factorial, jumps to `bb2` instead of `bb3`, and has invalid C pointer assignments),~~ ~~a type-superscript collision (`x^{\tau}`) and untransformed specialization bodies in `PreFlatten`'s Fig. 3.8,~~ ~~and a homogeneous-tuple contradiction (`w_t`) against `ShallowFlatten`'s Fig. 4.6 (`((a * b) * c) array`).~~
 4. **Structural & Build Defects in Chapter 5 & Bibliography (Part 3 & Part 5):**
@@ -70,10 +70,10 @@ If you are triaging edits before submission, the highest-impact items to address
    - **Pre-Oct-13 `tuple` runs on `parallel-ml-bench`:** `mlton_benchmarks_mlton_vs_mlton.tuple` was updated on Oct 13 (`tuple_test_o3_fixed_downgrade`), whereas `parallel_bench` default `tuple` runs (`260825-*`) predated that commit (though today's Nov 16 `mlton_tuple_vs_tuple_chunkify_one` uses the latest binary).
 
 3. **Stale benchmark numbers and reversed claims in `evaluation.tex`:**
-   - **§5.2.2 ([`evaluation.tex:174-182`](../latex/chapters/evaluation.tex#L174-L182)):** Calls `tuple` on MLton `parallel-ml-bench` *"broadly neutral"* apart from `reverb`, whereas Fig. 5.3 shows a **`+4.23%` geomean regression** across the 11 impacted benchmarks (`msort-strings` `+9.95%`, `tokens` `+9.62%`, `reverb` `+18.21%`). Incorporating your new Nov 16 `tuple_chunkify_one` run (`-0.77%` geomean—see Part 4.2 below!) resolves this cleanly by showing that the `+4.23%` slowdown disappears under `-chunkify one`.
+   - ~~**§5.2.2 ([`evaluation.tex:174-182`](../latex/chapters/evaluation.tex#L174-L182)):** Calls `tuple` on MLton `parallel-ml-bench` *"broadly neutral"* apart from `reverb`, whereas Fig. 5.3 shows a **`+4.23%` geomean regression** across the 11 impacted benchmarks (`msort-strings` `+9.95%`, `tokens` `+9.62%`, `reverb` `+18.21%`). Incorporating your new Nov 16 `tuple_chunkify_one` run (`-0.77%` geomean—see Part 4.2 below!) resolves this cleanly by showing that the `+4.23%` slowdown disappears under `-chunkify one`.~~
    - **§5.3.1–5.4 ([`evaluation.tex:673-715`](../latex/chapters/evaluation.tex#L673-L715)):** Flagged by `\hl{TODO: THIS IS NOW A WIN}`: lines 675–677 and 698 still describe an *"overall geomean loss"* and *"the large loss to `wc-input1`"*, contradicting line 712 (*"the majr wins on `wc-input1` and `wc-scanStream` disappear"*). In Fig. 5.8, default `con` is a **`-0.98%` geomean win** (`wc-input1` `-22.29%`), which turns into a **`+0.33%` geomean** once `-chunkify one` removes the accidental chunk-layout win.
    - **§5.5 ([`evaluation.tex:746-747`](../latex/chapters/evaluation.tex#L746-L747)):** Claims *"a strong geomean win of $4.1\%$"* for `con` on MLton `parallel-ml-bench`; Fig. 5.10 shows **`-2.65%`** (`-2.7%` default, `-2.92%` with `-chunkify one`).
-   - **§5.2.5 ([`evaluation.tex:491-495`](../latex/chapters/evaluation.tex#L491-L495)):** Immediately after 160-core `bfs` (Table 5.4), the text says *"While we still have instruction bloat, the increase to IPC / retiring pipeline slots was large enough to improve performance overall"*. That describes **1-core `bfs`** (Table 5.3: `+2.03%` instructions, `+8.06%` IPC), whereas in **160-core `bfs`** (Table 5.4) instructions *decreased* (`-2.14%`), IPC *decreased* (`-1.64%`), and Retiring *decreased* (`-0.3 pp`).
+   - ~~**§5.2.5 ([`evaluation.tex:491-495`](../latex/chapters/evaluation.tex#L491-L495)):** Immediately after 160-core `bfs` (Table 5.4), the text says *"While we still have instruction bloat, the increase to IPC / retiring pipeline slots was large enough to improve performance overall"*. That describes **1-core `bfs`** (Table 5.3: `+2.03%` instructions, `+8.06%` IPC), whereas in **160-core `bfs`** (Table 5.4) instructions *decreased* (`-2.14%`), IPC *decreased* (`-1.64%`), and Retiring *decreased* (`-0.3 pp`).~~
    - **§5.7.2 ([`evaluation.tex:1502-1508`](../latex/chapters/evaluation.tex#L1502-L1508)):** Says *"with AoS at a higher instruction count but a lower IPC, and SoA at a lower instruction count at a higher IPC"*. Comparing Table 5.10 (AoS: **150.59B** instructions, `1.92` IPC) and Table 5.11 (SoA: **166.83B** instructions, `2.23` IPC), **AoS has the lower instruction count and SoA has the higher instruction count**—which agrees with your explanation in the very next sentence that SoA executes extra tuple pack/unpack/select instructions!
 
 4. **Warmup duration vs. test trial counts in `parallel-ml-bench` ([`evaluation.tex:28-30, 1241-1273`](../latex/chapters/evaluation.tex#L1241-L1273)):**
@@ -157,10 +157,10 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
 
 ### 2.4 Chapter 5 (`evaluation.tex`): Pseudocode Bugs
 
-1. **`parfor` / `parfor_flat` snippet ([`evaluation.tex:256-283`](../latex/chapters/evaluation.tex#L256-L283)):**
-   - Line 268: `par (left, right)` is indented *inside* `def right():` instead of inside `def parfor(...)`.
-   - Line 271: `def parfor_flat(f: 'a -> b, ...): ...` is missing the tick on `'b` and has a stray `...` after `:`.
-   - Lines 277–278: Defines `lohi = (lo, mid)` (no underscore) and calls `parfor (f, lo_hi, grain)` (with underscore).
+1. ~~**`parfor` / `parfor_flat` snippet ([`evaluation.tex:256-283`](../latex/chapters/evaluation.tex#L256-L283)):**~~
+   - ~~Line 268: `par (left, right)` is indented *inside* `def right():` instead of inside `def parfor(...)`.~~
+   - ~~Line 271: `def parfor_flat(f: 'a -> b, ...): ...` is missing the tick on `'b` and has a stray `...` after `:`.~~
+   - ~~Lines 277–278: Defines `lohi = (lo, mid)` (no underscore) and calls `parfor (f, lo_hi, grain)` (with underscore).~~
 2. **`quickhull` snippet ([`evaluation.tex:961-981`](../latex/chapters/evaluation.tex#L961-L981)):**
    - Lines 970–972 compute `lefts` and `right`, ignore both variables, and recompute `(filter(is_left, indices), filter(is_right, indices))`; also `partition` takes `int list`, is annotated `-> (int array) * (int array)`, returns filtered lists, and is called with `indices: int array` on line 977.
 3. **`linearrec` snippet & prose ([`evaluation.tex:989-1003, 1038-1040`](../latex/chapters/evaluation.tex#L989-L1003)):**
@@ -190,7 +190,7 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
    - ~~**TikZ diagram overflow (`66.7pt` too wide):** [`background.tex:1207-1279`](../latex/chapters/background.tex#L1207-L1279) (`fig:layout_nested_array`) overflows its `0.50\textwidth` minipage by nearly an inch; wrap the `tikzpicture` in `\resizebox{\linewidth}{!}{...}` or tighten cell `minimum width`s.~~
    - **Display math overflow (`21.4pt` too wide):** [`preflatten.tex:906-908`](../latex/chapters/preflatten.tex#L906-L908) (`fig:preflatten_emit_new`) exceeds `\textwidth`; move $(\vec{d} \neq \texttt{Preserve}^n)$ onto a second aligned line or reduce `\qquad` to `\quad`.
    - **Dataflow TikZ Row 3 (`8.5pt` too wide):** [`preflatten.tex:1443-1543`](../latex/chapters/preflatten.tex#L1443-L1543).
-   - **Unstyled `minted` blocks in `evaluation.tex`:** Unlike Chapters 2–4 (which style all `minted` blocks inside framed `figure`s with `fontsize=\scriptsize` or `\footnotesize`), `evaluation.tex` has 9 inline `minted` blocks at default `12pt` font (`lines 241, 256, 323, 355, 683, 959, 986, 1006, 1018`), causing horizontal overflows at lines 271 (`13.9pt`) and 990 (`1.4pt`) and clashing visually with earlier chapters (see also `appendix_notes.tex:98`).
+   - **Unstyled `minted` blocks in `evaluation.tex`:** Unlike Chapters 2–4 (which style all `minted` blocks inside framed `figure`s with `fontsize=\scriptsize` or `\footnotesize`), `evaluation.tex` has inline `minted` blocks at default `12pt` font (~~`241, 256, 323, 355`,~~ `683, 959, 986, 1006, 1018`), causing horizontal overflows at lines ~~271 (`13.9pt`) and~~ 990 (`1.4pt`) and clashing visually with earlier chapters (see also `appendix_notes.tex:98`).
    - **List of Figures overflows (8 warnings up to `70.3pt` too wide):** Multi-sentence captions with long `\texttt{...}` identifiers don't hyphenate in `\listoffigures`. Pass concise short titles `\caption[Short title for LOF]{Full detailed caption.}` on the longest captions (e.g., Figs. 2.11, 2.20, 3.2, 3.4, 3.6, 3.7, ~~4.5, 4.9~~) or add `\usepackage{microtype}`.
    - ~~**PDF bookmark Unicode warnings (6 warnings):** `\subsection{SML $\Rightarrow$ \texttt{SSA}}` and `\subsection{\texttt{SSA} $\Rightarrow$ C}` ([`background.tex:82, 268`](../latex/chapters/background.tex#L82)) emit `Token not allowed in a PDF string`; replace `$\Rightarrow$` with `\texorpdfstring{$\Rightarrow$}{->}`.~~
 
@@ -225,8 +225,8 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
 1. **Today's Nov 16 `-chunkify one` runs (`commit 3dd0c2c`)—not yet built into `analysis/charts/` or discussed in `evaluation.tex`:**
    - **Reminder:** Run `build_charts.py` / `make` in `analysis/` first—the four new PDFs (`mlton_tuple_chunkify_one_parallel_bench.pdf`, `mlton_tuple_chunkify_one_mlton_bench.pdf`, `soa_chunkify_one_geomean.pdf`, `soa_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf`) do not exist in `analysis/charts/` yet!
    - **What the new runs show (and where to add them):**
-     - **`mlton_tuple_vs_tuple_chunkify_one` (§5.2.2, MLton `parallel-ml-bench`):** Eliminates the `+4.23%` default regression completely, yielding a **`-0.77%` geomean win** across the 11 impacted benchmarks (`range-tree` `-3.84%`, `msort-strings` `-3.37%`, `reverb` `-3.29%`; worst is `msort` `+2.76%`). This makes §5.2.2's narrative much stronger and consistent with §5.2.6!
-     - **`tuple_chunkify_one` (§5.2.1, MLton suite):** 7/45 impacted, **`+0.99%` geomean** (`-0.02%` `simple` to `+2.84%` `model-elimination`), confirming `tuple` on the MLton suite remains near-neutral (`<3%` everywhere) with or without `Chunkify`.
+     - ~~**`mlton_tuple_vs_tuple_chunkify_one` (§5.2.2, MLton `parallel-ml-bench`):** Eliminates the `+4.23%` default regression completely, yielding a **`-0.77%` geomean win** across the 11 impacted benchmarks (`range-tree` `-3.84%`, `msort-strings` `-3.37%`, `reverb` `-3.29%`; worst is `msort` `+2.76%`). This makes §5.2.2's narrative much stronger and consistent with §5.2.6!~~
+     - ~~**`tuple_chunkify_one` (§5.2.1, MLton suite):** 7/45 impacted, **`+0.99%` geomean** (`-0.02%` `simple` to `+2.84%` `model-elimination`), confirming `tuple` on the MLton suite remains near-neutral (`<3%` everywhere) with or without `Chunkify`.~~
      - **`mpl_soa_vs_soa_chunkify_one` (§5.7.3, MPL `parallel-ml-bench`):** `-12.83%` geomean at 1c to `+0.08%` at 160c (`quickhull` `-41.97%`, `linearrec` `+55.52%` GC spike at 160c), matching AoS's insensitivity to `-chunkify one`.
 
 2. **Existing `soa_sync_gc` and `soa_fixed_iters` charts (`analysis/charts/`) missing from §5.7.3 ([`evaluation.tex:1642-1683`](../latex/chapters/evaluation.tex#L1642-L1683)):**
@@ -247,7 +247,7 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
   - ~~`shallowflatten.tex`: [`332`](../latex/chapters/shallowflatten.tex#L332), [`636`](../latex/chapters/shallowflatten.tex#L636), [`911`](../latex/chapters/shallowflatten.tex#L911), [`1217`](../latex/chapters/shallowflatten.tex#L1217) (clarify that `MLton_equal` / `MLton_eq` is polymorphic or check if it's in $\mathcal{P}_{\text{flat}}$'s error list).~~
   - `related_work.tex`: [`99, 109, 112, 126`](../latex/chapters/related_work.tex#L99-L126) — cite `\citep{amd64-abi}` (already in `references.bib`!) for ABI signature constraints and contrast intraprocedural PEA (delays `pack` onto escaping branches) with interprocedural `PreFlatten` (clones/specializes the callee so the tuple never escapes across the call)—see `reports/related_work_recommendations.md` Item B.1 for drop-in prose.
 - **Substantive Missing Prose / Evaluation Rewrites (21):**
-  - [`abstract.tex:3`](../latex/abstract.tex#L3), [`introduction.tex:46`](../latex/chapters/introduction.tex#L46), [`conclusion.tex:2`](../latex/chapters/conclusion.tex#L2), and [`evaluation.tex`](../latex/chapters/evaluation.tex) lines ~~`101, 103, 116`,~~ `122, 431, 496, 642, 673, 704, 799, 857, 1057, 1070, 1092, 1094, 1096, 1239, 1527` (all covered in Parts 1.3, 1.4, and 4.1 above).
+  - [`abstract.tex:3`](../latex/abstract.tex#L3), [`introduction.tex:46`](../latex/chapters/introduction.tex#L46), [`conclusion.tex:2`](../latex/chapters/conclusion.tex#L2), and [`evaluation.tex`](../latex/chapters/evaluation.tex) lines ~~`101, 103, 116, 122, 431, 496`,~~ `642, 673, 704, 799, 857, 1057, 1070, 1092, 1094, 1096, 1239, 1527` (all covered in Parts 1.3, 1.4, and 4.1 above).
 
 ---
 
@@ -333,16 +333,16 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
 | [`shallowflatten.tex:1197-1198`](../latex/chapters/shallowflatten.tex#L1197-L1198) | ~~`would to be disable ...`~~ ~~`a \texttt{MLton.eq}`~~ | `would be to disable ...` ~~`an \texttt{MLton.eq}`~~ |
 | [`shallowflatten.tex:1214, 1222`](../latex/chapters/shallowflatten.tex#L1214) | ~~`substanial` (×2)~~ | `substantial` |
 | [`evaluation.tex:3`](../latex/chapters/evaluation.tex#L3) | ~~`evalutation`~~ | `evaluation` |
-| [`evaluation.tex:25`](../latex/chapters/evaluation.tex#L25) | ``` ``bigger number on the test side ``` | ``` ``bigger number on the test side'' ``` |
-| [`evaluation.tex:62, 72`](../latex/chapters/evaluation.tex#L62) | `\texttt{delunay}` (×3) | `\texttt{delaunay}` |
+| [`evaluation.tex:25`](../latex/chapters/evaluation.tex#L25) | ~~``` ``bigger number on the test side ```~~ | ``` ``bigger number on the test side'' ``` |
+| [`evaluation.tex:62, 72`](../latex/chapters/evaluation.tex#L62) | ~~`\texttt{delunay}` (×3)~~ | `\texttt{delaunay}` |
 | [`evaluation.tex:90`](../latex/chapters/evaluation.tex#L90) | ~~`formed from hash of`~~ | `formed from a hash of` |
-| [`evaluation.tex:150`](../latex/chapters/evaluation.tex#L150) | `flattning` | `flattening` |
-| [`evaluation.tex:182`](../latex/chapters/evaluation.tex#L182) | `optimzation` | `optimization` |
-| [`evaluation.tex:305`](../latex/chapters/evaluation.tex#L305) | `spwaning` | `spawning` |
-| [`evaluation.tex:321`](../latex/chapters/evaluation.tex#L321) | `paralllel` | `parallel` |
-| [`evaluation.tex:350-352`](../latex/chapters/evaluation.tex#L350-L352) | `code bloat that caused ... backend bound? ... conflusions` | `...frontend-bound? ... conclusions` (note line 350 repeats `backend-bound` for code bloat!) |
-| [`evaluation.tex:507`](../latex/chapters/evaluation.tex#L507) | `examinining` | `examining` |
-| [`evaluation.tex:576`](../latex/chapters/evaluation.tex#L576) | `benhcmark` | `benchmark` |
+| [`evaluation.tex:150`](../latex/chapters/evaluation.tex#L150) | ~~`flattning`~~ | `flattening` |
+| [`evaluation.tex:182`](../latex/chapters/evaluation.tex#L182) | ~~`optimzation`~~ | `optimization` |
+| [`evaluation.tex:305`](../latex/chapters/evaluation.tex#L305) | ~~`spwaning`~~ | `spawning` |
+| [`evaluation.tex:321`](../latex/chapters/evaluation.tex#L321) | ~~`paralllel`~~ | `parallel` |
+| [`evaluation.tex:350-352`](../latex/chapters/evaluation.tex#L350-L352) | ~~`code bloat that caused ... backend bound? ... conflusions`~~ | `...frontend-bound? ... conclusions` (note line 350 repeats `backend-bound` for code bloat!) |
+| [`evaluation.tex:507`](../latex/chapters/evaluation.tex#L507) | ~~`examinining`~~ | `examining` |
+| [`evaluation.tex:576`](../latex/chapters/evaluation.tex#L576) | ~~`benhcmark`~~ | `benchmark` |
 | [`evaluation.tex:640, 642`](../latex/chapters/evaluation.tex#L640) | `recurisve` (×2) | `recursive` |
 | [`evaluation.tex:676`](../latex/chapters/evaluation.tex#L676) | `investiage` | `investigate` |
 | [`evaluation.tex:702`](../latex/chapters/evaluation.tex#L702) | `functons` | `functions` |

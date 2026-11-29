@@ -591,17 +591,17 @@ impacts of \texttt{PreFlatten} on the program:
 
 In \cref{fig:tuple_standouts_only}, we compare the default configuration against
 two configurations that control for the effects above on \texttt{bfs} and
-\texttt{delaunay}: \texttt{baseline\_fixup} (which introduces an extra
-\texttt{Simplify} call), and \texttt{-chunkify one}, (which forces all generated
-C code into a single chunk). This data demonstrates that the consistent
-default-configuration effects at low core counts for both \texttt{bfs} (a win)
-and \texttt{delaunay} (a loss) persist under \texttt{baseline\_fixup} disappear
-under \texttt{-chunkify one} -- indicating that the main driver for these
-effects was simply the perturbation of chunk boundaries rather than the changes
-to calling conventions. This also suggests an explanation for the 13\%
-instruction count increase observed in \nameref{para:delaunay_change}: extra
-trampoline dispatches, and more stack operations to pass data across chunk
-boundaries.
+\texttt{delaunay}: \texttt{baseline\_fixup} (which adds an extra
+\texttt{Simplify} on the baseline), and \texttt{-chunkify one} (which forces all
+generated C code into a single chunk). This data demonstrates that the
+consistent default-configuration effects at low core counts for both
+\texttt{bfs} (a win) and \texttt{delaunay} (a loss) persist under
+\texttt{baseline\_fixup} but disappear under \texttt{-chunkify one} --
+indicating that the main driver for these effects was simply the perturbation of
+chunk boundaries rather than the changes to calling conventions. This also
+suggests an explanation for the 13\% instruction count increase observed in
+\cref{tab:uarch_delaunay}: extra trampoline dispatches and more stack operations
+to pass data across chunk boundaries.
 
 %% \cref{fig:tuple_standouts_only} demonstrates shows that
 
@@ -646,11 +646,11 @@ boundaries.
 
 
 Expanding to the rest of the dataset in \cref{fig:tuple_exp_geomeans} broadly
-confirms this observation: the default configuration and \texttt{baseline_fixup}
+confirms this observation: the default configuration and \texttt{baseline\_fixup}
 track closely in most measurements, with \texttt{-chunkify one} showing small
 wins across most core counts. This suggests that for MPL on
 \texttt{parallel-ml-bench}, \texttt{tuple}-\texttt{PreFlatten} has a small
-positive effect after eliminating overhead from intra-chunk control flow.
+positive effect after eliminating overhead from inter-chunk control flow.
 
 \subsection{Results under \texttt{-chunkify one}}
 Based on the investigation above -- i.e. that both the loss in \texttt{delaunay}
