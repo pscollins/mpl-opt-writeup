@@ -14,6 +14,7 @@ from build_thesis_charts import (
     plot_runtime_vert,
     plot_thesis_mpl_summary,
     plot_thesis_trellis,
+    plot_thesis_trial_histograms,
     plot_thesis_trial_scatter,
     process_thesis_config,
 )
@@ -109,10 +110,19 @@ def test_mpl_trellis_summary_and_scatter(tmp_path):
     plot_thesis_trellis(df, "aos", out_dir=str(tmp_path))
     plot_thesis_mpl_summary(df, "aos", out_dir=str(tmp_path))
     plot_thesis_trial_scatter(df, "quickhull", "quickhull_scatter", out_dir=str(tmp_path))
+    plot_thesis_trial_histograms(
+        df,
+        "quickhull",
+        procs_subset=(1, 4, 16, 32),
+        out_filename="quickhull_distributions",
+        out_dir=str(tmp_path),
+    )
 
     assert (tmp_path / "aos_parallel_bench_run_mpl_vs_mpl_trellis.pdf").exists()
     assert (tmp_path / "aos_parallel_bench_mpl_summary.pdf").exists()
     assert (tmp_path / "quickhull_scatter.pdf").exists()
+    assert (tmp_path / "quickhull_distributions.pdf").exists()
+    assert (tmp_path / "quickhull_distributions.pdf").stat().st_size > 0
 
 
 def test_process_thesis_config_isolates_subdirectory(tmp_path):

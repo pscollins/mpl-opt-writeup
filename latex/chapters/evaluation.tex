@@ -1748,8 +1748,12 @@ In broad strokes, this simple model matches what we see in
 of core counts values into \cref{fig:linearrec_distributions}, where we can see
 \hl{TODO}
 
-TODO(agy): linearrec distributions should be 1 / 32 / 80 / 160 cores, with a
-histogram of base/test times for linearrec (ignore warmups) that shows their overlaps
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/charts/thesis/linearrec_default_aos_mpl_distributions.pdf}
+  \caption[Per-trial runtime distributions for \texttt{linearrec} under default AoS-\texttt{ShallowFlatten} (MPL)]{Overlapping histograms of measured per-trial execution times (excluding warmups; $n = 20$ trials per configuration) for \texttt{linearrec} under baseline versus default AoS-\texttt{ShallowFlatten} (MPL) at 1, 32, 80, and 160 cores. Dashed vertical lines mark each configuration's mean trial time.}
+  \label{fig:linearrec_distributions}
+\end{figure}
 
 To control for GC pause placement, \cref{fig:aos_sync_gc_focus} compares the
 default configuration against \texttt{sync\_gc} (full results in

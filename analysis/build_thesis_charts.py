@@ -1033,6 +1033,142 @@ def plot_thesis_trial_scatter(df, bench_name: str, out_filename: str, out_dir: s
         _save_pdf(fig, out_dir, out_filename)
 
 
+def plot_thesis_trial_histograms(
+    df,
+    bench_name: str,
+    procs_subset=(1, 32, 80, 160),
+    out_filename: str = "linearrec_default_aos_mpl_distributions",
+    out_dir: str = "charts/thesis",
+    abbrevs=None,
+    n_bins: int = 30,
+):
+    """Plot 2x2 overlapping base-vs-test histograms of trial times (excluding warmups) for selected core counts."""
+    extracted = _extract_drilldown_data(df, bench_name, abbrevs=abbrevs)
+    if extracted is None:
+        return
+    filtered, available_procs, base_key, test_key, _ = extracted
+    selected_procs = [int(p) for p in procs_subset if int(p) in available_procs]
+    if not selected_procs:
+        return
+
+    base_lbl = latex_escape_text(base_key)
+    test_lbl = latex_escape_text(test_key)
+    base_rgb = mcolors.to_rgb("tab:blue")
+    test_rgb = mcolors.to_rgb("tab:orange")
+
+    n_p = len(selected_procs)
+    ncols = 2 if n_p > 1 else 1
+    nrows = int(np.ceil(n_p / ncols))
+    fig_h = 1.68 * nrows + 0.52
+
+    with plt.rc_context(THESIS_RC):
+        fig, axes = plt.subplots(
+            nrows,
+            ncols,
+            figsize=(THESIS_TEXTWIDTH_IN, fig_h),
+            sharex=False,
+            sharey=False,
+            layout="constrained",
+        )
+        axes_flat = np.atleast_1d(axes).flatten()
+
+        panel_letters = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)"]
+        for idx, proc in enumerate(selected_procs):
+            ax = axes_flat[idx]
+            proc_df = filtered[filtered["procs"] == proc] if "procs" in filtered.columns else filtered
+            base_row = proc_df[proc_df[COMPILER_NAME_FIELD_PARALLEL] == base_key]
+            test_row = proc_df[proc_df[COMPILER_NAME_FIELD_PARALLEL] == test_key]
+
+            base_vals = np.asarray(
+                base_row.iloc[0].get("test_results_secs", base_row.iloc[0].get("test_result_secs", []))
+                if not base_row.empty else [],
+                dtype=float,
+            )
+            test_vals = np.asarray(
+                test_row.iloc[0].get("test_results_secs", test_row.iloc[0].get("test_result_secs", []))
+                if not test_row.empty else [],
+                dtype=float,
+            )
+            base_vals = base_vals[np.isfinite(base_vals)]
+            test_vals = test_vals[np.isfinite(test_vals)]
+            combined = np.concatenate([base_vals, test_vals]) if (len(base_vals) or len(test_vals)) else np.array([0.0, 1.0])
+
+            vmin = float(np.min(combined))
+            vmax = float(np.max(combined))
+            span = max(1e-6, vmax - vmin)
+            bin_edges = np.linspace(vmin, vmax, n_bins + 1)
+            bin_widths = np.diff(bin_edges)
+
+            for vals, rgb, lbl, z_bar, z_line in [
+                (base_vals, base_rgb, base_lbl, 3.0, 6.0),
+                (test_vals, test_rgb, test_lbl, 3.5, 6.5),
+            ]:
+                if len(vals) == 0:
+                    continue
+                counts, _ = np.histogram(vals, bins=bin_edges)
+                nz = counts > 0
+                if np.any(nz):
+                    ax.bar(
+                        bin_edges[:-1][nz],
+                        counts[nz],
+                        width=bin_widths[nz],
+                        align="edge",
+                        facecolor=(*rgb, 0.44),
+                        edgecolor=(*rgb, 0.95),
+                        linewidth=0.8,
+                        label=lbl,
+                        zorder=z_bar,
+                    )
+                ax.axvline(
+                    float(np.mean(vals)),
+                    color=rgb,
+                    linestyle="--",
+                    linewidth=1.2,
+                    alpha=0.95,
+                    label=f"{lbl} mean",
+                    zorder=z_line,
+                )
+
+            core_word = "core" if proc == 1 else "cores"
+            letter = panel_letters[idx] if idx < len(panel_letters) else ""
+            title_tex = fr"\textsf{{\textbf{{{letter}}}}} {proc} {core_word}" if letter else f"{proc} {core_word}"
+            ax.set_title(title_tex, fontsize=8.8, pad=3.5)
+            ax.set_xlim(max(0.0, vmin - 0.045 * span), vmax + 0.045 * span)
+            ax.xaxis.set_major_locator(ticker.MaxNLocator(nbins=6))
+            ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, integer=True))
+            ax.tick_params(axis="both", labelsize=7.2, length=2.5, pad=1.5)
+            ax.grid(True, axis="y", linestyle=":", alpha=0.55, zorder=0)
+            y_lo, y_hi = ax.get_ylim()
+            ax.set_ylim(0, max(y_hi * 1.12, 1.0))
+
+            if idx // ncols == nrows - 1 or idx + ncols >= n_p:
+                ax.set_xlabel("Trial time (s)", fontsize=8.0)
+            if idx % ncols == 0:
+                ax.set_ylabel("Trials", fontsize=8.0)
+
+        for j in range(n_p, len(axes_flat)):
+            fig.delaxes(axes_flat[j])
+
+        handles, labels = axes_flat[0].get_legend_handles_labels()
+        if handles:
+            desired_order = [base_lbl, f"{base_lbl} mean", test_lbl, f"{test_lbl} mean"]
+            by_label = dict(zip(labels, handles))
+            ordered_labels = [l for l in desired_order if l in by_label]
+            ordered_handles = [by_label[l] for l in ordered_labels]
+            fig.legend(
+                ordered_handles,
+                ordered_labels,
+                loc="outside upper center",
+                ncol=min(4, len(ordered_labels)),
+                fontsize=7.3,
+                frameon=True,
+                columnspacing=1.1,
+                handletextpad=0.5,
+            )
+
+        _save_pdf(fig, out_dir, out_filename)
+
+
 def plot_example_scatter_pair(config: dict, out_dir: str):
     """Plot Figure 5.1 (delunay + dedup) as a clean 1x2 figure at exact textwidth."""
     scatter_cfg = config.get("trial_scatter_plots", {})
@@ -1891,6 +2027,13 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
                     out_filename=f"{plot_key}_nolegend",
                     out_dir=out_dir,
                     show_legend=False,
+                )
+                plot_thesis_trial_histograms(
+                    df,
+                    bench_name=bench_name,
+                    procs_subset=(1, 32, 80, 160),
+                    out_filename="linearrec_default_aos_mpl_distributions",
+                    out_dir=out_dir,
                 )
         plot_example_scatter_pair(config, out_dir=out_dir)
 
