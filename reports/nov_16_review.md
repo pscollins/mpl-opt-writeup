@@ -21,7 +21,7 @@ If you are triaging edits before submission, the highest-impact items to address
 3. **Formalism & Code-Snippet Bugs (Part 2):**
    - ~~Concrete bugs in the lowered C code for `fib` in Chapter 2 (which actually computes factorial, jumps to `bb2` instead of `bb3`, and has invalid C pointer assignments),~~ ~~a type-superscript collision (`x^{\tau}`) and untransformed specialization bodies in `PreFlatten`'s Fig. 3.8,~~ ~~and a homogeneous-tuple contradiction (`w_t`) against `ShallowFlatten`'s Fig. 4.6 (`((a * b) * c) array`).~~
 4. **Structural & Build Defects in Chapter 5 & Bibliography (Part 3 & Part 5):**
-   - ~~Two `\section` commands in `ConApp Flattening` ([`evaluation.tex:707, 725`](../latex/chapters/evaluation.tex#L707)) that should be `\subsection`s;~~ a duplicate `\label{tab:perf_comparison_aos_linearrec_1core}` collision ([`evaluation.tex:1163, 1588`](../latex/chapters/evaluation.tex#L1163)); stray numbered list text floating between tables ([`evaluation.tex:1098-1188`](../latex/chapters/evaluation.tex#L1098)); ~~a figure overflowing the page by 2.2 inches ([`evaluation.tex:776`](../latex/chapters/evaluation.tex#L776));~~ `. en.` printed in ~25 bibliography entries; and missing author/venue/article metadata in 4 BibTeX entries.
+   - ~~Two `\section` commands in `ConApp Flattening` ([`evaluation.tex:707, 725`](../latex/chapters/evaluation.tex#L707)) that should be `\subsection`s; a duplicate `\label{tab:perf_comparison_aos_linearrec_1core}` collision ([`evaluation.tex:1163, 1588`](../latex/chapters/evaluation.tex#L1163)); stray numbered list text floating between tables ([`evaluation.tex:1098-1188`](../latex/chapters/evaluation.tex#L1098)); a figure overflowing the page by 2.2 inches ([`evaluation.tex:776`](../latex/chapters/evaluation.tex#L776)); `. en.` printed in ~25 bibliography entries; and missing author/venue/article metadata in 4 BibTeX entries.~~
 5. **Missing Sections & Unincorporated Data (Part 4):**
    - Placeholder [`abstract.tex`](../latex/abstract.tex) and [`conclusion.tex`](../latex/chapters/conclusion.tex), ~~missing hardware specs (`compute_icelake_r750`),~~ 44 `\hl{...}` markers, and the new Nov 16 `-chunkify one` runs (`commit 3dd0c2c`, whose charts have not yet been generated in `analysis/charts/`) plus `soa_sync_gc` / `soa_fixed_iters`.
 
@@ -76,10 +76,10 @@ If you are triaging edits before submission, the highest-impact items to address
    - ~~**§5.2.5 ([`evaluation.tex:491-495`](../latex/chapters/evaluation.tex#L491-L495)):** Immediately after 160-core `bfs` (Table 5.4), the text says *"While we still have instruction bloat, the increase to IPC / retiring pipeline slots was large enough to improve performance overall"*. That describes **1-core `bfs`** (Table 5.3: `+2.03%` instructions, `+8.06%` IPC), whereas in **160-core `bfs`** (Table 5.4) instructions *decreased* (`-2.14%`), IPC *decreased* (`-1.64%`), and Retiring *decreased* (`-0.3 pp`).~~
    - **§5.7.2 ([`evaluation.tex:1502-1508`](../latex/chapters/evaluation.tex#L1502-L1508)):** Says *"with AoS at a higher instruction count but a lower IPC, and SoA at a lower instruction count at a higher IPC"*. Comparing Table 5.10 (AoS: **150.59B** instructions, `1.92` IPC) and Table 5.11 (SoA: **166.83B** instructions, `2.23` IPC), **AoS has the lower instruction count and SoA has the higher instruction count**—which agrees with your explanation in the very next sentence that SoA executes extra tuple pack/unpack/select instructions!
 
-4. **Warmup duration vs. test trial counts in `parallel-ml-bench` ([`evaluation.tex:28-30, 1241-1273`](../latex/chapters/evaluation.tex#L1241-L1273)):**
-   - Lines 1241–1246 state that in the default configuration *"the benchmarks run for a fixed time, the faster AOS-transformed version runes for many more trials than the baseline."*
-   - Checking the raw `.processed.jsonl` files and [`analysis/build_charts_lib.py:920-968`](../analysis/build_charts_lib.py#L920-L968), `-repeat 20 -warmup 5` actually runs **a fixed 5.0-second warmup** (`warmup_n = 118` on `mpl-aos` vs. `64` on `mpl-baseline` for 160-core `quickhull`) followed by **an identical 20 timed `test` trials** (`test_n = 20`) on both sides! Fig. 5.18 overlays warmup (`x`) and test (`o`) points starting at x-index `0`, making `mpl-aos` extend further along the x-axis due to its warmup runs.
-   - Clarifying this actually *strengthens* your GC diagnosis in §5.6.6: running 5 seconds of warmup causes the faster AoS binary to execute nearly twice as many warmup iterations before trial 0, leaving the heap and hierarchical memory manager in a different GC phase entering the 20 timed trials; switching to `-repeat 15 -warmup 2` (`fixed_iters`, 2 warmup + 15 test iterations on both sides) equalizes the pre-test warmup work, while `sync_gc` eliminates mid-trial GC pause-placement variance altogether.
+4. ~~**Warmup duration vs. test trial counts in `parallel-ml-bench` ([`evaluation.tex:28-30, 1241-1273`](../latex/chapters/evaluation.tex#L1241-L1273)):**~~
+   - ~~Lines 1241–1246 state that in the default configuration *"the benchmarks run for a fixed time, the faster AOS-transformed version runes for many more trials than the baseline."*~~
+   - ~~Checking the raw `.processed.jsonl` files and [`analysis/build_charts_lib.py:920-968`](../analysis/build_charts_lib.py#L920-L968), `-repeat 20 -warmup 5` actually runs **a fixed 5.0-second warmup** (`warmup_n = 118` on `mpl-aos` vs. `64` on `mpl-baseline` for 160-core `quickhull`) followed by **an identical 20 timed `test` trials** (`test_n = 20`) on both sides! Fig. 5.18 overlays warmup (`x`) and test (`o`) points starting at x-index `0`, making `mpl-aos` extend further along the x-axis due to its warmup runs.~~
+   - ~~Clarifying this actually *strengthens* your GC diagnosis in §5.6.6: running 5 seconds of warmup causes the faster AoS binary to execute nearly twice as many warmup iterations before trial 0, leaving the heap and hierarchical memory manager in a different GC phase entering the 20 timed trials; switching to `-repeat 15 -warmup 2` (`fixed_iters`, 2 warmup + 15 test iterations on both sides) equalizes the pre-test warmup work, while `sync_gc` eliminates mid-trial GC pause-placement variance altogether.~~ (Dropped `fixed_iters` subsection during AoS restructure.)
 
 ### 1.4 `perf stat -dd` Multiplexing Artifact in `Topdown L1` Metrics (Resolves §5.2.5 & §5.6.5 TODOs)
 
@@ -161,11 +161,11 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
    - ~~Line 268: `par (left, right)` is indented *inside* `def right():` instead of inside `def parfor(...)`.~~
    - ~~Line 271: `def parfor_flat(f: 'a -> b, ...): ...` is missing the tick on `'b` and has a stray `...` after `:`.~~
    - ~~Lines 277–278: Defines `lohi = (lo, mid)` (no underscore) and calls `parfor (f, lo_hi, grain)` (with underscore).~~
-2. **`quickhull` snippet ([`evaluation.tex:961-981`](../latex/chapters/evaluation.tex#L961-L981)):**
-   - Lines 970–972 compute `lefts` and `right`, ignore both variables, and recompute `(filter(is_left, indices), filter(is_right, indices))`; also `partition` takes `int list`, is annotated `-> (int array) * (int array)`, returns filtered lists, and is called with `indices: int array` on line 977.
-3. **`linearrec` snippet & prose ([`evaluation.tex:989-1003, 1038-1040`](../latex/chapters/evaluation.tex#L989-L1003)):**
-   - Line 989 names the parameter `points`, but line 1001 calls `prefix_scan(pairs, combine)` (`pairs` is undefined).
-   - Lines 1039–1040 call the primitive `\texttt{parallel\_scan}` (instead of `\texttt{prefix\_scan}`) and say it operates over *"a flat `\texttt{float * float}` array"* (should be *"a flat `\texttt{float}` array"*).
+2. ~~**`quickhull` snippet ([`evaluation.tex:961-981`](../latex/chapters/evaluation.tex#L961-L981)):**~~
+   - ~~Lines 970–972 compute `lefts` and `right`, ignore both variables, and recompute `(filter(is_left, indices), filter(is_right, indices))`; also `partition` takes `int list`, is annotated `-> (int array) * (int array)`, returns filtered lists, and is called with `indices: int array` on line 977.~~
+3. ~~**`linearrec` snippet & prose ([`evaluation.tex:989-1003, 1038-1040`](../latex/chapters/evaluation.tex#L989-L1003)):**~~
+   - ~~Line 989 names the parameter `points`, but line 1001 calls `prefix_scan(pairs, combine)` (`pairs` is undefined).~~
+   - ~~Lines 1039–1040 call the primitive `\texttt{parallel\_scan}` (instead of `\texttt{prefix\_scan}`) and say it operates over *"a flat `\texttt{float * float}` array"* (should be *"a flat `\texttt{float}` array"*).~~
 
 ---
 
@@ -177,11 +177,11 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
      - Line 725: `\section{\texttt{parallel-ml-bench}: MLton vs MLton}` (becomes **§5.5** instead of **§5.3.4**, which also nests line 770 `\subsection{\texttt{parallel-ml-bench}: MPL vs MPL}` as **§5.5.1** *inside* `MLton vs MLton`!)
    - Changing lines 707 and 725 to `\subsection` aligns `ConApp Flattening` with `Tuple Flattening`, `AoS Flattening`, and `SoA Flattening`.
 
-2. **Multiply-defined label `\label{tab:perf_comparison_aos_linearrec_1core}` ([`evaluation.tex:1163, 1588`](../latex/chapters/evaluation.tex#L1163)):**
-   - Defined on both the **MPL** 1-core `linearrec` AoS table (line 1163) and the **MLton** 1-core `linearrec` AoS table (line 1588). As a result, `\cref{tab:perf_comparison_aos_linearrec_1core}` in the MPL discussion ([`evaluation.tex:1080`](../latex/chapters/evaluation.tex#L1080)) points to the MLton table! Rename line 1588 (e.g., `tab:perf_comparison_mlton_aos_linearrec_1core`) and update line 1502, and include the compiler (`MPL` vs. `MLton`) and pass name in all `perf` table captions (which currently repeat `"on 1 core (..., 1 core)"` without naming the compiler).
+2. ~~**Multiply-defined label `\label{tab:perf_comparison_aos_linearrec_1core}` ([`evaluation.tex:1163, 1588`](../latex/chapters/evaluation.tex#L1163)):**~~
+   - ~~Defined on both the **MPL** 1-core `linearrec` AoS table (line 1163) and the **MLton** 1-core `linearrec` AoS table (line 1588). As a result, `\cref{tab:perf_comparison_aos_linearrec_1core}` in the MPL discussion ([`evaluation.tex:1080`](../latex/chapters/evaluation.tex#L1080)) points to the MLton table! Rename line 1588 (e.g., `tab:perf_comparison_mlton_aos_linearrec_1core`) and update line 1502, and include the compiler (`MPL` vs. `MLton`) and pass name in all `perf` table captions (which currently repeat `"on 1 core (..., 1 core)"` without naming the compiler).~~
 
-3. **Orphan numbered list lines between floating tables ([`evaluation.tex:1098, 1128, 1158, 1188`](../latex/chapters/evaluation.tex#L1098)):**
-   - Plain text lines `1. Quickhull on 1 Core`, `2. Quickhull on 160 Cores`, `3. Linearrec on 1 Core`, `4. Linearrec on 160 Cores` appear outside `\begin{table}[htbp]...\end{table}`, so when LaTeX floats the tables, those four lines concatenate into a stray paragraph in the body text. Delete them.
+3. ~~**Orphan numbered list lines between floating tables ([`evaluation.tex:1098, 1128, 1158, 1188`](../latex/chapters/evaluation.tex#L1098)):**~~
+   - ~~Plain text lines `1. Quickhull on 1 Core`, `2. Quickhull on 160 Cores`, `3. Linearrec on 1 Core`, `4. Linearrec on 160 Cores` appear outside `\begin{table}[htbp]...\end{table}`, so when LaTeX floats the tables, those four lines concatenate into a stray paragraph in the body text. Delete them.~~
 
 4. ~~**Figure overflowing page by 159pt / 2.2 inches ([`evaluation.tex:772-797`](../latex/chapters/evaluation.tex#L772-L797)):**~~
    - `LaTeX Warning: Float too large for page by 159.05794pt on input line 797.` Because `ConApp` impacts all 34 benchmarks in `parallel-ml-bench`, `con_parallel_bench_run_mpl_vs_mpl_trellis.pdf` is much taller than the 11- or 21-benchmark trellis plots. Add `height=0.82\textheight,keepaspectratio` (as you did on line 848) or split the trellis into its own full-page figure.
@@ -190,7 +190,7 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
    - ~~**TikZ diagram overflow (`66.7pt` too wide):** [`background.tex:1207-1279`](../latex/chapters/background.tex#L1207-L1279) (`fig:layout_nested_array`) overflows its `0.50\textwidth` minipage by nearly an inch; wrap the `tikzpicture` in `\resizebox{\linewidth}{!}{...}` or tighten cell `minimum width`s.~~
    - **Display math overflow (`21.4pt` too wide):** [`preflatten.tex:906-908`](../latex/chapters/preflatten.tex#L906-L908) (`fig:preflatten_emit_new`) exceeds `\textwidth`; move $(\vec{d} \neq \texttt{Preserve}^n)$ onto a second aligned line or reduce `\qquad` to `\quad`.
    - **Dataflow TikZ Row 3 (`8.5pt` too wide):** [`preflatten.tex:1443-1543`](../latex/chapters/preflatten.tex#L1443-L1543).
-   - **Unstyled `minted` blocks in `evaluation.tex`:** Unlike Chapters 2–4 (which style all `minted` blocks inside framed `figure`s with `fontsize=\scriptsize` or `\footnotesize`), `evaluation.tex` has inline `minted` blocks at default `12pt` font (~~`241, 256, 323, 355, 683`,~~ `959, 986, 1006, 1018`), causing horizontal overflows at lines ~~271 (`13.9pt`) and~~ 990 (`1.4pt`) and clashing visually with earlier chapters (see also `appendix_notes.tex:98`).
+   - ~~**Unstyled `minted` blocks in `evaluation.tex`:** Unlike Chapters 2–4 (which style all `minted` blocks inside framed `figure`s with `fontsize=\scriptsize` or `\footnotesize`), `evaluation.tex` has inline `minted` blocks at default `12pt` font (`241, 256, 323, 355, 683, 959, 986, 1006, 1018`), causing horizontal overflows at lines 271 (`13.9pt`) and 990 (`1.4pt`) and clashing visually with earlier chapters (see also `appendix_notes.tex:98`).~~
    - **List of Figures overflows (8 warnings up to `70.3pt` too wide):** Multi-sentence captions with long `\texttt{...}` identifiers don't hyphenate in `\listoffigures`. Pass concise short titles `\caption[Short title for LOF]{Full detailed caption.}` on the longest captions (e.g., Figs. 2.11, 2.20, 3.2, 3.4, 3.6, 3.7, ~~4.5, 4.9~~) or add `\usepackage{microtype}`.
    - ~~**PDF bookmark Unicode warnings (6 warnings):** `\subsection{SML $\Rightarrow$ \texttt{SSA}}` and `\subsection{\texttt{SSA} $\Rightarrow$ C}` ([`background.tex:82, 268`](../latex/chapters/background.tex#L82)) emit `Token not allowed in a PDF string`; replace `$\Rightarrow$` with `\texorpdfstring{$\Rightarrow$}{->}`.~~
 
@@ -247,7 +247,7 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
   - ~~`shallowflatten.tex`: [`332`](../latex/chapters/shallowflatten.tex#L332), [`636`](../latex/chapters/shallowflatten.tex#L636), [`911`](../latex/chapters/shallowflatten.tex#L911), [`1217`](../latex/chapters/shallowflatten.tex#L1217) (clarify that `MLton_equal` / `MLton_eq` is polymorphic or check if it's in $\mathcal{P}_{\text{flat}}$'s error list).~~
   - `related_work.tex`: [`99, 109, 112, 126`](../latex/chapters/related_work.tex#L99-L126) — cite `\citep{amd64-abi}` (already in `references.bib`!) for ABI signature constraints and contrast intraprocedural PEA (delays `pack` onto escaping branches) with interprocedural `PreFlatten` (clones/specializes the callee so the tuple never escapes across the call)—see `reports/related_work_recommendations.md` Item B.1 for drop-in prose.
 - **Substantive Missing Prose / Evaluation Rewrites (21):**
-  - [`abstract.tex:3`](../latex/abstract.tex#L3), [`introduction.tex:46`](../latex/chapters/introduction.tex#L46), [`conclusion.tex:2`](../latex/chapters/conclusion.tex#L2), and [`evaluation.tex`](../latex/chapters/evaluation.tex) lines ~~`101, 103, 116, 122, 431, 496, 642, 673, 704, 799`,~~ `857, 1057, 1070, 1092, 1094, 1096, 1239, 1527` (all covered in Parts 1.3, 1.4, and 4.1 above).
+  - [`abstract.tex:3`](../latex/abstract.tex#L3), [`introduction.tex:46`](../latex/chapters/introduction.tex#L46), [`conclusion.tex:2`](../latex/chapters/conclusion.tex#L2), and [`evaluation.tex`](../latex/chapters/evaluation.tex) lines ~~`101, 103, 116, 122, 431, 496, 642, 673, 704, 799, 857, 1057, 1070, 1092, 1094, 1096, 1239`,~~ `1527` (all covered in Parts 1.3, 1.4, and 4.1 above).
 
 ---
 
@@ -347,19 +347,19 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
 | [`evaluation.tex:676`](../latex/chapters/evaluation.tex#L676) | ~~`investiage`~~ | `investigate` |
 | [`evaluation.tex:702`](../latex/chapters/evaluation.tex#L702) | ~~`functons`~~ | `functions` |
 | [`evaluation.tex:712`](../latex/chapters/evaluation.tex#L712) | ~~`inded purpose ... majr wins`~~ | `intended purpose ... major wins` |
-| [`evaluation.tex:916`](../latex/chapters/evaluation.tex#L916) | `poisitive` | `positive` |
-| [`evaluation.tex:952`](../latex/chapters/evaluation.tex#L952) | `(a win at low core counts ... high core counts.` | Missing closing `)` |
-| [`evaluation.tex:1013`](../latex/chapters/evaluation.tex#L1013) | `paralell` | `parallel` |
-| [`evaluation.tex:1035`](../latex/chapters/evaluation.tex#L1035) | `allowing the 2D geometry calculation operate` | `allowing the 2D geometry calculation to operate` |
-| [`evaluation.tex:1038`](../latex/chapters/evaluation.tex#L1038) | `unchaned` | `unchanged` |
-| [`evaluation.tex:1067-1068`](../latex/chapters/evaluation.tex#L1067-L1068) | `additon ... matching out expectations` | `addition ... matching our expectations` |
-| [`evaluation.tex:1074`](../latex/chapters/evaluation.tex#L1074) | `trend for \texttt{quickhull}` | `the trend for \texttt{quickhull}` |
-| [`evaluation.tex:1084-1088`](../latex/chapters/evaluation.tex#L1084-L1088) | `verison ... poiners ... hierachy` | `version ... pointers ... hierarchy` |
-| [`evaluation.tex:1226`](../latex/chapters/evaluation.tex#L1226) | `hte` | `the` |
-| [`evaluation.tex:1239`](../latex/chapters/evaluation.tex#L1239) | `spawing` | `spawning` |
-| [`evaluation.tex:1241-1242`](../latex/chapters/evaluation.tex#L1241-L1242) | `Noting from ... note that ... runes` | `Noting from ... that ... runs` |
-| [`evaluation.tex:1265`](../latex/chapters/evaluation.tex#L1265) | `conunt` | `count` |
-| [`evaluation.tex:1288`](../latex/chapters/evaluation.tex#L1288) | `completley` | `completely` |
+| [`evaluation.tex:916`](../latex/chapters/evaluation.tex#L916) | ~~`poisitive`~~ | `positive` |
+| [`evaluation.tex:952`](../latex/chapters/evaluation.tex#L952) | ~~`(a win at low core counts ... high core counts.`~~ | Missing closing `)` |
+| [`evaluation.tex:1013`](../latex/chapters/evaluation.tex#L1013) | ~~`paralell`~~ | `parallel` |
+| [`evaluation.tex:1035`](../latex/chapters/evaluation.tex#L1035) | ~~`allowing the 2D geometry calculation operate`~~ | `allowing the 2D geometry calculation to operate` |
+| [`evaluation.tex:1038`](../latex/chapters/evaluation.tex#L1038) | ~~`unchaned`~~ | `unchanged` |
+| [`evaluation.tex:1067-1068`](../latex/chapters/evaluation.tex#L1067-L1068) | ~~`additon ... matching out expectations`~~ | `addition ... matching our expectations` |
+| [`evaluation.tex:1074`](../latex/chapters/evaluation.tex#L1074) | ~~`trend for \texttt{quickhull}`~~ | `the trend for \texttt{quickhull}` |
+| [`evaluation.tex:1084-1088`](../latex/chapters/evaluation.tex#L1084-L1088) | ~~`verison ... poiners ... hierachy`~~ | `version ... pointers ... hierarchy` |
+| [`evaluation.tex:1226`](../latex/chapters/evaluation.tex#L1226) | ~~`hte`~~ | `the` |
+| [`evaluation.tex:1239`](../latex/chapters/evaluation.tex#L1239) | ~~`spawing`~~ | `spawning` |
+| [`evaluation.tex:1241-1242`](../latex/chapters/evaluation.tex#L1241-L1242) | ~~`Noting from ... note that ... runes`~~ | `Noting from ... that ... runs` |
+| [`evaluation.tex:1265`](../latex/chapters/evaluation.tex#L1265) | ~~`conunt`~~ | `count` |
+| [`evaluation.tex:1288`](../latex/chapters/evaluation.tex#L1288) | ~~`completley`~~ | `completely` |
 | [`evaluation.tex:1502`](../latex/chapters/evaluation.tex#L1502) | `exhbit` | `exhibit` |
 | [`evaluation.tex:1515`](../latex/chapters/evaluation.tex#L1515) | `algorith ... addreses` | `algorithm ... addresses` |
 | [`evaluation.tex:1525`](../latex/chapters/evaluation.tex#L1525) | `indcrease` | `increase` |

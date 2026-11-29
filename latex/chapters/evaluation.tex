@@ -22,12 +22,12 @@ In the evaluation below, we will use two sets of benchmarks:
 All measurements were performed using the same compiler binary on both test
 sides (MLton or MPL, respectively), using compiler flags to enable/disable
 passes as needed to test the impact of each optimization. All measurements are
-reported as a relative runtime change $\frac{\texttt{test}}{\texttt{base}}
+reported as a relative runtime change $\left(\frac{\texttt{test}}{\texttt{base}} - 1\right)
 \times 100\%$: negative values indicate a reduction in runtime (i.e. the
 ``good'' outcome); while positive values indicate an increase in runtime (i.e. a
 regression, the ``bad'' outcome). Here, \texttt{test} and \texttt{base}
 correspond to the mean runtime across all trials for the test or base side
-(respectively), and the reported goemean impacts are calculated over the
+(respectively), and the reported geomean impacts are calculated over the
 underlying $\frac{\texttt{test}}{\texttt{base}}$ ratios, before converting to a
 percentage change.
 
@@ -43,9 +43,9 @@ went away after supplying C compiler flags that controlled low-level code layout
 options, e.g. \texttt{-falign-loops}, which are enabled by default at
 \texttt{-O2} and above. We also chose to enable \texttt{-march=native} because
 it reduced the strange variance described above. Since this effect impacts all
-benchmark data collected against MLton-derviced compilers and it appears not to
-be highlighted in any of hte published MLton literature, we include a small
-empircal demonstration at the end of this chapter, \cref{sec:mlton_noise}.
+benchmark data collected against MLton-derived compilers and it appears not to
+be highlighted in any of the published MLton literature, we include a small
+empirical demonstration at the end of this chapter, \cref{sec:mlton_noise}.
 
 As we'll discuss in more detail below, directly examining the experiment data
 makes it clear that trial runtimes are not normally distributed: as can be seen
@@ -1001,7 +1001,7 @@ For the evaluation below, we use the following configuration:
 \item  \texttt{ShallowFlatten} runs in the array-of-structs (AoS) configuration.
 
 \item \texttt{ShallowFlatten} runs before \texttt{Flatten} (so that
-  \texttt{Flatten} can eliminate unnecessary temporary \texttt{tuple} objects)
+  \texttt{Flatten} can eliminate unnecessary temporary \texttt{tuple} objects).
 
 \item \texttt{ShallowFlatten} applies to all containers-of-\texttt{tuple} with
   homogeneous types (required for correctness) and at most three elements (a
@@ -1053,15 +1053,17 @@ Summarizing, we see that: array flattening is under-represented in the MLton
 benchmark suite, covered only by \texttt{flat-array} -- that benchmark is nearly
 neutral, likely indicating that the existing \texttt{DeepFlatten} pass
 successfully optimizes-away the array on the baseline. On
-\texttt{parallel-ml-bench}, we see consistent wins (on the order of 10\% geomean
-impact) at low core counts (apart from a single noisy regression for MLton on
-\texttt{linefit-opt}) that decreases (towards 5\%) at higher core counts.
+\texttt{parallel-ml-bench}, MLton shows a strong single-core win (-11.4\%
+geomean, apart from a single noisy regression on \texttt{linefit-opt}), while
+MPL shows consistent wins at low core counts (-12.5\% geomean at 1 core) that
+decrease (towards -4\%) at higher core counts.
 
 
-In the detailed data of \cref{fig:TODO WHAT FIGURE}, we additionally note that
+In the detailed data of \cref{sec:detailed_aos_flatten}, we additionally note that
 binary size and compile time measurements are basically neutral ($<1.5\%$ in
-magnitude across all cases) -- as expected, since \texttt{ShallowFlatten}
-generates little new code.
+magnitude across all binary sizes, and $+1.7\%$ compile time on
+\texttt{flat-array}) -- as expected, since \texttt{ShallowFlatten} generates
+little new code.
 
 
 %% \hl{TODO: fill in}
@@ -1071,7 +1073,7 @@ We select two benchmarks out of this data for further investigation, both from
 MPL on \texttt{parallel-ml-bench}:
 \begin{itemize}
 \item \texttt{quickhull}, which demonstrates a large, non-noisy win at low core
-  counts (-30\%) that increase at higher core counts (-60\%).
+  counts (-24\%) that increases at higher core counts (-46\%).
 
 \item \texttt{linearrec}, which demonstrates large, non-noisy wins at low core
   counts (-54\%) that become large, noisy losses at high core counts (+24\%).
@@ -1187,22 +1189,23 @@ fun quickhull (indices : int array) =
 Based on this transformation, we expect to see savings in memory bandwidth for
 accesses into the \texttt{points} array, since we have eliminated one layer of
 indirection inside of the inner loop of 2D geometry calculations (we directly
-obtain our 2D point value after loading \texttt{points[indices[index]]}, rather
-than requiring an additional pointer-chase to load the tuple members). We also
-note that for this benchmark, the interaction between \texttt{ShallowFlatten}
-and the garbage collector is minimal: the transformed container \texttt{points}
-is allocated once at startup and then reused across each benchmark iteration --
-only 1-D containers are allocated and destroyed during the benchmarked region of
-execution.
+obtain our 2D point value via strided loads from \texttt{points} at index
+\texttt{i}, rather than requiring an additional pointer-chase to load the tuple
+members). We also note that for this benchmark, the interaction between
+\texttt{ShallowFlatten} and the garbage collector is minimal: the transformed
+container \texttt{points} is allocated once at startup and then reused across
+each benchmark iteration -- only 1-D containers are allocated and destroyed
+during the benchmarked region of execution.
 
 %% \hl{TODO: fill in}
 
 \paragraph{Observed IR changes: \texttt{linearrec}}
 Again representing \texttt{SSA} as SML, the transformation of
 AoS-\texttt{ShallowFlatten} is illustrated in \cref{fig:linearrec_before_after}.
-The impact in this benchmark is to optimize the implementation of the MPL
-\texttt{prefixScan} primitive, flattening the arrays of 2D points allocated at
-each layer of the recursion.
+The impact in this benchmark is to optimize both the startup \texttt{points}
+array and the implementation of the MPL \texttt{prefixScan} primitive,
+flattening the intermediate arrays of 2D points (\texttt{blockSums} and
+\texttt{blockPrefixes}) allocated during the scan.
 
 \begin{figure}[htbp]
   \centering
@@ -1305,7 +1308,10 @@ fun prefixScan (arr : real array) =
   end
 
 fun linearRec points =
-  map #2 (prefixScan points)
+  let val scanned = prefixScan points
+  in tabulate (n, fn i =>
+       Array.sub (scanned, i * 2 + 1))
+  end
 \end{minted}
   \end{subfigure}
   \caption[Simplified SML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}]{Simplified Standard ML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}, exposing the monomorphized body of the blocked parallel \texttt{prefixScan}. Both the startup \texttt{points} array and the runtime-allocated intermediate arrays (\texttt{blockSums} and \texttt{blockPrefixes}) are flattened from \texttt{(real * real) array} to \texttt{real array}, replacing boxed tuple loads and stores with strided scalar accesses whose temporary tuples are elided by downstream passes.}
@@ -1330,7 +1336,7 @@ for data.
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Microarchitectural performance counters for \texttt{quickhull} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{quickhull} under AoS-\texttt{ShallowFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \caption[Microarchitectural performance counters for \texttt{quickhull} (MPL, 1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{quickhull} (MPL) under AoS-\texttt{ShallowFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
   \label{tab:uarch_quickhull}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -1359,11 +1365,11 @@ for data.
 \end{table}
 
 Broadly speaking, this is exactly what we would expect: better locality shows up
-as a large decrease in LLC misses (-15 pp at 1 core, 8.5 pp at 160 cores),
-driving large reductions in backend bound cycles (-5.9 pp at 1 core, 14.9 pp at
+as a large decrease in LLC misses (-15.1 pp at 1 core, -8.5 pp at 160 cores),
+driving large reductions in backend bound cycles (-5.9 pp at 1 core, -14.9 pp at
 160 cores) and consequently higher IPC, with stronger effects at higher core
-counts (+1.2\% IPC at 1 core, +40\% IPC at 160 cores) as system memory bandwidth
-saturates. We also see a decrease in total instructions issued (25\% at 1 core,
+counts (+1.3\% IPC at 1 core, +40\% IPC at 160 cores) as system memory bandwidth
+saturates. We also see a decrease in total instructions retired (25\% at 1 core,
 21.6\% at 160 cores) reflecting saved pointer chases and successful elimination
 of temporary tuples.
 
@@ -1376,7 +1382,7 @@ Continuing with \texttt{perf} topdown investigation, see
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Microarchitectural performance counters for \texttt{linearrec} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{linearrec} under AoS-\texttt{ShallowFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \caption[Microarchitectural performance counters for \texttt{linearrec} (MPL, 1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{linearrec} (MPL) under AoS-\texttt{ShallowFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
   \label{tab:uarch_linearrec}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -1745,7 +1751,7 @@ $9.3\times$ increase in expected idle threads.
 In broad strokes, this simple model matches what we see in
 \cref{fig:aos_scatter_plot}. For clarity, we extract distributions of
 \texttt{linearrec} runtimes for the base vs test configurations across a variety
-of core counts values into \cref{fig:linearrec_distributions}, where we can see
+of core counts into \cref{fig:linearrec_distributions}, where we can see
 exactly the signature that we expect -- at the highest core counts, the test
 \texttt{ShallowFlatten} side has ``fast runs'' that are consistently faster than
 the corresponding baseline ``fast runs,'' but the \texttt{ShallowFlatten} side
@@ -1764,11 +1770,13 @@ unfortunately, ``controls for too much'' by removing the MPL GC heuristics from
 the benchmark, but still provides useful signal on the isolated impact from
 \texttt{ShallowFlatten}. We achieve this in MPL by (for both sides) 1) passing
 \texttt{max-cc-depth 0 min-collection-depth 1}, and 2) adding a call to
-\texttt{MLton.GC.Collect} at the start of each benchmark iterations.
+\texttt{MLton.GC.collect} at the start of each benchmark iteration (included
+within the timed region, so GC cost itself is still measured while pause
+placement is held fixed).
 
 See \cref{fig:aos_sync_gc_focus} for the results in this configuration on this
 section's ``deep dive'' benchmarks: as we see, the effect of worse relative
-performance at high core counts is completley eliminated; both
+performance at high core counts is completely eliminated; both
 \texttt{quickhull} and \texttt{linearrec} show performance improvements that
 increase monotonically with core count. This effect holds for the other
 benchmarks in the suite, as we will discuss further in the following section.
@@ -1790,15 +1798,10 @@ Finally, as a quick test of methodology, we examine the effect of the
 transformation does not impact function boundaries, we should expect to see no
 effect here, and this data point would help to confirm that ``controlling for
 chunk boundary effects'' in the previous experiments did not have other,
-unintended effects. The results in \cref{aos:aos_chunkify_one_focus} confirm
+unintended effects. The results in \cref{fig:aos_chunkify_one_focus} confirm
 what we expect: \texttt{-chunkify one} is roughly neutral in both full-suite
 geomean impact and ``deep dive benchmark'' impact, at all core counts. See
 \cref{sec:detailed_aos_chunkify_one} for the full suite of measurements.
-
-Finally, as a methodology sanity check, \cref{fig:aos_chunkify_one_focus}
-compares the default configuration against \texttt{-chunkify one} (full results
-in \cref{sec:detailed_aos_chunkify_one}): \hl{TODO: fill in chunkify\_one sanity
-  check}.
 
 \begin{figure}[htbp]
   \centering
@@ -1818,9 +1821,9 @@ AoS-\texttt{ShallowFlatten} on MPL than the default configuration (while noting
 that \texttt{sync\_gc} is MPL-only and disables MPL's asynchronous GC
 heuristics, and hence is somewhat unrepresentative).
 
-\cref{fig:aos_sync_gc_overview} presents the full set of \texttt{parallel-ml-bench}
-workloads measured under \texttt{sync\_gc} for MPL, with detailed data in
-\cref{sec:detailed_aos_sync_gc}
+The full set of \texttt{parallel-ml-bench} workloads measured under
+\texttt{sync\_gc} for MPL is shown in \cref{fig:aos_sync_gc_overview}, with
+detailed data in \cref{sec:detailed_aos_sync_gc}
 (\cref{fig:appendix:aos_sync_gc_parallel_bench_mpl} /
 \cref{fig:appendix:aos_sync_gc_parallel_bench_mpl_summary} for detailed
 per-benchmark performance and binary size data, respectively).
@@ -1834,12 +1837,12 @@ per-benchmark performance and binary size data, respectively).
 
 In this configuration, the impact of AoS-\texttt{ShallowFlatten} is nearly
 uniformly positive across the benchmark suite, with consistently-larger wins at
-higher core counts: the geomean impact scales from a ??\% win at 1 core up to a
-??\% win at 160 cores, driven primarily by large wins on a handful of benchmarks
-(\texttt{delaunay}, \texttt{linearrec}, \texttt{nearest-nbrs}, and
-\texttt{quickhull}). Most other benchmarks are broadly neutral, apart from a
-??\% regression on \texttt{ocaml-game-of-life} which warrants further
-investigation (beyond the scope of this document).
+higher core counts: the geomean impact scales from a 10.2\% win at 1 core up to
+a 49.3\% win at 160 cores, driven primarily by large wins on a handful of
+benchmarks (\texttt{delaunay}, \texttt{linearrec}, \texttt{nearest-nbrs}, and
+\texttt{quickhull}). Most other benchmarks are broadly neutral, apart from an
+up-to-13.3\% regression on \texttt{ocaml-game-of-life} (at 1 core) which
+warrants further investigation (beyond the scope of this document).
 
 \FloatBarrier
 \pagebreak
