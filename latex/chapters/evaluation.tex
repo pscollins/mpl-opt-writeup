@@ -806,8 +806,9 @@ this data for further investigation:
   roughly 40\% across all measured core counts.
 
 \item For MPL, \texttt{linearrec} shows a small win at low core counts that
-  becomes a large, very noisy loss at high core counts (95\% confidence interval
-  spanning nearly 200 percentage points).
+  turns into large, highly noisy swings at high core counts (up to $+23\%$ at
+  128 cores and $-11\%$ at 160 cores, with 95\% confidence intervals spanning
+  over 100 percentage points).
 \end{itemize}
 
 \FloatBarrier
@@ -899,11 +900,16 @@ regression against \texttt{suffix-array}.
 Re-running this particular benchmark under \texttt{-chunkify one} shows that the
 effect disappears, as we can see in \cref{fig:con_chunkify_one_outliers}:
 \texttt{suffix-array} is roughly neutral under \texttt{ConApp} flattening once
-we control for chunkification. We can also see how the large swings reported by
-\texttt{linearrec} change under \texttt{-chunkify one} in
-\cref{fig:con_chunkify_one_outliers}: here, it appears that there is a
-legitimate effect on the benchmark at higher core counts which merits further
-investigation. 
+we control for chunkification. By contrast, the large high-core swings on
+\texttt{linearrec} persist under \texttt{-chunkify one}
+(\cref{fig:con_chunkify_one_outliers}b), with the mean spiking to $+59\%$ at
+128 cores (and its 95\% confidence interval spanning over 200 percentage points)
+before flipping to $-21\%$ at 160 cores. Because every 95\% confidence interval
+still straddles $0\%$ and the point estimates alternate sign across high core
+counts, these swings point to severe runtime variance rather than a consistent
+effect of \texttt{ConApp}-\texttt{PreFlatten} or \texttt{Chunkify}; we
+investigate and control for this high-core variance on \texttt{linearrec} in the
+following section.
 
 \begin{figure}[htbp]
   \centering
