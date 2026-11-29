@@ -390,6 +390,46 @@ fun parfor grain (lo, hi) f =
   \label{fig:compare_delaunay_parfor}
 \end{figure}
 
+Based on the action of the transformation, we would probably expect to see (for
+\texttt{delaunay}):
+\begin{enumerate}
+\item A small win inside of \texttt{parfor} calls: while we could imagine the
+  duplication adding some overhead due to instruction cache effects, the
+  duplicated code is fairly small.
+
+\item More-or-less no impact on any other part of the benchmark (test setup and
+  \texttt{print} shouldn't have any impact on the per-trial runtime).
+\end{enumerate}
+
+A savings materialized in \texttt{parfor} is consistent with what we see in the
+benchmark: overhead in \texttt{parfor} adds delay in spawning new tasks, and so
+we would expect a larger savings at higher core counts. However, the consistent
+loss at lower core counts is hard to explain on the basis of the observed IR
+transformation.
+
+\paragraph{Observed IR changes: \texttt{BFS}}
+
+For \texttt{BFS}, \texttt{PreFlatten} flattens calls to three functions:
+
+\begin{enumerate}
+\item \texttt{parfor}: the same inline-the-right-hand-branch as in
+  \texttt{delaunay} (\cref{fig:compare_delaunay_parfor})
+
+\item \texttt{parVisitMany}: structurally identical to \texttt{parfor}, manages
+  parallel fanout across graph nodes based on their indices. \hl{TODO: what does
+    this mean?}
+
+\item \texttt{sumOfOutDegrees}: avoids constructing a temporary tuple to pass as
+  an argument to a parallel reduce operation, roughly:
+
+\begin{minted}{python}
+  def sumOfOutDegrees(all_nodes: int array):
+    def do_reduce(env: (...complex, 7-element tuple type...)):
+      ... calculate sum ...
+    reduce(do_reduce, all_nodes)
+\end{minted}
+\end{enumerate}
+
 %% In \texttt{delaunay},
 %% the pass flattens arguments to 3 called functions (via duplication):
 
