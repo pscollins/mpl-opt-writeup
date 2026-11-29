@@ -362,7 +362,9 @@ For \texttt{delaunay}, \texttt{PreFlatten} flattens calls to three functions:
 \item \texttt{makeTreeBounded}: one-time initiaization logic, not included in
   the benchmarked region
 \item \texttt{parfor}: transforms one branch of MPL's parallel-\texttt{for}
-  construct, depicted in \cref{fig:compare_delaunay_parfor}.
+  construct (depicted in \cref{fig:compare_delaunay_parfor}), emitting a
+  \texttt{parfor_flat} that avoids packing the temporary tuple \texttt{(mid,
+    hi)} for the right-hand side.
 \end{enumerate}
 
 \begin{figure}[htbp]
@@ -382,7 +384,9 @@ fun parfor grain (lo, hi) f =
   end
 \end{minted}
   \end{minipage}
-  \caption{Simplified Standard ML implementation of MPL's \texttt{parfor} construct in \texttt{delaunay}.}
+  \caption{Simplified Standard ML implementation of MPL's \texttt{parfor}
+    construct in \texttt{delaunay}. \texttt{PreFlatten} eliminates a pack
+    sequence for the right-hand \texttt{(mid, hi)} recursive call.}
   \label{fig:compare_delaunay_parfor}
 \end{figure}
 
