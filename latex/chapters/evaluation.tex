@@ -575,9 +575,10 @@ consequences:
 
 \item The post-change IR cleanup, running the generic MLton \texttt{Simplify}
   pass to perform optimizations after flattening: perhaps the \texttt{tuple}
-  optimization itself is unhelpful, and any wins are just from running
-  \texttt{Simplify} again. We can control for this by running \texttt{Simplify}
-  on both the baseline and the test.
+  optimization itself is a no-op, and any performance changes are just from
+  running \texttt{Simplify} again. We can control for this by running
+  \texttt{Simplify} on both the baseline and the test. We refer to this
+  configuration below as \texttt{baseline\_fixup}.
 
 \item Later on, during the \texttt{Chunkify} pass, introducing the new,
   flattened functions: perhaps the \texttt{tuple} optimization's change to tuple
@@ -589,10 +590,10 @@ consequences:
 \end{enumerate}
 
 In \cref{fig:tuple_standouts_only}, we see the impact of these three different
-configurations: the relative performance when enabling ``baseline fixup'' is
-generally the same as our standard experimental configuration, the performance
-under \texttt{-chunkify one} is virtually identical between the baseline and the
-test.
+configurations: the relative performance when enabling \texttt{baseline\_fixup}
+is generally the same as our standard experimental configuration, the
+performance under \texttt{-chunkify one} is virtually identical between the
+baseline and the test.
 
 \begin{figure}[htbp]
   \centering
