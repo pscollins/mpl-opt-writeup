@@ -1576,16 +1576,17 @@ illustration.
   \label{fig:recurrence_tree}
 \end{figure}
 
-If we assume that GC pauses are uniformly likely at any instant in time, then we
-note that the probability that a GC pause ``lands'' on a particular node in the
-recurrence tree is proportional to the number of cycles that we spend executing
-that node. Furthermore, we note that 1) the action of the
-\texttt{ShallowFlatten} pass is to improve the multiplicative constant factor
-attached to the work done at the leaf nodes, and 2) the parallelism lost to a GC
-pause grows exponentially with the height of the node that it lands on
-(proportional to the size of its subtree) -- taking a GC
-pause at the root of the tree blocks all 160 threads; taking a GC pause at a
-leaf node blocks only a single thread.
+Consider a benchmark iteration impacted by a GC pause, and suppose for
+simplicity that the GC pause is uniformly likely to arrive at any instant within
+the iteration -- it follows that the probability that a GC pause ``lands'' on a
+particular node in the recurrence tree is proportional to the number of cycles
+that we spend executing that node. Furthermore, we note that 1) the action of
+the \texttt{ShallowFlatten} pass is to improve the multiplicative constant
+factor attached to the work done at the leaf nodes, and 2) the parallelism lost
+to a GC pause grows exponentially with the height of the node that it lands on
+(proportional to the size of its subtree) -- taking a GC pause at the root of
+the tree blocks all 160 threads; taking a GC pause at a leaf node blocks only a
+single thread.
 
 Consequently, any constant-factor impovements in the execution time for leaf
 nodes (like the one driven by \textt{ShallowFlatten}) lead to a proportional
