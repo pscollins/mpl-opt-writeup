@@ -1049,18 +1049,56 @@ respectively).
   \label{fig:aos_default_overview}
 \end{figure}
 
-\hl{TODO: fill in}
+Summarizing, we see that: array flattening is under-represented in the MLton
+benchmark suite, covered only by \texttt{flat-array} -- that benchmark is nearly
+neutral, likely indicating that the existing \texttt{DeepFlatten} pass
+successfully optimizes-away the array on the baseline. On
+\texttt{parallel-ml-bench}, we see consistent wins (on the order of 10\% geomean
+impact) at low core counts (apart from a single noisy regression for MLton on
+\texttt{linefit-opt}) that decreases (towards 5\%) at higher core counts.
+
+
+In the detailed data of \cref{fig:TODO WHAT FIGURE}, we additionally note that
+binary size and compile time measurements are basically neutral ($<1.5\%$ in
+magnitude across all cases) -- as expected, since \texttt{ShallowFlatten}
+generates little new code.
+
+
+%% \hl{TODO: fill in}
 
 \subsection{Deep Dives}
+We select two benchmarks out of this data for further investigation, both from
+MPL on \texttt{parallel-ml-bench}:
+\begin{itemize}
+\item \texttt{quickhull}, which demonstrates a large, non-noisy win at low core
+  counts (-30\%) that increase at higher core counts (-60\%).
 
-\hl{TODO: fill in}
+\item \texttt{linearrec}, which demonstrates large, non-noisy wins at low core
+  counts (-60\%) that become large, noisy losses at high core counts (+30\%).
+\end{itemize}
 
 \FloatBarrier
 \subsubsection{\texttt{quickhull} vs \texttt{linearrec} (MPL)}
-
-\hl{TODO: fill in}
+The \texttt{quickhull} benchmark calculates the convex hull of a 2D set of
+points; \texttt{linearrec} calculates a first-order linear recurrence. For
+\texttt{quickhull}, work is distributed across threads as part of a
+divide-and-conquer algortithm (like quicksort, but partitioning elements based
+on a 2D geometry calculation); \texttt{linearrec} uses an a standard parallel
+prefix scan operation to calculate $n$ output points in $O(n)$ work and a
+$O(\log n)$ critical path. See \cref{fig:TODO QUICKHULL ORIG} and \cref{fig:TODO
+  LINEARREC ORIG} for a loose representation of each algorithm.
 
 \paragraph{Observed IR changes: \texttt{quickhull}}
+Representing the \texttt{SSA} more-compactly as SML, the transformation of
+AoS-\texttt{ShallowFlatten} on \texttt{quickhull} is illustrated in
+\cref{fig:quickhull_before_after} -- the global \texttt{points} array
+(containing the set of 2D points whose convex hull we wish to compute) is
+transformed from a length $n$ container of $(float * float)$ into a length $2n$
+container of $float$, with indexing operations updated appropriately.
+
+TODO(agy): take the python pseudocode from below and render it as a figure
+quickhull before after that shows the changes, using SML instead of python for
+clarity. update TODO QUICKHULL ORIG to point to the ``before'' subfigure
 
 \hl{TODO: fill in}
 
