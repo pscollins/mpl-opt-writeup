@@ -1085,8 +1085,8 @@ points; \texttt{linearrec} calculates a first-order linear recurrence. For
 divide-and-conquer algortithm (like quicksort, but partitioning elements based
 on a 2D geometry calculation); \texttt{linearrec} uses an a standard parallel
 prefix scan operation to calculate $n$ output points in $O(n)$ work and a
-$O(\log n)$ critical path. See \cref{fig:quickhull_before} and \cref{fig:TODO
-  LINEARREC ORIG} for a loose representation of each algorithm.
+$O(\log n)$ critical path. See \cref{fig:quickhull_before} and
+\cref{fig:linearrec_before} for a loose representation of each algorithm.
 
 \paragraph{Observed IR changes: \texttt{quickhull}}
 Representing the \texttt{SSA} more-compactly as SML, the transformation of
@@ -1095,6 +1095,8 @@ AoS-\texttt{ShallowFlatten} on \texttt{quickhull} is illustrated in
 (containing the set of 2D points whose convex hull we wish to compute) is
 transformed from a length $n$ container of \texttt{(real * real)} into a length
 $2n$ container of \texttt{real}, with indexing operations updated appropriately.
+%% We note that for \texttt{quickhull}, we optimize a container that is allocated
+%% at startup and then 
 
 \begin{figure}[htbp]
   \centering
@@ -1181,9 +1183,140 @@ fun quickhull (indices : int array) =
   \label{fig:quickhull_before_after}
 \end{figure}
 
-\hl{TODO: fill in}
+Based on this transformation, we expect to see savings in memory bandwidth for
+accesses into the \texttt{points} array, since we have eliminated one layer of
+indirection inside of the inner loop of 2D geometry calculations (we directly
+obtain our 2D point value after loading \texttt{points[indices[index]]}, rather
+than requiring an additional pointer-chase to load the tuple members). We also
+note that for this benchmark, the interaction between \texttt{ShallowFlatten}
+and the garbage collector is minimal: the transformed container \texttt{points}
+is allocated once at startup and then reused across each benchmark iteration --
+only 1-D containers are allocated and destroyed during the benchmarked region of
+execution.
+
+%% \hl{TODO: fill in}
 
 \paragraph{Observed IR changes: \texttt{linearrec}}
+Again representing \texttt{SSA} as SML, the transformation of
+AoS-\texttt{ShallowFlatten} is illustrated in \cref{fig:linearrec_before_after}.
+The impact in this benchmark is to optimize the implementation of the MPL
+\texttt{prefixScan} primitive, flattening the arrays of 2D points allocated at
+each layer of the recursion.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{Before AoS-\texttt{ShallowFlatten}}
+    \label{fig:linearrec_before}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{sml}
+val points : (real * real) array =
+  (* ...initialized on startup... *)
+
+fun combine ((lx, ly), (rx, ry)) =
+  (lx * rx, ly * rx + ry)
+
+(* Monomorphized blocked parallel scan *)
+fun prefixScan (arr : (real * real) array) =
+  let
+    fun foldBlock (lo, hi) acc =
+      if lo >= hi then acc
+      else
+        let
+          val p : real * real =
+            Array.sub (arr, lo)
+        in
+          foldBlock (lo + 1, hi)
+            (combine (acc, p))
+        end
+
+    (* 1. Per-block reductions *)
+    val blockSums : (real * real) array =
+      Array.array (numBlocks, (1.0, 0.0))
+    val _ = parfor (0, numBlocks) (fn blk =>
+      let
+        val sum =
+          foldBlock (range blk) (1.0, 0.0)
+      in
+        Array.update (blockSums, blk, sum)
+      end)
+
+    (* 2. Scan block sums into prefixes *)
+    val blockPrefixes : (real * real) array =
+      scanBlockSums blockSums
+  in
+    (* 3. Down-sweep over blockPrefixes &
+          arr to emit scanned sequence *)
+    ...
+  end
+
+fun linearRec points =
+  map #2 (prefixScan points)
+\end{minted}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \caption{After AoS-\texttt{ShallowFlatten}}
+    \label{fig:linearrec_after}
+    \vspace{1mm}
+\begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{sml}
+val points : real array =
+  (* ...initialized on startup... *)
+
+fun combine ((lx, ly), (rx, ry)) =
+  (lx * rx, ly * rx + ry)
+
+(* Monomorphized blocked parallel scan *)
+fun prefixScan (arr : real array) =
+  let
+    fun foldBlock (lo, hi) acc =
+      if lo >= hi then acc
+      else
+        let
+          val px = Array.sub (arr, lo * 2)
+          val py = Array.sub (arr, lo * 2 + 1)
+          (* Temp tuple (elided later) *)
+          val p : real * real = (px, py)
+        in
+          foldBlock (lo + 1, hi)
+            (combine (acc, p))
+        end
+
+    (* 1. Per-block reductions (flat) *)
+    val blockSums : real array =
+      Array.array (numBlocks * 2, 0.0)
+    val _ = parfor (0, numBlocks) (fn blk =>
+      let
+        val (sumX, sumY) =
+          foldBlock (range blk) (1.0, 0.0)
+      in
+        Array.update
+          (blockSums, blk * 2, sumX);
+        Array.update
+          (blockSums, blk * 2 + 1, sumY)
+      end)
+
+    (* 2. Scan flat block sums *)
+    val blockPrefixes : real array =
+      scanBlockSums blockSums
+  in
+    (* 3. Down-sweep with strided loads *)
+    ...
+  end
+
+fun linearRec points =
+  map #2 (prefixScan points)
+\end{minted}
+  \end{subfigure}
+  \caption[Simplified SML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}]{Simplified Standard ML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}, exposing the monomorphized body of the blocked parallel \texttt{prefixScan}. Both the startup \texttt{points} array and the runtime-allocated intermediate arrays (\texttt{blockSums} and \texttt{blockPrefixes}) are flattened from \texttt{(real * real) array} to \texttt{real array}, replacing boxed tuple loads and stores with strided scalar accesses whose temporary tuples are elided by downstream passes.}
+  \label{fig:linearrec_before_after}
+\end{figure}
+
+Like for \texttt{quickhull}, we expect a savings in memory bandwidth driven by
+eliminating pointer chases -- unlike \texttt{quickhull}, we note that for
+\texttt{linearrec}, \texttt{ShallowFlatten}'s rewrite has a potential
+interaction with the garbage collector: the temporary \texttt{blockSums} arrays
+allocate at each level of the recursion are created and destroyed in the
+benchmarked region.
 
 \hl{TODO: fill in}
 
