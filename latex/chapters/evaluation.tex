@@ -359,7 +359,7 @@ effect of the tuple flattening optimization.
   \label{fig:reverb_tuple_scatter}
 \end{figure}
 
-\subsubsection{\texttt{delaunay} vs \texttt{bfs} (MPL)}
+\subsubsection{\texttt{delaunay} vs \texttt{bfs} (MPL)}\label{subsec:delaunay_vs_bfs}
 The \texttt{delaunay} benchmark solves the computational geometry problem of
 \textit{Delaunay triangulation}, which partitions the convex hull of a set of
 points into triangles whose smallest angles are maximal; \texttt{bfs} implements
@@ -1318,10 +1318,12 @@ interaction with the garbage collector: the temporary \texttt{blockSums} arrays
 allocate at each level of the recursion are created and destroyed in the
 benchmarked region.
 
-\hl{TODO: fill in}
 
 \paragraph{Microarchitectural effects: \texttt{quickhull}}
-\hl{TODO: fill in}
+As in \cref{subsec:delaunay_vs_bfs}, we now investigate \texttt{perf} topdown
+metrics for \texttt{quickhull} in order to confirm/deny that
+\texttt{ShallowFlatten} has the intended effect: see \cref{tab:uarch_quickhull}
+for data.
 
 \begin{table}[htbp]
   \centering
@@ -1354,8 +1356,20 @@ benchmarked region.
   \end{tabular}
 \end{table}
 
+Broadly speaking, this is exactly what we would expect: better locality shows up
+as a large decrease in LLC misses (-15 pp at 1 core, 8.5 pp at 160 cores),
+driving large reductions in backend bound cycles (-5.9 pp at 1 core, 14.9 pp at
+160 cores) and consequently higher IPC, with stronger effects at higher core
+counts (+1.2\% IPC at 1 core, +40\% IPC at 160 cores) as system memory bandwidth
+saturates. We also see a decrease in total instructions issued (25\% at 1 core,
+21.6\% at 160 cores) reflecting saved pointer chases and successful elimination
+of temporary tuples.
+
 \paragraph{Microarchitectural effects: \texttt{linearrec}}
-\hl{TODO: fill in}
+Continuing with \textttt{perf} topdown investigation, see
+\cref{tab:linearrec_uarch} for the full data.
+
+%% \hl{TODO: fill in}
 
 \begin{table}[htbp]
   \centering
