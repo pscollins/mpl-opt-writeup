@@ -127,7 +127,7 @@ Identical controls to [`noise_measure.md`](noise_measure.md), replacing `-fpatch
   2. `O1_align`: `-cc-opt -O1 -cc-opt -falign-loops=16 -cc-opt -falign-jumps=16 -cc-opt -falign-labels=16 -cc-opt -falign-functions=16`
   3. `O2`: `-cc-opt -O2`
   4. `O3_native`: `-cc-opt -O3 -cc-opt -march=native`
-* **Benchmarks:** Same 8 single-core benchmarks across the MLton suite (`wc-input1`, `fft`, `matrix-multiply`, `imp-for`, `checksum`) and `parallel-ml-bench` (`primes`, `dense-matmul`, `msort`).
+* **Benchmarks:** Same 8 single-core benchmarks across the MLton suite (`wc-input1`, `fft`, `matrix-multiply`, `imp-for`, `checksum`) and `parallel-ml-bench` (`primes`, `dense-matmul` — median of 5 invocations per binary to filter occasional per-process physical-page/L2-set blips on power-of-two `512×512` matrices — and `msort`).
 * **Execution controls:** 512 binaries compiled in parallel, then executed sequentially pinned to CPU 0 (`taskset -c 0`) under `perf stat` (Experiment 1), followed by 3-repetition Ice Lake TMA + DSB/MITE profiling on the fastest vs. slowest `-O1` seeds for the top 3 unstable benchmarks (Experiment 2).
 
 ### Reproducibility & Artifacts
@@ -155,7 +155,7 @@ python3 analysis/o1_codegen_permute_exp.py
 | Benchmark | Suite | `-O1` | `-O1 + align=16` | `-O2` | `-O3 -march=native` | `-O1` Inst. Spread |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
 | **`wc-input1`** | mlton | **41.57%** | **1.13%** | 4.98% | 7.45% | 0.825% |
-| **`dense-matmul`** | parallel_bench | **8.45%** | 7.37% | **3.29%** | 10.37%\* | 0.085% |
+| **`dense-matmul`** | parallel_bench | **8.56%** | 7.25%\* | **3.00%** | **2.82%** | 0.082% |
 | **`checksum`** | mlton | **7.67%** | **7.72%** | **0.99%** | **0.24%** | **9.000%** |
 | **`matrix-multiply`** | mlton | **5.75%** | **0.23%** | **0.11%** | **0.13%** | 0.023% |
 | `primes` | parallel_bench | **3.74%** | 2.27% | **1.65%** | 1.97% | 0.040% |
@@ -163,7 +163,7 @@ python3 analysis/o1_codegen_permute_exp.py
 | `fft` | mlton | 1.16% | 0.64% | 1.16% | 1.09% | 0.163% |
 | `imp-for` | mlton | 0.06% | 0.15% | 2.74% | 0.14% | 0.003% |
 
-*\*On `dense-matmul`, `-O3 -march=native` is flat (~0%) across 14 of 16 seeds with one outlier at seed 15 (+9.5% vs. median); `-O1 + align=16` is flat across 15 of 16 seeds with one outlier at seed 7 (+7.3%).*
+*\*On `dense-matmul`, taking the median of 5 invocations per binary eliminates the transient `-O3 -march=native` seed-15 blip (dropping spread from 10.37% to 2.82%), whereas `-O1 + align=16` remains flat across 15 of 16 seeds with a persistent, deterministic +7.1% spike on seed 7 across all 5 trials.*
 
 ### Max-to-Min Wall-Time Spread Across Seeds $0 \dots 15$
 
@@ -171,7 +171,7 @@ python3 analysis/o1_codegen_permute_exp.py
 | :--- | ---: | ---: | ---: | ---: |
 | **`wc-input1`** | **40.33%** | **1.09%** | 4.70% | 7.30% |
 | **`matrix-multiply`** | **9.77%** | **0.35%** | **0.24%** | **0.33%** |
-| **`dense-matmul`** | **8.43%** | 6.95% | **3.40%** | 11.33% |
+| **`dense-matmul`** | **8.54%** | 7.20% | **3.07%** | **2.53%** |
 | **`checksum`** | **7.54%** | **7.74%** | **1.17%** | **0.78%** |
 | `primes` | 3.52% | 2.21% | 3.09% | 2.38% |
 | `msort` | 2.82% | 0.92% | 3.44% | 3.19% |
@@ -179,7 +179,7 @@ python3 analysis/o1_codegen_permute_exp.py
 | `imp-for` | 0.27% | 0.30% | 2.57% | 0.42% |
 
 ### Key Findings from Experiment 1
-1. **Large `-O1` swings from MLton-only lowering changes:** Without touching any GCC flag, simply permuting the order in which MLton emits entry-block subtrees inside C chunks reproduces **+41.6% cycle swings on `wc-input1`**, **+8.5% on `dense-matmul`**, **+7.7% on `checksum`**, and **+5.8% on `matrix-multiply`** (+9.8% wall time).
+1. **Large `-O1` swings from MLton-only lowering changes:** Without touching any GCC flag, simply permuting the order in which MLton emits entry-block subtrees inside C chunks reproduces **+41.6% cycle swings on `wc-input1`**, **+8.6% on `dense-matmul`**, **+7.7% on `checksum`**, and **+5.8% on `matrix-multiply`** (+9.8% wall time).
 2. **Exposes a *second* `-O1` failure mode invisible to NOP padding (`checksum`):** Unlike the pure code-alignment swings on `wc-input1`, `dense-matmul`, and `matrix-multiply` (all <0.85% instruction spread), `checksum` jumps by **+7.67% cycles** and **+9.000% retired instructions** on 4 of 16 seeds (`seed` $\in \{4, 6, 7, 10\}$) under both `-O1` and `-O1 + align=16`. Because GCC `-O1` disables `-freorder-blocks` and performs minimal CFG layout optimization, permuting MLton's C-label emission order directly alters whether GCC emits a fallthrough vs. an extra jump instruction in the hot loop (~480M extra retired instructions). Both `-O2` (0.99% cycle spread, **0.015%** inst. spread) and `-O3 -march=native` (0.24% cycle spread, **0.023%** inst. spread) eliminate this artifact completely.
 3. **Complementarity with `-fpatchable-function-entry` ([`noise_measure.md`](noise_measure.md)):**
    * Entry-order permutation catches `-O1` instabilities on `matrix-multiply` (5.75% vs. 0.39% under NOP padding), `checksum` (7.67% vs. 0.05%), and `primes` (3.74% vs. 0.61%), and produces an even larger swing on `wc-input1` (41.57% vs. 33.16%).
@@ -201,17 +201,17 @@ python3 analysis/o1_codegen_permute_exp.py
 
 **Diagnosis:** Identical signature to [`noise_measure.md`](noise_measure.md): permuting MLton's C-codegen entry order flips `wc-input1` cleanly between the fast (~1.64B cycles, IPC 1.93) and slow (~2.30B cycles, IPC 1.36) regimes—**+40.4% more cycles** despite retiring **0.76% fewer instructions**—with `BE Bound` rising by +11.2 percentage points. Enabling `-falign-*=16` immediately eliminates the bimodal cliff (spread drops from 41.57% to 1.13%).
 
-### `dense-matmul` (`-O1` fast seed=15 vs. slow seed=9: **+8.34% cycles**, +0.077% instructions)
+### `dense-matmul` (`-O1` fast seed=15 vs. slow seed=9: **+8.23% cycles**, +0.079% instructions)
 
 | Variant | Seed | Cycles (B) | Insts (B) | IPC | FE Bound | BE Bound | DSB µops | MITE µops | DSB→MITE Pen (M) | ICache Stall (M) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `O1_fast` | 15 | **4.817** | 22.672 | **4.71** | **17.9%** | 4.5% | 99.8% | 0.2% | 1.41 | 0.86 |
-| `O1_slow` | 9 | **5.218** | 22.690 | **4.35** | **24.6%** | 2.8% | 99.8% | 0.2% | 1.36 | 0.83 |
-| `O1_align_S0` | 0 | 4.844 | 22.778 | 4.70 | 17.6% | 4.7% | 99.8% | 0.2% | 1.34 | 0.78 |
-| `O2_S0` | 0 | 4.956 | 19.445 | 3.92 | 14.5% | 20.7% | 99.8% | 0.2% | 1.65 | 0.84 |
-| `O3_native_S0` | 0 | 4.818 | 18.294 | 3.80 | 19.9% | 12.7% | 99.8% | 0.2% | 1.31 | 0.89 |
+| `O1_fast` | 15 | **4.811** | 22.671 | **4.71** | **18.0%** | 4.4% | 99.8% | 0.2% | 1.28 | 0.82 |
+| `O1_slow` | 9 | **5.207** | 22.689 | **4.36** | **24.3%** | 2.9% | 99.8% | 0.2% | 1.31 | 0.88 |
+| `O1_align_S0` | 0 | 4.839 | 22.777 | 4.71 | 17.6% | 4.7% | 99.8% | 0.2% | 1.18 | 0.81 |
+| `O2_S0` | 0 | 4.952 | 19.445 | 3.93 | 14.6% | 20.5% | 99.8% | 0.2% | 1.55 | 0.89 |
+| `O3_native_S0` | 0 | 4.708 | 18.293 | 3.89 | 16.1% | 15.4% | 99.8% | 0.2% | 1.31 | 0.91 |
 
-**Diagnosis:** Nearly identical to the NOP-padding result (+8.34% cycles vs. +8.36% in [`noise_measure.md`](noise_measure.md)): instruction count is invariant (+0.077%) while `topdown-fe-bound` jumps from **17.9% to 24.6%** and IPC drops from **4.71 to 4.35**.
+**Diagnosis:** Nearly identical to the NOP-padding result (+8.23% cycles vs. +8.36% in [`noise_measure.md`](noise_measure.md)): instruction count is invariant (+0.079%) while `topdown-fe-bound` jumps from **18.0% to 24.3%** and IPC drops from **4.71 to 4.36**.
 
 ### `checksum` (`-O1` fast seed=2 vs. slow seed=4: **+7.65% cycles**, **+8.996% instructions**)
 
@@ -233,11 +233,11 @@ python3 analysis/o1_codegen_permute_exp.py
 | :--- | ---: | ---: | ---: | ---: |
 | `wc-input1` | **33.16%** | **41.57%** | 4.98% | 7.45% |
 | `imp-for` | **56.04%** | 0.06% | 2.74% | **0.14%** |
-| `dense-matmul` | **8.37%** | **8.45%** | **3.29%** | 10.37%\* |
+| `dense-matmul` | **8.37%** | **8.56%** | **3.00%** | **2.82%** |
 | `checksum` | 0.05% | **7.67%** *(+9.0% insts)* | **0.99%** | **0.24%** |
 | `matrix-multiply` | 0.39% | **5.75%** | **0.11%** | **0.13%** |
 | `primes` | 0.61% | **3.74%** | **1.65%** | 1.97% |
 | `msort` | 2.64% | 3.03% | 3.73% | 3.34% |
 | `fft` | 1.45% | 1.16% | 1.16% | 1.09% |
 
-**Conclusion:** Perturbing **only MLton's lowered C block emission order**—with zero GCC-level perturbation flags—directly reproduces up to **41.6% cycle swings** under `-O1` and exposes *two* distinct `-O1` instabilities: (1) microarchitectural alignment cliffs (`wc-input1` +41.6%, `dense-matmul` +8.5%, `matrix-multiply` +5.8%) and (2) `-O1` CFG/fallthrough codegen sensitivity (`checksum` +7.7% cycles / +9.0% retired instructions), which `-falign-*=16` alone cannot fix. Compiling with `-O2` or `-O3 -march=native` suppresses both failure modes.
+**Conclusion:** Perturbing **only MLton's lowered C block emission order**—with zero GCC-level perturbation flags—directly reproduces up to **41.6% cycle swings** under `-O1` and exposes *two* distinct `-O1` instabilities: (1) microarchitectural alignment cliffs (`wc-input1` +41.6%, `dense-matmul` +8.6%, `matrix-multiply` +5.8%) and (2) `-O1` CFG/fallthrough codegen sensitivity (`checksum` +7.7% cycles / +9.0% retired instructions), which `-falign-*=16` alone cannot fix. Compiling with `-O2` or `-O3 -march=native` suppresses both failure modes.
