@@ -1461,13 +1461,119 @@ option to hide latency.
 
 For \texttt{linearrec} in particular, we argue that the benchmark workload is
 structured such that improving performance in the generated code makes long,
-unlucky GC pauses more likely: following the design described in
-\citet{blocked-prefix-scan}, the total work performed by the algorithm is
-described by a recurrence tree whose interior nodes have a cost of $O(1)$, and
-whose leaf nodes have a cost that is linear in the number of input points. See
-\cref{fig:recurrence_tree} for an illustration: here, $n$ corresponds to the
-number of input points; and $B$ is a tuning constant for the algorithm (the
-``block size'').
+unlucky GC pauses more likely. Following the blocked parallel prefix scan
+design of \citet{blocked-prefix-scan}, the algorithm amortizes fork-join
+scheduling overhead by partitioning the $n$ input elements into $n/B$
+contiguous blocks of a fixed sequential block size $B$ (in MPL's sequence
+library, $B = 10{,}000$). Each parallel sweep (up-sweep and down-sweep) then
+fans out over these $n/B$ blocks as a binary fork-join tree of height
+$\log_2(n/B)$: every interior node performs only $O(1)$ work (splitting the
+block range and spawning two subtasks), whereas every leaf node sequentially
+scans a full block of $B$ input elements ($\Theta(B)$ work per leaf, totaling
+$\Theta(n)$ across the leaf level). See \cref{fig:recurrence_tree} for an
+illustration.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    scale=0.96, transform shape,
+    intnode/.style={
+      rectangle, rounded corners=4pt,
+      draw=colorXBorder, fill=colorX, line width=0.7pt,
+      minimum width=1.05cm, minimum height=0.52cm,
+      inner sep=2pt, font=\footnotesize, text=black!90
+    },
+    leafnode/.style={
+      rectangle, rounded corners=4pt,
+      draw=colorYBorder, fill=colorY, line width=0.75pt,
+      minimum width=1.05cm, minimum height=0.52cm,
+      inner sep=2pt, font=\footnotesize, text=black!90
+    },
+    edge/.style={draw=black!50, line width=0.7pt},
+    dedge/.style={draw=black!40, line width=0.65pt, densely dotted},
+    guide/.style={draw=black!22, line width=0.55pt, dotted},
+    lbl/.style={font=\footnotesize\sffamily, text=textMuted},
+    worklbl/.style={font=\footnotesize, anchor=west}
+  ]
+    % Column headers
+    \node[lbl, anchor=east] at (0.15, 0.72) {\textbf{Level}};
+    \node[lbl, anchor=center] at (5.35, 0.72) {\textbf{Fork-Join Recurrence Tree}};
+    \node[lbl, anchor=west] at (10.75, 0.72) {\textbf{Level Work}};
+    \draw[draw=black!20, line width=0.5pt] (-0.85, 0.45) -- (15.15, 0.45);
+
+    % Level 0 (root)
+    \node[lbl, anchor=east] at (0.15, 0.0) {$0$};
+    \node[intnode] (r0) at (5.35, 0.0) {$O(1)$};
+    \draw[guide] (r0.east) -- (10.65, 0.0);
+    \node[worklbl] at (10.75, 0.0) {$1 \cdot O(1)$};
+
+    % Level 1
+    \node[lbl, anchor=east] at (0.15, -1.15) {$1$};
+    \node[intnode] (r10) at (3.05, -1.15) {$O(1)$};
+    \node[intnode] (r11) at (7.65, -1.15) {$O(1)$};
+    \draw[edge] (r0.south) -- (r10.north);
+    \draw[edge] (r0.south) -- (r11.north);
+    \draw[guide] (r11.east) -- (10.65, -1.15);
+    \node[worklbl] at (10.75, -1.15) {$2 \cdot O(1)$};
+
+    % Level 2
+    \node[lbl, anchor=east] at (0.15, -2.30) {$2$};
+    \node[intnode] (r20) at (1.90, -2.30) {$O(1)$};
+    \node[intnode] (r21) at (4.20, -2.30) {$O(1)$};
+    \node[intnode] (r22) at (6.50, -2.30) {$O(1)$};
+    \node[intnode] (r23) at (8.80, -2.30) {$O(1)$};
+    \draw[edge] (r10.south) -- (r20.north);
+    \draw[edge] (r10.south) -- (r21.north);
+    \draw[edge] (r11.south) -- (r22.north);
+    \draw[edge] (r11.south) -- (r23.north);
+    \draw[guide] (r23.east) -- (10.65, -2.30);
+    \node[worklbl] at (10.75, -2.30) {$4 \cdot O(1)$};
+
+    % Ellipsis level
+    \node[lbl, anchor=east] at (0.15, -3.22) {$\vdots$};
+    \foreach \x in {1.90, 4.20, 6.50, 8.80} {
+      \node[text=black!55, font=\small] at (\x, -3.15) {$\vdots$};
+    }
+    \node[worklbl, text=textMuted] at (10.75, -3.22) {$2^d \cdot O(1)$};
+
+    % Leaf level
+    \node[lbl, anchor=east] at (0.15, -4.25) {$\log_2(n/B)$};
+    \node[leafnode] (l0) at (1.25, -4.25) {$\Theta(B)$};
+    \node[leafnode] (l1) at (2.60, -4.25) {$\Theta(B)$};
+    \node[leafnode] (l2) at (3.95, -4.25) {$\Theta(B)$};
+    \node[text=black!65, font=\normalsize] (ld) at (5.35, -4.25) {$\cdots$};
+    \node[leafnode] (l3) at (6.75, -4.25) {$\Theta(B)$};
+    \node[leafnode] (l4) at (8.10, -4.25) {$\Theta(B)$};
+    \node[leafnode] (l5) at (9.45, -4.25) {$\Theta(B)$};
+
+    \draw[dedge] (1.72, -3.52) -- (l0.north);
+    \draw[dedge] (2.08, -3.52) -- (l1.north);
+    \draw[dedge] (4.05, -3.52) -- (l2.north);
+    \draw[dedge] (6.65, -3.52) -- (l3.north);
+    \draw[dedge] (8.62, -3.52) -- (l4.north);
+    \draw[dedge] (8.98, -3.52) -- (l5.north);
+
+    \draw[guide] (l5.east) -- (10.65, -4.25);
+    \node[worklbl, text=colorYBorder] at (10.75, -4.25) {$\bm{\frac{n}{B}\cdot\Theta(B) = \Theta(n)}$};
+
+    % Underbrace on leaves
+    \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, draw=colorYBorder, line width=0.65pt]
+      (0.70, -4.65) -- (10.00, -4.65)
+      node[midway, below=5pt, font=\footnotesize\sffamily, text=black!80]
+      {$n/B$ leaf tasks (each scans a contiguous block of $B$ elements)};
+
+    % Summary bar at bottom
+    \draw[draw=black!20, line width=0.5pt] (-0.85, -5.45) -- (15.15, -5.45);
+    \node[intnode, minimum width=0.52cm, minimum height=0.30cm] at (-0.52, -5.85) {};
+    \node[font=\footnotesize\sffamily, anchor=west, text=black!85] at (-0.15, -5.85)
+      {Interior levels: $(n/B - 1)\cdot O(1) = O(n/B)$};
+    \node[leafnode, minimum width=0.52cm, minimum height=0.30cm] at (9.35, -5.85) {};
+    \node[font=\footnotesize\sffamily, anchor=west, text=black!85] at (9.72, -5.85)
+      {Leaf level: $\Theta(n)$ (work-dominant)};
+  \end{tikzpicture}
+  \caption[Fork-join recurrence tree for one parallel sweep of \texttt{linearrec}]{Fork-join recurrence tree for one parallel sweep (up-sweep or down-sweep) of the blocked parallel prefix scan in \texttt{linearrec}. Interior nodes incur only $O(1)$ fork-join overhead, whereas the $n/B$ leaf nodes perform all $\Theta(n)$ element-level work (each scanning a sequential block of $B$ elements).}
+  \label{fig:recurrence_tree}
+\end{figure}
 
 If we assume that GC pauses are uniformly likely at any instant in time, then we
 note that the probability that a GC pause ``lands'' on a particular node in the
@@ -1477,36 +1583,117 @@ that node. Furthermore, we note that 1) the action of the
 attached to the work done at the leaf nodes, and 2) the parallelism lost to a GC
 pause is proportional to the height of the node that it lands on -- taking a GC
 pause at the root of the tree blocks all 160 threads; taking a GC pause at a
-leaf node blocks only a single thread. Consequently, a 10x reduction in
-execution time for leaf nodes implies a 10x increase in the probability of
-unlucky GC pauses, matching the behavior that we see in
-\cref{fig:aos_scatter_plot}. See \cref{fig:work_prob_tree} for an illustration.
+leaf node blocks only a single thread. Consequently, a $10\times$ reduction in
+execution time for leaf nodes implies roughly a $10\times$ increase in the
+probability of unlucky GC pauses landing on interior nodes, matching the
+behavior that we see in \cref{fig:aos_scatter_plot}. See
+\cref{fig:work_prob_tree} for a concrete illustration.
 
-TODO(agy): fig reurrence tree is the plain recurrence tree
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    n0/.style={
+      rectangle, rounded corners=4pt,
+      draw=ThesisRed!85, fill=ThesisRed!14, line width=0.75pt,
+      minimum width=0.72cm, minimum height=0.48cm,
+      inner sep=2pt, font=\footnotesize\bfseries, text=black!90
+    },
+    n1/.style={
+      rectangle, rounded corners=4pt,
+      draw=ThesisOrange!90, fill=ThesisOrange!16, line width=0.7pt,
+      minimum width=0.72cm, minimum height=0.48cm,
+      inner sep=2pt, font=\footnotesize, text=black!90
+    },
+    n2/.style={
+      rectangle, rounded corners=4pt,
+      draw=ThesisOrange!65, fill=ThesisYellow!22, line width=0.7pt,
+      minimum width=0.72cm, minimum height=0.48cm,
+      inner sep=2pt, font=\footnotesize, text=black!90
+    },
+    nleaf/.style={
+      rectangle, rounded corners=3.5pt,
+      draw=colorXBorder, fill=colorX, line width=0.7pt,
+      minimum width=0.88cm, minimum height=0.64cm,
+      inner sep=1.5pt, font=\scriptsize, text=black!90, align=center
+    },
+    edge/.style={draw=black!48, line width=0.68pt},
+    guide/.style={draw=black!20, line width=0.5pt, dotted},
+    hdr/.style={font=\footnotesize\sffamily\bfseries, text=textMuted, align=center},
+    cell/.style={font=\footnotesize, align=center},
+    cellhi/.style={font=\footnotesize\bfseries, text=ThesisRed!85!black, align=center}
+  ]
+    % Column headers
+    \node[hdr] at (4.15, 0.80) {Illustrative 8-Leaf Tree\\[-2pt]\scriptsize\mdseries(work units per node)};
+    \node[hdr] at (9.75, 0.80) {Threads\\[-2pt]Stalled};
+    \node[hdr] at (11.95, 0.80) {Baseline\\[-2pt]\scriptsize\mdseries(leaf $= 100$)};
+    \node[hdr] at (14.45, 0.80) {$10\times$ Faster\\[-2pt]\scriptsize\mdseries(leaf $= 10$)};
+    \draw[draw=black!22, line width=0.55pt] (0.0, 0.40) -- (15.85, 0.40);
 
-TODO(agy): fig work prob tree shows a similar tree, with some measure attached
-of how likely we are to take a GC pause in each layer. maybe we just use real
-constant numbers (e.g. each interior node takes 1 unit, each leaf node takes B
-units scaled by some factor) and demonstrate how the probability of landing at a
-particular layer increases as the scaling factor gets smaller
+    % Subtle highlight behind interior-level probability rows
+    \begin{scope}[on background layer]
+      \fill[ThesisRed!5, rounded corners=3pt] (8.80, 0.30) rectangle (15.85, -2.82);
+    \end{scope}
 
-The \texttt{ShallowFlatten} 
+    % Level 0 (root): 1 node
+    \node[n0] (a0) at (4.15, -0.05) {1};
+    \draw[guide] (a0.east) -- (8.80, -0.05);
+    \node[cell, text=ThesisRed!85!black] at (9.75, -0.05) {\textbf{all $P$}};
+    \node[cell] at (11.95, -0.05) {$0.12\%$};
+    \node[cellhi] at (14.45, -0.05) {$1.15\%$};
 
-TODO(agy): add fig recurrence tree
+    % Level 1: 2 nodes
+    \node[n1] (b0) at (2.05, -1.20) {1};
+    \node[n1] (b1) at (6.25, -1.20) {1};
+    \draw[edge] (a0.south) -- (b0.north);
+    \draw[edge] (a0.south) -- (b1.north);
+    \draw[guide] (b1.east) -- (8.80, -1.20);
+    \node[cell] at (9.75, -1.20) {$P / 2$};
+    \node[cell] at (11.95, -1.20) {$0.25\%$};
+    \node[cellhi] at (14.45, -1.20) {$2.30\%$};
 
-%% Executing the prefix scan algorithm involves a
-%% fanout of tasks in a tree structure: each interior node 
+    % Level 2: 4 nodes
+    \node[n2] (c0) at (1.00, -2.35) {1};
+    \node[n2] (c1) at (3.10, -2.35) {1};
+    \node[n2] (c2) at (5.20, -2.35) {1};
+    \node[n2] (c3) at (7.30, -2.35) {1};
+    \draw[edge] (b0.south) -- (c0.north);
+    \draw[edge] (b0.south) -- (c1.north);
+    \draw[edge] (b1.south) -- (c2.north);
+    \draw[edge] (b1.south) -- (c3.north);
+    \draw[guide] (c3.east) -- (8.80, -2.35);
+    \node[cell] at (9.75, -2.35) {$P / 4$};
+    \node[cell] at (11.95, -2.35) {$0.50\%$};
+    \node[cellhi] at (14.45, -2.35) {$4.60\%$};
 
-%% where each node consumes some roughly-fixed
-%% time, and the bottom-most leaf nodes are more expensive 
+    % Level 3 (leaves): 8 nodes
+    \foreach \i/\x in {0/0.475, 1/1.525, 2/2.575, 3/3.625, 4/4.675, 5/5.725, 6/6.775, 7/7.825} {
+      \node[nleaf] (d\i) at (\x, -3.60) {\textcolor{textMuted}{100}\\[-2pt]\textcolor{colorXBorder}{\textbf{$\to$10}}};
+    }
+    \draw[edge] (c0.south) -- (d0.north);
+    \draw[edge] (c0.south) -- (d1.north);
+    \draw[edge] (c1.south) -- (d2.north);
+    \draw[edge] (c1.south) -- (d3.north);
+    \draw[edge] (c2.south) -- (d4.north);
+    \draw[edge] (c2.south) -- (d5.north);
+    \draw[edge] (c3.south) -- (d6.north);
+    \draw[edge] (c3.south) -- (d7.north);
+    \draw[guide] (d7.east) -- (8.80, -3.60);
+    \node[cell, text=textMuted] at (9.75, -3.60) {$1$};
+    \node[cell, text=textMuted] at (11.95, -3.60) {$99.13\%$};
+    \node[cell, text=textMuted] at (14.45, -3.60) {$91.95\%$};
 
-For the \texttt{linearrec} case, we can make an argument that changing
-allocation patterns introduces ``noise'' by permuting the location of GC pauses:
-executing the prefix scan algorithm involves a fanout of tasks, where each node
-consumes some roughly-fixed time. For any given node, there is some probability
-that a GC pause ``lands'' on that node, and the higher up in the tree the GC
-pause lands, the more parallelism is wasted (since the GC pause blocks child
-tasks at lower levels in the tree from spawing). \hl{TODO: need a diagram here}
+    % Summary row
+    \draw[draw=black!22, line width=0.55pt] (0.0, -4.18) -- (15.85, -4.18);
+    \node[font=\footnotesize\sffamily, text=textMuted, anchor=west] at (0.05, -4.60)
+      {Total work: $807$ (baseline) $\to$ $87$ (optimized)};
+    \node[font=\footnotesize\sffamily\bfseries, text=black!85, anchor=east] at (10.95, -4.60)
+      {Any interior node:};
+    \node[cell] at (11.95, -4.60) {$\mathbf{0.87\%}$};
+    \node[cellhi] at (14.45, -4.60) {$8.05\%$ \normalfont\scriptsize($9.3\times\uparrow$)};
+  \end{tikzpicture}
+  \caption[Effect of leaf speedup on per-layer GC pause probabilities]{Illustrative work and GC-pause probability breakdown on an 8-leaf binary fork-join tree where each interior node costs $1$ unit and each leaf costs $100$ units in the baseline versus $10$ units after a $10\times$ leaf speedup (total work $807 \to 87$). Under uniform-in-time pauses, shrinking leaf execution time shifts a larger share of total runtime into interior nodes (from $0.87\%$ to $8.05\%$, a $9.3\times$ increase that approaches $10\times$ as leaf work dominates interior work), raising the chance that a pause stalls a large fraction of the $P$ worker threads.}
+  \label{fig:work_prob_tree}
+\end{figure}
 
 %% slow iterations on both sides.
 
