@@ -359,11 +359,11 @@ For \texttt{delaunay}, \texttt{PreFlatten} flattens calls to three functions:
 \begin{enumerate}
 \item \texttt{flushArr}: an implementation detail of the \texttt{print}
   function (not responsible for significant benchmark time)
-\item \texttt{makeTreeBounded}: one-time initiaization logic, not included in
+\item \texttt{makeTreeBounded}: one-time initialization logic, not included in
   the benchmarked region
 \item \texttt{parfor}: transforms one branch of MPL's parallel-\texttt{for}
   construct (depicted in \cref{fig:compare_delaunay_parfor}), emitting a
-  \texttt{parfor_flat} that avoids packing the temporary tuple \texttt{(mid,
+  \texttt{parfor\_flat} that avoids packing the temporary tuple \texttt{(mid,
     hi)} for the right-hand side.
 \end{enumerate}
 
