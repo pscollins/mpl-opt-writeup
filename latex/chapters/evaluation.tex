@@ -725,10 +725,35 @@ across a wider selection of benchmark workloads.
 
 \FloatBarrier
 \section{\texttt{ConApp}-\texttt{PreFlatten}}
-\hl{TODO}
+
+For the evaluation below, we use the following configuration:
+
+\begin{itemize}
+\item \texttt{PreFlatten} runs before \texttt{Flatten} (so that \texttt{Flatten}
+  has the chance to optimize away the tuples that remain after eliding the
+  variant-case tags)
+
+\item \texttt{PreFlatten} transforms both tail calls and non-tail calls
+
+\item \texttt{PreFlatten} runs 10 ``recursive steps'' (the iteration limit in
+  \cref{fig:preflatten_recurse}).
+
+\end{itemize}
 
 \subsection{Overview}
-\hl{TODO}
+TODO(agy): build the appropriate figures (use the checked-in script) and rework
+this prose to update the figure names appopriately
+
+See \cref{fig:tuple_default_overview} for a summary of the results of the
+\texttt{tuple}-\texttt{PreFlatten} transformation, with detailed results
+available in \cref{sec:detailed_tuple_flatten} (\cref{fig:appendix_tuple_mlton}
+for MLton-compiler results on the MLton benchmark suite,
+\cref{fig:appendix_tuple_parallel_bench} for MLton-compiler results on the
+\texttt{parallel-ml-bench} suite, and
+\cref{fig:appendix:tuple_parallel_bench_mpl} /
+\cref{fig:appendix:tuple_parallel_bench_mpl_summary} for detailed performance
+and binary size results for MPL on the \texttt{parallel-ml-bench} suite,
+respectively).
 
 \subsection{Deep Dives}
 \hl{TODO}
