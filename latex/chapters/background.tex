@@ -869,24 +869,23 @@ optimizations that impact it), which we will cover in the following section.
 
 
 \section{Flattening optimizations}
-The following section will outline two of the existing ``flattening
-optimizations'' performed by MLton. In the context of MLton, this class of
-optimization was originally explored by \citet{flat-paper}. Additional
-optimizations of this type were implemented by later contributors without
-corresponding publications, as discussed by e.g. \citet{deep-flat-email}. These
-passes (alongside some additional flattening passes that we will not discuss
-here) are responsible for selecting in-memory representations for heap-allocated
-data in MLton.
+The following section outlines two of MLton's existing ``flattening
+optimizations'': \texttt{Flatten} (implemented without a formal publication,
+later formalized and generalized by \citet{flat-paper}) and \texttt{DeepFlatten}
+(also implemented without a publication, and described by
+\citet{deep-flat-email}). These passes (alongside some additional flattening
+passes that we will not discuss here) are responsible for selecting in-memory
+representations for heap-allocated data in MLton.
 
 \subsection{Motivation}
 
 In the source language, we have three basic species of data types (ignoring
-\texttt{ref}, which is not relevant for the optimizations that we'll discuss)
+\texttt{ref}, which is not relevant for the optimizations that we'll discuss):
 \begin{itemize}
-\item Primitive values: \texttt{int}, \texttt{bool}, \texttt{real}, etc
+\item Primitive values: \texttt{int}, \texttt{bool}, \texttt{real}, etc.
 \item Tuples: a fixed-sized collection of zero or more values of a
   statically known type, e.g. \texttt{int * int}, \texttt{real * bool * int},
-  etc
+  etc.
 \item Vectors/arrays: an immutable/mutable (respectively) variable-sized
   container for elements of a uniform, statically known type, e.g. \texttt{int
     array}, \texttt{(int * bool) array}, etc.
@@ -939,7 +938,9 @@ float y = tmp2 + 2.0f;
 \end{figure}
 
 
-Tuple types are mapped to C \texttt{struct} types (\cref{fig:layout_tuple}).
+Tuple types have in-memory layouts equivalent to C \texttt{struct} types
+(\cref{fig:layout_tuple}; in actual generated C, fields are accessed via raw
+pointer casts and byte offsets).
 Unlike primitive types, tuple data is always allocated on the heap. Any
 references in the generated code read/write through a pointer, which itself may
 be passed around either via temporaries or a MLton stack operation. Each tuple
@@ -1013,8 +1014,8 @@ GC_header* hdr =
   \label{fig:layout_tuple}
 \end{figure}
 
-Similarly to tuples, array types and vector types are translated to C struct
-types (\cref{fig:layout_array}), and operations are always through pointers to
+Similarly to tuples, array and vector types correspond in memory to C
+\texttt{struct} layouts (\cref{fig:layout_array}), and operations are always through pointers to
 data allocated on the heap. Like tuples, container types are arranged so that
 metadata appears at a negative offset from the ``base'' of the object, and data
 members appear at positive offsets. Container type header metadata tracks the
@@ -2025,7 +2026,8 @@ float GetDistance(
       \node[cell, fill=colorX, draw=colorXBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p2x) at (1.0, 0.35) {\tiny $x_2$};
       \node[cell, fill=colorY, draw=colorYBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p2y) at (1.4, 0.35) {\tiny $y_2$};
       \node[draw=ThesisDarkBlue, line width=0.7pt, rounded corners=0.8pt, fit=(p2x)(p2y), inner sep=0pt] (box2) {};
-      \node[font=\tiny\color{black!40}] at (5.6, 0.35) {56B unused};
+      \node[font=\tiny\color{black!40}] at (0.4, 0.35) {8B};
+      \node[font=\tiny\color{black!40}] at (5.2, 0.35) {48B unused};
 
       % Line 1: Point 0 in slot 5 (x in [4.0, 4.8])
       \foreach \s in {0,...,7} {
@@ -2035,7 +2037,7 @@ float GetDistance(
       \node[cell, fill=colorX, draw=colorXBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p0x) at (4.2, -0.5) {\tiny $x_0$};
       \node[cell, fill=colorY, draw=colorYBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p0y) at (4.6, -0.5) {\tiny $y_0$};
       \node[draw=ThesisDarkBlue, line width=0.7pt, rounded corners=0.8pt, fit=(p0x)(p0y), inner sep=0pt] (box0) {};
-      \node[font=\tiny\color{black!40}] at (1.6, -0.5) {32B unused};
+      \node[font=\tiny\color{black!40}] at (1.5, -0.5) {40B unused};
       \node[font=\tiny\color{black!40}] at (5.6, -0.5) {16B unused};
 
       % Line 2: Point 3 in slot 2 (x in [1.6, 2.4])
@@ -2046,7 +2048,8 @@ float GetDistance(
       \node[cell, fill=colorX, draw=colorXBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p3x) at (1.8, -1.35) {\tiny $x_3$};
       \node[cell, fill=colorY, draw=colorYBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p3y) at (2.2, -1.35) {\tiny $y_3$};
       \node[draw=ThesisDarkBlue, line width=0.7pt, rounded corners=0.8pt, fit=(p3x)(p3y), inner sep=0pt] (box3) {};
-      \node[font=\tiny\color{black!40}] at (5.6, -1.35) {48B unused};
+      \node[font=\tiny\color{black!40}] at (0.8, -1.35) {16B unused};
+      \node[font=\tiny\color{black!40}] at (5.5, -1.35) {40B unused};
 
       % Line 3: Point 1 in slot 6 (x in [4.8, 5.6])
       \foreach \s in {0,...,7} {
@@ -2056,7 +2059,8 @@ float GetDistance(
       \node[cell, fill=colorX, draw=colorXBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p1x) at (5.0, -2.2) {\tiny $x_1$};
       \node[cell, fill=colorY, draw=colorYBorder, minimum width=0.4cm, minimum height=0.44cm, inner sep=0pt] (p1y) at (5.4, -2.2) {\tiny $y_1$};
       \node[draw=ThesisDarkBlue, line width=0.7pt, rounded corners=0.8pt, fit=(p1x)(p1y), inner sep=0pt] (box1) {};
-      \node[font=\tiny\color{black!40}] at (2.0, -2.2) {48B unused};
+      \node[font=\tiny\color{black!40}] at (2.4, -2.2) {48B unused};
+      \node[font=\tiny\color{black!40}] at (6.0, -2.2) {8B};
 
       % Pointer arrows
       \draw[arrptr] (dot0) to[out=-90, in=120] (box0.north);
