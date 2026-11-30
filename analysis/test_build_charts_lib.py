@@ -885,6 +885,10 @@ def test_plot_parallel_bench_drilldown(tmp_path):
     assert len(csv_df) == 10  # (2 warmup + 3 test) * 2 configs
     assert set(csv_df['config']) == {'mlton-baseline', 'mlton-opt'}
     assert set(csv_df['phase']) == {'warmup', 'test'}
+    base_warmup = csv_df[(csv_df['config'] == 'mlton-baseline') & (csv_df['phase'] == 'warmup')]
+    base_test = csv_df[(csv_df['config'] == 'mlton-baseline') & (csv_df['phase'] == 'test')]
+    assert base_warmup['trial'].tolist() == [0, 1]
+    assert base_test['trial'].tolist() == [2, 3, 4]
 
 
 def test_process_config_trial_scatter_plots(tmp_path):

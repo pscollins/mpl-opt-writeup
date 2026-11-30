@@ -926,9 +926,10 @@ def plot_parallel_bench_drilldown(df, bench_name=None, title='', out_filename=''
         # 2. baseline, test_result_secs
         if not base_row.empty:
             warmup = base_row.iloc[0].get('warmup_result_secs', [])
-            if warmup is not None and len(warmup) > 0:
+            n_warmup = len(warmup) if warmup is not None and hasattr(warmup, '__len__') else 0
+            if n_warmup > 0:
                 ax.scatter(
-                    range(len(warmup)),
+                    range(n_warmup),
                     warmup,
                     color=base_color,
                     marker=warmup_marker,
@@ -941,7 +942,7 @@ def plot_parallel_bench_drilldown(df, bench_name=None, title='', out_filename=''
             test_res = base_row.iloc[0].get('test_results_secs', base_row.iloc[0].get('test_result_secs', []))
             if test_res is not None and len(test_res) > 0:
                 ax.scatter(
-                    range(len(test_res)),
+                    range(n_warmup, n_warmup + len(test_res)),
                     test_res,
                     color=base_color,
                     marker=test_marker,
@@ -950,15 +951,16 @@ def plot_parallel_bench_drilldown(df, bench_name=None, title='', out_filename=''
                     s=25
                 )
                 for idx, val in enumerate(test_res):
-                    rows_for_csv.append({'bench': bench_display, 'procs': proc, 'config': base_key, 'phase': 'test', 'trial': idx, 'time_secs': round(float(val), 3)})
+                    rows_for_csv.append({'bench': bench_display, 'procs': proc, 'config': base_key, 'phase': 'test', 'trial': n_warmup + idx, 'time_secs': round(float(val), 3)})
 
         # 3. test, warmup_result_secs
         # 4. test, test_result_secs
         if not test_row.empty:
             warmup = test_row.iloc[0].get('warmup_result_secs', [])
-            if warmup is not None and len(warmup) > 0:
+            n_warmup = len(warmup) if warmup is not None and hasattr(warmup, '__len__') else 0
+            if n_warmup > 0:
                 ax.scatter(
-                    range(len(warmup)),
+                    range(n_warmup),
                     warmup,
                     color=test_color,
                     marker=warmup_marker,
@@ -971,7 +973,7 @@ def plot_parallel_bench_drilldown(df, bench_name=None, title='', out_filename=''
             test_res = test_row.iloc[0].get('test_results_secs', test_row.iloc[0].get('test_result_secs', []))
             if test_res is not None and len(test_res) > 0:
                 ax.scatter(
-                    range(len(test_res)),
+                    range(n_warmup, n_warmup + len(test_res)),
                     test_res,
                     color=test_color,
                     marker=test_marker,
@@ -980,7 +982,7 @@ def plot_parallel_bench_drilldown(df, bench_name=None, title='', out_filename=''
                     s=25
                 )
                 for idx, val in enumerate(test_res):
-                    rows_for_csv.append({'bench': bench_display, 'procs': proc, 'config': test_key, 'phase': 'test', 'trial': idx, 'time_secs': round(float(val), 3)})
+                    rows_for_csv.append({'bench': bench_display, 'procs': proc, 'config': test_key, 'phase': 'test', 'trial': n_warmup + idx, 'time_secs': round(float(val), 3)})
 
         ax.set_title(f'{proc} cores', fontsize=10)
         ax.set_xlabel('Trial')

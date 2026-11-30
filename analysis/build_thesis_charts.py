@@ -985,19 +985,21 @@ def _plot_scatter_on_ax(ax, proc_df, base_key: str, test_key: str, marker_size=1
 
     if not base_row.empty:
         warmup = base_row.iloc[0].get("warmup_result_secs", [])
-        if warmup is not None and len(warmup) > 0:
-            ax.scatter(range(len(warmup)), warmup, color="tab:blue", marker="x", label=f"{base_lbl} (warmup)", alpha=0.85, s=marker_size, linewidths=0.9)
+        n_warmup = len(warmup) if warmup is not None and hasattr(warmup, "__len__") else 0
+        if n_warmup > 0:
+            ax.scatter(range(n_warmup), warmup, color="tab:blue", marker="x", label=f"{base_lbl} (warmup)", alpha=0.85, s=marker_size, linewidths=0.9)
         test_res = base_row.iloc[0].get("test_results_secs", base_row.iloc[0].get("test_result_secs", []))
         if test_res is not None and len(test_res) > 0:
-            ax.scatter(range(len(test_res)), test_res, color="tab:blue", marker="o", label=f"{base_lbl} (test)", alpha=0.85, s=marker_size * 0.85)
+            ax.scatter(range(n_warmup, n_warmup + len(test_res)), test_res, color="tab:blue", marker="o", label=f"{base_lbl} (test)", alpha=0.85, s=marker_size * 0.85)
 
     if not test_row.empty:
         warmup = test_row.iloc[0].get("warmup_result_secs", [])
-        if warmup is not None and len(warmup) > 0:
-            ax.scatter(range(len(warmup)), warmup, color="tab:orange", marker="x", label=f"{test_lbl} (warmup)", alpha=0.85, s=marker_size, linewidths=0.9)
+        n_warmup = len(warmup) if warmup is not None and hasattr(warmup, "__len__") else 0
+        if n_warmup > 0:
+            ax.scatter(range(n_warmup), warmup, color="tab:orange", marker="x", label=f"{test_lbl} (warmup)", alpha=0.85, s=marker_size, linewidths=0.9)
         test_res = test_row.iloc[0].get("test_results_secs", test_row.iloc[0].get("test_result_secs", []))
         if test_res is not None and len(test_res) > 0:
-            ax.scatter(range(len(test_res)), test_res, color="tab:orange", marker="o", label=f"{test_lbl} (test)", alpha=0.85, s=marker_size * 0.85)
+            ax.scatter(range(n_warmup, n_warmup + len(test_res)), test_res, color="tab:orange", marker="o", label=f"{test_lbl} (test)", alpha=0.85, s=marker_size * 0.85)
 
 
 def plot_thesis_trial_scatter(df, bench_name: str, out_filename: str, out_dir: str, show_legend=True):

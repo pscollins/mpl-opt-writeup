@@ -259,3 +259,34 @@ def test_plot_thesis_compare_bars_sort_by_series_idx(tmp_path, monkeypatch):
         r"\texttt{quickhull}",
         r"\texttt{delaunay}",
     ]
+
+
+def test_plot_scatter_on_ax_sequential_warmup_then_test():
+    import matplotlib.pyplot as plt
+    from build_thesis_charts import _plot_scatter_on_ax
+
+    proc_df = pd.DataFrame([
+        {
+            "config": "mpl-baseline",
+            "warmup_result_secs": [1.5, 1.3],
+            "test_results_secs": [1.0, 1.1, 0.9],
+        },
+        {
+            "config": "mpl-aos",
+            "warmup_result_secs": [0.9, 0.85, 0.82],
+            "test_results_secs": [0.7, 0.72],
+        },
+    ])
+
+    fig, ax = plt.subplots()
+    _plot_scatter_on_ax(ax, proc_df, "mpl-baseline", "mpl-aos")
+    xs_by_label = {
+        coll.get_label(): coll.get_offsets()[:, 0].tolist()
+        for coll in ax.collections
+    }
+    plt.close(fig)
+
+    assert xs_by_label["mpl-baseline (warmup)"] == [0.0, 1.0]
+    assert xs_by_label["mpl-baseline (test)"] == [2.0, 3.0, 4.0]
+    assert xs_by_label["mpl-aos (warmup)"] == [0.0, 1.0, 2.0]
+    assert xs_by_label["mpl-aos (test)"] == [3.0, 4.0]
