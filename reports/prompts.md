@@ -14,5 +14,8 @@ Other things to keep an eye out for:
 * All code snippets that claim to be "SSA" (i.e. anything with python syntax)
   should match the formal grammar of background.tex
 
+* When I cite a work, try to investigate the cited work to confirm or deny that
+  I am referring to it correctly.
+
 Please flag issues exhaustively -- it's easier to ignore a bad finding than to
 re-discover it for myself.

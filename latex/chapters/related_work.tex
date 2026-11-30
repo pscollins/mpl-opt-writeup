@@ -164,16 +164,30 @@ boundaries, rather than delay the point when it is called within a function.
 
 %% DeepFlatten-focused examples
 \section{\texttt{array}, \texttt{vector} Flattening}
+Our \texttt{ShallowFlatten} transformation aims to achieve the same goal as
+MLton's existing \texttt{DeepFlatten} pass, but differs by: 1) inserting
+``coercion'' pack/unpack sequences for cases where not all users can be
+flattened, and 2) supporting SoA layout in addition to AoS.
 
-\citet{dataonly-paper} apply a similar transformation (tuple flattening) in a
-similar context: in fact, their ``data-only flattening'' is roughly the SoA
-transformation that we apply. Our SoA transformation differs from theirs by
-lacking shape descriptors. We differ from their approach by a) considering a
-broader class of flattening strategies, and b) applying our pass in tandem with
-the existing flattening passes to eliminate intermediate tuples, rather than
-relying on a single huge pass to do the fusion; i.e. we have a simpler
-transformation by operating at a higher level of abstraction in the compiler and
-leveraging pre-existing optimizations.
+\citet{dataonly-paper} investigate container-flattening transformations in the
+context of Manticore, a parallel dialect of Standard ML in the SML-NJ lineage.
+Their ``data-only flattening'' flattens arrays of tuples to an SoA layout, and
+additionally supports flattening nested, irregularly shaped arrays via ``shape
+descriptors.'' We differ from their work by 1) considering only the tuple case,
+2) implementing AoS layouts in addition to SoA, and 3) working in the context of
+MLton's monomorphic, first-order SSA IR rather than a polymorphic, higher-order
+IR.
+
+%% a similar transformation to our
+%% \texttt{ShallowFlatten} -- their ``data-only flattening'' is 
+
+%% implementation of the SoA layout transformation. Their transformation
+%% additionally uses ``shape descriptors'' to support flat representations for
+%% nested arrays. We differ from their approach by a) supporting AoS in addition to
+%% SoA, and b) applying our pass in tandem with the existing flattening passes to
+%% eliminate intermediate tuples, rather than relying on a single huge pass to do
+%% the fusion; i.e. we have a simpler transformation by operating at a higher level
+%% of abstraction in the compiler and leveraging pre-existing optimizations. \hl{TODO: BAD}
 
 Various work at Jane Street for unboxed types in OCaml aims to materialize the
 same wins that we demonstrate here through the AoS transformation, as discussed
@@ -190,13 +204,14 @@ resolves the issue of work imbalance between functional units (CPU cores or GPU
 SMs) through low-overhead scheduling of tasks at runtime, rather than at compile
 time, as explored by \citet{mpl-sched-paper}.
 
-\citet{realtime-sml-paper} also investigate the impact of deep flattening
-optimizations on performance: the authors there disable \texttt{DeepFlatten} in
-order to avoid complexity when computing byte offsets for
-post-\texttt{DeepFlatten} arrays whose flattened tuples contained elements of
-different sizes. We avoid this issue by simply restricting ourselves to tuples
-with uniform element types and observe that this is sufficient for all
-opportunities in our benchmark suites.
+\citet{realtime-sml-paper} also investigate the impact of MLton's
+\texttt{DeepFlatten} pass on performance: the authors there disable
+\texttt{DeepFlatten} in order to avoid complexity related to traversing
+flattened arrays over tuples of non-homogeneous types, in the context of a new
+languge runtime with real-time garbage collection. Our approach differs in that
+we support leaving containers unflattened when necessary, so that our AoS-flavor
+transformation can work around the same problem by simply restricting to
+homogeneous tuple types.
 
 \citet{virgil-paper} explores an even more-aggressive tradeoff than the
 flattening optimizations discussed here, choosing to flatten-away all tuple data
