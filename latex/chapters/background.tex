@@ -2083,7 +2083,7 @@ int GetDistanceSq(
   \label{fig:nonflat_distance}
 \end{figure}
 
-\begin{enumerate}
+\begin{enumerate}[before={\interlinepenalty=10000}]
 \item Cost to load $2n$ pointers: \texttt{$2n$ * sizeof(uintptr\_t)}. Because
   the pointers are laid out contiguously in each \texttt{vector} and scanned
   sequentially, every byte of each fetched cacheline is useful (modulo a
@@ -2452,7 +2452,7 @@ def call2() -> int:
     \label{fig:hofo_env_example_sml}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{sml}
-(* ... *)
+(* ... as above ... *)
 fun buildAddWithBias
     (bias: int):
     int * int -> int =
@@ -2463,7 +2463,7 @@ fun buildAddWithBias
   in
     addWithBias
   end
-(* ... *)
+(* ... as above ... *)
 fun call3 (): int =
   doOp (2, 2, buildAddWithBias 4)
 \end{minted}
@@ -2484,7 +2484,7 @@ def doOp(l: int, r: int, env: lambda1) -> int:
       xEnv_add => goto bb1()
     | xEnv_sub => goto bb2()
     | xEnv_AddBias(bias) => goto bb3(bias)
-  ...
+  # ... bb1, bb2 as above ...
   block bb3(bias: int):
     t: int = prim Word32_add (l, r)
     result: int = prim Word32_add (t, bias)
@@ -2507,12 +2507,12 @@ def call3() -> int:
 
 The relevance of closure conversion to flattening is that the C representation
 for \texttt{datatype} values is, in the most general case, a tagged union whose
-payload is a pointer to a tuple (\cref{fig:datatype_tuple_payload}). A variety
-of special-case layouts are supported so that e.g. small payloads can be inlined
-directly into the C struct for the \texttt{datatype} object, but building the
-\texttt{datatype} object itself will generally cost us at least one heap
-allocation when the payload is non-empty. Hence the environment itself can
-introduce an unflattened tuple to the program.
+payload (when unflattened) is a pointer to a tuple
+(\cref{fig:datatype_tuple_payload}). A variety of special-case layouts are
+supported so that e.g. small payloads, or flattened-\texttt{tuple} payloads, can
+be inlined directly into the C struct for the \texttt{datatype} object -- but
+building the \texttt{datatype} object itself will generally cost us at least one
+heap allocation whenever the payload is non-empty.
 
 \begin{figure}[!htb]
   \centering
@@ -2523,7 +2523,7 @@ introduce an unflattened tuple to the program.
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 # Example datatype definition
 datatype Foo = Bar of int * int
-             | Baz of float * float
+             | Baz of real * real
 \end{minted}
 \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{cpp}
@@ -2536,12 +2536,12 @@ struct IntPair {
   } members;
 };
 
-// C type for float * float
-struct FloatPair {
+// C type for real * real
+struct RealPair {
   GC_header gc_header; // GC metadata tag
   struct {
-    float field1;
-    float field2;
+    double field1;
+    double field2;
   } members;
 };
 \end{minted}
@@ -2558,7 +2558,7 @@ struct FooDatatype {
   GC_header gc_header;
 
   // Out-of-line tuple member
-  // Users cast to `IntPair` or `FloatPair`
+  // Users cast to `IntPair` or `RealPair`
   // based on the tag
   void* payload;
 };
@@ -2589,8 +2589,8 @@ consuming higher-order function, since in this case the single-member
 has an opportunity to eliminate the temporary tuple as usual. However, since
 \texttt{Polyvariance} emits a fresh function definition at every single callsite
 (even if two calls to the same higher-order function have the same arguments),
-its cost heuristic is necessarily conservative in order to prevent excessive
-binary bloat.
+its cost heuristic is necessarily conservative so as to prevent excessive binary
+bloat.
 
 %% \texttt{Polyvariance} blindly emits fresh function definitions at every 
 
