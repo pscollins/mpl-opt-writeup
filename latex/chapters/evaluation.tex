@@ -2119,8 +2119,6 @@ detailed data in \cref{sec:detailed_soa_sync_gc}
 per-benchmark performance and binary size data, respectively).
 
 
-%% \hl{TODO: briefly point to fig:soa\_sync\_gc\_overview (detailed data in sec:detailed\_soa\_sync\_gc) and note that, as with AoS, controlling for GC pause placement yields consistent scaling wins across core counts (-8.3\% at 1 core up to -48.4\% at 128 cores).}
-
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_sync_gc_mpl_run_dots.pdf}
@@ -2129,14 +2127,15 @@ per-benchmark performance and binary size data, respectively).
 \end{figure}
 
 These results are essentially the same as the AoS case, demonstrating strong
-suite-wide geomean wins for a single core (??\% for SoA vs ??\% for AoS) that
-increase monotonically towards higher core counts (??\% for SoA vs ??\% AoS).
-Detailed benchmark data in \cref{TODO which} shows similar trends within each
-benchmark between AoS an SoA data -- apart from AoS wins on \texttt{delaunay}
-(??\% at 1 core) that do not reproduce on SoA (??\? at 1 core), likely driven by
-a similar mechanism as the regression observed in \cref{tab:TODO WHAT TABLE}.
-
-%% \hl{TODO: briefly point to fig:soa\_sync\_gc\_overview (detailed data in sec:detailed\_soa\_sync\_gc) and note that, as with AoS, controlling for GC pause placement yields consistent scaling wins across core counts (-8.3\% at 1 core up to -48.4\% at 128 cores).}
+suite-wide geomean wins for a single core ($-8.3\%$ for SoA vs.\ $-10.2\%$ for
+AoS) that increase nearly monotonically towards higher core counts ($-48.1\%$
+for SoA vs.\ $-49.3\%$ for AoS at 160 cores, with SoA peaking at $-48.4\%$ at
+128 cores). Detailed benchmark data in
+\cref{fig:appendix:aos_sync_gc_parallel_bench_mpl,fig:appendix:soa_sync_gc_parallel_bench_mpl}
+shows similar trends within each benchmark between AoS and SoA data -- apart
+from AoS wins on \texttt{delaunay} ($-20.2\%$ at 1 core) that do not reproduce
+on SoA ($+1.1\%$ at 1 core), likely driven by a similar mechanism as the
+regression observed in \cref{tab:uarch_soa_delaunay}.
 
 \FloatBarrier
 \pagebreak
