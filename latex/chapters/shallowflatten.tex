@@ -812,7 +812,7 @@ contain a flattenable \texttt{prim}, it means transforming only \texttt{type}s.
 \end{itemize}
 
 See \cref{fig:shallow_flat_toplevel} for a formalization of this process -- the
-overall action of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
+final result of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
 
 \begin{figure}[htbp]
   \centering
@@ -831,8 +831,8 @@ overall action of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
       &= \sembrack{D_1 \cdots D_l \; s_1 \cdots s_k \; F_1 \cdots F_m}_\Phi \\
       &= \sembrack{D_1}_\Phi \cdots \sembrack{D_l}_\Phi \; \sembrack{s_1}_\Phi \cdots \sembrack{s_k}_\Phi \; \sembrack{F_1}_\Phi \cdots \sembrack{F_m}_\Phi \\
     \sembrack{D}_\Phi
-      &= \sembrack{\mathtt{datatype}\ T \syneq C_1\;[\mathtt{of}\ \tau_1] \mathrel{\mathtt{|}} \dots \mathrel{\mathtt{|}} C_n\;[\mathtt{of}\ \tau_n]}_\Phi \\
-      &= \mathtt{datatype}\ T \syneq C_1\;[\mathtt{of}\ \sembrack{\tau_1}_\Phi] \mathrel{\mathtt{|}} \dots \mathrel{\mathtt{|}} C_n\;[\mathtt{of}\ \sembrack{\tau_n}_\Phi] \\
+      &= \sembrack{\mathtt{datatype}\ T \syneq C_1\;[\mathtt{of}\ \vec{\tau}_1] \mathrel{\mathtt{|}} \dots \mathrel{\mathtt{|}} C_n\;[\mathtt{of}\ \vec{\tau}_n]}_\Phi \\
+      &= \mathtt{datatype}\ T \syneq C_1\;[\mathtt{of}\ \sembrack{\vec{\tau}_1}_\Phi] \mathrel{\mathtt{|}} \dots \mathrel{\mathtt{|}} C_n\;[\mathtt{of}\ \sembrack{\vec{\tau}_n}_\Phi] \\
     \sembrack{F}_\Phi
       &= \sembrack{\mathtt{def}\ f(x_1{:}\tau_1, \dots, x_n{:}\tau_n) \mathrel{\texttt{->}} \tau : B_1 \cdots B_m}_\Phi \\
       &= \mathtt{def}\ f(x_1{:}\sembrack{\tau_1}_\Phi, \dots, x_n{:}\sembrack{\tau_n}_\Phi) \mathrel{\texttt{->}} \sembrack{\tau}_\Phi : \sembrack{B_1}_\Phi \cdots \sembrack{B_m}_\Phi \\
@@ -866,7 +866,7 @@ overall action of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
          \end{cases}
   \end{aligned}
   \]
-  \caption{Top-level AST traversal, recursive type descent, fixed-point closure $\sembrack{P}_\Phi^*$, and unflattenable statement rules for \texttt{ShallowFlatten} ($\kappa \in \{\mathtt{array}, \mathtt{vector}\}$).}
+  \caption{Top-level AST traversal, recursive type descent, fixed-point closure $\sembrack{P}_\Phi^*$, and unflattenable statement rules for \texttt{ShallowFlatten} ($\kappa \in \{\mathtt{array}, \mathtt{vector}\}$, with $\sembrack{\vec{\tau}}_\Phi$ applied elementwise).}
   \label{fig:shallow_flat_toplevel}
 \end{figure}
 
@@ -971,12 +971,13 @@ As outlined above, this implementation only supports the case when all AoP
 containers of a given type are flattened -- we cannot support a mix of flattened
 and unflattened AoP containers with a given type using the strategy above. The
 prototype implementation discussed in this document simply emits an error if it
-encounters an supported container \texttt{prim}
+encounters an unsupported container \texttt{prim}
 (\texttt{Array\_array}, \texttt{Array\_cas}, \texttt{Array\_copyArray},
-\texttt{Array\_copyVector}, or \texttt{Vector\_vector}).
-Special handling is required for some polymorphic \texttt{prim}s that can take a
-container argument, as we discuss below. None of these cases appear in the
-benchmark suites that we evalute.
+\texttt{Array\_copyVector}, or \texttt{Vector\_vector}), but
+special handling (not implemented, and not present in our benchmark suite) is
+required for some polymorphic non-container \texttt{prim}s, as we'll discuss
+below.
+
 
 The primary case when such a fallback would be necessary is when the source
 program contains a construct that can observe physical equality
@@ -1021,8 +1022,11 @@ val _ = Array.update (arr, 1, element)
 val element' = Array.sub (arr, 1)
 \end{minted}
   \end{subfigure}
-  \caption{Illustrative examples for when \texttt{ShallowFlatten} preserves
-  physical equality.}
+
+  \caption{Illustrative examples for
+  when \texttt{ShallowFlatten} (may) preserve physical
+  equality.}
+
   \label{fig:push_pop_comparison}
 \end{figure}
 
@@ -1060,10 +1064,12 @@ compare-and-swap primitives to support implementing lock-free parallel
 algorithms.
 
 Since physical equality of tuples is not defined by \citet{sml-def}, one option
-to resolve the issue would be to simply allow \texttt{MLton.eq}/compare-and-swap
-to (perhaps spuriously) return \texttt{false} in these cases. Another simple
-option would be to disable \texttt{ShallowFlatten} for all values of any types
-that participate in one of the forbidden comparisons (i.e. a \texttt{MLton.eq}
+to resolve the issue for \texttt{MLton.eq} would be to simply allow
+conservative \texttt{false} results for these comparisons -- this strategy does
+not generalize to \texttt{Array\_cas}, however, where it may lead to a livelock
+in some parallel algorithms. A simple option that is sound for both operations
+would be to disable \texttt{ShallowFlatten} for all values of any types that
+participate in one of the forbidden comparisons (i.e. a \texttt{MLton.eq}
 applied to an
 \texttt{int * int} tuple anywhere in the program disables
 \texttt{ShallowFlatten} for all containers of \texttt{int * int}), perhaps
@@ -1073,19 +1079,20 @@ potentially unpleasant performance cliff for users, but there are various simple
 workarounds -- e.g. users can wrap any objects that must be tested for pointer
 equality in \texttt{ref} cells, as described above.
 
-Another approach would be to redefine \texttt{MLton.eq} and the MPL array CaS
+Another approach would be to redefine \texttt{MLton.eq} and the MPL array CAS
 primitives to forbid tuple arguments: this would mirror, for example, the Java
 language ``value classes'' proposal of \citet{jep401-valhalla}, redefining all
 SML source-language tuples as ``value objects'' in the sense of that proposal,
-and completely restricting the notion of physical equality to \texttt{ref}
-cells. Given that the value-to-ref rewrite is trivial and no examples of the
-problematic patterns appear in our benchmark workloads, this seems to impose
-minimal programmer burden and win substantial flexibility for the compiler.
+and completely restricting the notion of physical equality to mutable types
+(\texttt{ref} cells and \texttt{array} values). Given that the value-to-ref
+rewrite is trivial and no examples of the problematic patterns appear in our
+benchmark workloads, this seems to impose minimal programmer burden and win
+substantial flexibility for the compiler.
 
 Separately from the question of physical identity for flattened \texttt{tuple}
 elements (whose behavior is not specified by \citet{sml-def}), there is also a
 potential problem of physical identity for the mutable \texttt{array} objects
-themselves: \citet{sml-def} defines equality on \texttt{array}s as physical,
+themselves: \citet{sml-def} define equality on \texttt{array}s as physical,
 pointer equality (lowered to \texttt{MLton\_eq} in \texttt{SSA}, as in
 \cref{fig:soa_eq_sml,fig:soa_eq_orig}), which is not preserved by the SoA
 implementation of \texttt{ShallowFlatten} presented here
