@@ -358,7 +358,10 @@ Once validation passes:
    - Remove or archive any obsolete Sep `-dd` `.txt` files in `analysis/perf_data/`.
 
 2. **Update `latex/chapters/evaluation.tex`:**
-   - **Methodology (§5.1, `lines 96–105`):** Update the `perf` description from `-D $DELAY` to note that counters were collected strictly over the timed region (`perf stat --delay=-1 --control=fifo` gated on warmup completion / end of trials) across three unmultiplexed passes (`100%` PMU active time): one pass for `Execution Overview` + `Topdown L1` (using Intel Ice Lake non-`PERF_METRICS` hardware counters to avoid MSR saturation) and two passes for branch/cache/TLB miss rates.
+   - **TODO — Update Methodology (§5.1, `evaluation.tex:96-105`):** Currently `evaluation.tex:101-104` still describes collecting `perf` data via `-D $DELAY` (*"invoked using the `\texttt{-D \$DELAY}` flag using a manually selected `\texttt{\$DELAY}` value in order to exclude the (untimed) benchmark initialization phase"*). **Remember to replace this paragraph** so the thesis accurately documents the new methodology:
+     1. Exact timed-region gating via `perf stat --delay=-1 --control=fifo` (triggered externally by the harness on `==== END WARMUP ====` and `average ` over a PTY), excluding benchmark initialization, the 5 s warmup phase, and post-benchmark teardown.
+     2. Three separate unmultiplexed passes (`100%` PMU active time on Ice Lake's 4 programmable PMCs per SMT thread): Pass 1 for `Execution Overview` + `Topdown L1` (using Intel's explicit non-`PERF_METRICS` hardware counters to avoid Ice Lake's `IA32_PERF_METRICS` MSR saturation on multi-second runs), and Passes 2–3 for branch, L1d, LLC, and dTLB miss rates.
+     3. Relative $\Delta\%$ computed from unrounded raw counter ratios prior to table rounding.
    - **Replace Tables 5.4–5.9** directly from `tables_evaluation.tex`:
      - Table 5.4 (`tab:uarch_delaunay`): `evaluation.tex:459-488`
      - Table 5.5 (`tab:uarch_bfs`): `evaluation.tex:527-556`
