@@ -366,3 +366,220 @@ In Fig. 2.22's right-hand TikZ memory diagram (`64B` cache lines divided into ei
 | [`related_work.tex:24`](../latex/chapters/related_work.tex#L24) | `MLton's \citet{flat-paper}` | `MLton's \texttt{Flatten} pass \citep{flat-paper}` |
 | [`related_work.tex:71-73`](../latex/chapters/related_work.tex#L71-L73) | `\citet{haskell-callspec} ... its optimizations ... they choose` | Align singular/author vs. paper pronoun (`their` or `the pass's`) |
 | [`related_work.tex:237`](../latex/chapters/related_work.tex#L237) | `\texttt{SoA}-\texttt{ShallowFlatten}` | `SoA-\texttt{ShallowFlatten}` (matching Ch. 4–5) |
+
+
+---
+
+## Reading-Order Checklist (Front-to-Back Through the Thesis)
+
+Each issue from Parts 1–5 above is listed in the exact order it appears in [`latex/solution.tex`](../latex/solution.tex) (with section pointers back to the full writeup above). Global preamble and chart-generation items are grouped first, followed by each file in compiled reading order and ascending line order.
+
+### Global / Preamble & Chart Pipeline
+- [ ] [`defs.tex:58`](../latex/defs.tex#L58): Fix `\syneq` (`\textbf{\texttt{=}}`) causing 4 `T1/cmtt/bx/n undefined` font warnings *(§4.3)*.
+- [ ] [`solution.tex`](../latex/solution.tex) (preamble): Enable `\frenchspacing` (or fix all 35 `i.e. ` / `e.g. ` sites inline across chapters) to remove extra-wide inter-sentence spacing *(§5.2)*.
+- [ ] [`analysis/build_charts_lib.py`](../analysis/build_charts_lib.py): Fix colliding `6480` and `128160` x-axis tick labels across all 27 log-scale core-count charts (Ch. 5 & Appendix A) *(§4.2)*.
+- [ ] [`analysis/build_charts_lib.py:450, 777`](../analysis/build_charts_lib.py#L450) & `make_summary_tables.py`: Seed 95% bootstrap CIs deterministically per `(bench, procs)` with consistent `n_resamples=10000` so tables and charts agree (e.g., 128c `linearrec` `+208.3%` vs. `+203%` vs. `+209%`) *(§4.2)*.
+- [ ] [`analysis/build_charts_lib.py:567-576`](../analysis/build_charts_lib.py#L567-L576): Harmonize chart polish across Ch. 5 & Appendix A — `"Runtime (%)"` vs. `"Runtime change (%)"`, `AOS`/`SOA` vs. `AoS`/`SoA`, `"Tuple-vs-tuple"` vs. `Default`, and uniform font size for long benchmark tick labels (`model-elimination`, `raytrace`) *(§4.2)*.
+
+### Abstract ([`latex/abstract.tex`](../latex/abstract.tex))
+- [ ] [`abstract.tex:19-29`](../latex/abstract.tex#L19-L29): Fix two `Overfull \hbox` warnings (`8.93pt` on `MPL's \texttt{parallel-ml-bench}`, `5.10pt` on `(for \texttt{CallFlatten}:`) *(§4.3)*.
+- [ ] [`abstract.tex:21-23`](../latex/abstract.tex#L21-L23): Fix false `"no impacted sequential benchmarks"` (`1/45` MLton `flat-array`; `11/34` sequential MLton `parallel-ml-bench`) and `"13% to 3%"` rounding (SoA hits `-2.3%` at 80c $\to$ `2%`, AoS `-12.5%` at 1c) *(§1.1)*.
+- [ ] [`abstract.tex:25-26`](../latex/abstract.tex#L25-L26): Soften overstated `CallFlatten` regression resolution (`-chunkify one` flips `MLton / mlton` `tuple` and `con` from small wins to small losses `+1.0%` / `+0.4%`) *(§1.1)*.
+
+### Chapter 1: Introduction ([`latex/chapters/introduction.tex`](../latex/chapters/introduction.tex))
+- [ ] [`introduction.tex:5, 28, 78, 82, 93, 99`](../latex/chapters/introduction.tex#L5): Fix unescaped `i.e. ` / `e.g. ` spacing (unless `\frenchspacing` is enabled globally) *(§5.2)*.
+- [ ] [`introduction.tex:15`](../latex/chapters/introduction.tex#L15): Clarify `Flatten` (stock MLton) vs. `DeepFlatten` (`[6]`, 2004) vs. `[2]` (2008) publication chronology *(§3.1)*.
+- [ ] [`introduction.tex:21, 24, 34, 37, 38, 59`](../latex/chapters/introduction.tex#L21-L39): Trim 6 occurrences of `"in order to"` in 40 lines *(§5.1)*.
+- [ ] [`introduction.tex:62-68`](../latex/chapters/introduction.tex#L62-L68): Update stale `CallFlatten` summary numbers (`~1%` default loss and `1-2%` `-chunkify one` win contradict Table 5.2 and `evaluation.tex:155-156`) and fix `"across most impacted benchmarks"` phrasing *(§1.1)*.
+- [ ] [`introduction.tex:93-100`](../latex/chapters/introduction.tex#L93-L100): Update understated maxima (`50%`/`2x` $\to$ `-64.5%`/`2.8x` single-threaded; `90%`/`10x` $\to$ `-97.0%`/`33x` `sync_gc`) and change `"suite-geomean"` to impacted-benchmark geomean (`11/34`) *(§1.1)*.
+- [ ] [`introduction.tex:133`](../latex/chapters/introduction.tex#L133): Verify `"section 2.2.2"` updates to `2.2.3` once `\label{sec:background_deep_flatten}` is moved in `background.tex:1806` *(§4.1)*.
+
+### Chapter 2: Background ([`latex/chapters/background.tex`](../latex/chapters/background.tex))
+- [ ] [`background.tex:12, 57`](../latex/chapters/background.tex#L12): Cut throat-clearing hedges (`"Broadly speaking"`, etc.) *(§5.1)*.
+- [ ] [`background.tex:20, 74`](../latex/chapters/background.tex#L20): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.
+- [ ] [`background.tex:78-81`](../latex/chapters/background.tex#L78-L81): Trim 2 occurrences of `"in order to"` *(§5.1)*.
+- [ ] [`background.tex:83-85`](../latex/chapters/background.tex#L83-L85): Move `\label{sec:background_sml_ssa}` *after* `\subsection` so it binds to §2.1.2 instead of §2.1.1 *(§4.1)*.
+- [ ] [`background.tex:95`](../latex/chapters/background.tex#L95): Replace informal `"a whopping 41 distinct IR passes"` *(§5.1)*.
+- [ ] [`background.tex:123`](../latex/chapters/background.tex#L123): Add `()` to zero-arg `goto bb1` to match `fig:ssa_grammar` *(§2.2)*.
+- [ ] [`background.tex:128`](../latex/chapters/background.tex#L128): Check `prim Word32_sub(x, 1)` against optional `[...]` rule once updated in `fig:ssa_grammar` *(§2.1)*.
+- [ ] [`background.tex:203-234`](../latex/chapters/background.tex#L203-L234) (`fig:ssa_grammar`): Fix 4 formal grammar defects — (a) add parenthesized type `(\tau)` and $n \ge 2$ on tuples (`line 230`); (b) make `[...]` type args optional on `prim` (`line 220`); (c) replace terminal `\texttt{(}` `\texttt{)}` meta-grouping in `stmt` (`218`) and `transfer` (`226`); (d) define $\vec{\tau}_i$ and nullary constructors in `datatype-def` (`215`) and declare $i \in \mathbb{N}$ (`204-209`) for `select(v, i)` (`222`) *(§2.1)*.
+- [ ] [`background.tex:269-270`](../latex/chapters/background.tex#L269-L270): Trim `"in order to"` *(§5.1)*.
+- [ ] [`background.tex:279-280`](../latex/chapters/background.tex#L279-L280): Fix typos `each of which incrementally move` $\to$ `moves` and `pretend as if it was` $\to$ `were` *(§5.3)*.
+- [ ] [`background.tex:284-545`](../latex/chapters/background.tex#L284-L545): Qualify C-backend simplifications — `ChunkFn` passes `(GCState, StackTop, Frontier, nextBlock)` by value (`343, 540`) and `Word32_sub`/`Word32_mul` are `static inline` rather than external C runtime calls (`463, 510`) *(§1.2)*.
+- [ ] [`background.tex:290`](../latex/chapters/background.tex#L290): Cut throat-clearing hedge *(§5.1)*.
+- [ ] [`background.tex:313-314, 384-385`](../latex/chapters/background.tex#L313-L314): Add `()` to zero-arg `goto bb1` / `goto bb2` (and verify `prim` calls at `319, 443`) *(§2.1, §2.2)*.
+- [ ] [`background.tex:343-358, 430, 514`](../latex/chapters/background.tex#L343-L358) (`fig:chunk_func`): Add missing `return nextBlock;` at the end of `Label Chunk1(...)` (setting `nextBlock` before `break;`) *(§2.3)*.
+- [ ] [`background.tex:532-533`](../latex/chapters/background.tex#L532-L533): Fix `Chunkify` target IR contradiction — `Chunkify` runs on `RSSA` (matching `evaluation.tex:2282`), not `Machine` *(§1.2)*.
+- [ ] [`background.tex:576-577`](../latex/chapters/background.tex#L576-L577): Fix unescaped `i.e. ` / `e.g. ` (`576`) and typo `as well the program's stack` $\to$ `as well as` (`577`) *(§5.2, §5.3)*.
+- [ ] [`background.tex:868-870`](../latex/chapters/background.tex#L868-L870): Clarify `Flatten` vs. `DeepFlatten` (`[6]`, 2004) vs. `[2]` (2008) chronology *(§3.1)*.
+- [ ] [`background.tex:878-886`](../latex/chapters/background.tex#L878-L886): Add `:` after `later discuss)` and `.` at end of both bullets (`878-886`), and trim `"in order to"` (`885`) *(§5.1, §5.3)*.
+- [ ] [`background.tex:935-942, 1010`](../latex/chapters/background.tex#L935-L942): Qualify `"Tuple types are mapped to C struct types"` — `c-codegen.fun` actually uses raw pointer casts and byte offsets (also fix `i.e. ` at `945`) *(§1.2, §5.2)*.
+- [ ] [`background.tex:1027-1086, 1199-1260`](../latex/chapters/background.tex#L1027-L1086) (Figs. 2.13 & 2.16): Account for 24-byte (3-word) array/vector metadata (`counter` at `-24`, `length` at `-16`, `header` at `-8`) instead of 16 bytes (or footnote omission of `counter`) *(§1.2)*.
+- [ ] [`background.tex:1342-1344`](../latex/chapters/background.tex#L1342-L1344): Qualify System V AMD64 `"up to 14 values in registers"` as `6 GPR + 8 XMM` (`1342-1343`) and fix `i.e. ` spacing (`1344`) *(§3.1, §5.2)*.
+- [ ] [`background.tex:1463`](../latex/chapters/background.tex#L1463): Trim `"in order to"` *(§5.1)*.
+- [ ] [`background.tex:1528, 1597`](../latex/chapters/background.tex#L1528): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.
+- [ ] [`background.tex:1540-1630`](../latex/chapters/background.tex#L1540-L1630) (incl. Fig. 2.18 `1545-1588`, `1621`): Clarify stock MLton `Flatten` uses `TwoPointLattice` (1 layer), not an $N$-point lattice (which is `[2]` 2008 / MPL's `-flatten-iters`), align `[2]` vs. `[6]` chronology, and trim `"in order to"` (`1621`) *(§1.2, §3.1, §5.1)*.
+- [ ] [`background.tex:1724, 1740`](../latex/chapters/background.tex#L1724): Fix `_: unit = call bb1 f(y)` (grammar disallows `_ : \tau` and non-tail `call` as `stmt` RHS) *(§2.2)*.
+- [ ] [`background.tex:1793`](../latex/chapters/background.tex#L1793) (Fig. 2.19): Add `[Short title]` for List of Figures (`41w` caption) *(§4.4)*.
+- [ ] [`background.tex:1806-1808`](../latex/chapters/background.tex#L1806-L1808): Move `\label{sec:background_deep_flatten}` *after* `\subsection{DeepFlatten}` so it binds to §2.2.3 instead of §2.2.2 *(§4.1)*.
+- [ ] [`background.tex:1839-1893`](../latex/chapters/background.tex#L1839-L1893) (Fig. 2.20): Account for 24B vs. 16B array metadata (`counter` word) and check `prim Array_sub(arr, i)` (`1857, 1879`) *(§1.2, §2.1)*.
+- [ ] [`background.tex:1880-1881`](../latex/chapters/background.tex#L1880-L1881): Rename primed `t'` inside `{python}` (e.g., `t_new`) to fix broken Pygments unclosed-string highlighting *(§2.2)*.
+- [ ] [`background.tex:1899-1910`](../latex/chapters/background.tex#L1899-L1910): Vary repetitive `"Notice that"` / `"Also notice that"` across adjacent paragraphs *(§5.1)*.
+- [ ] [`background.tex:1939, 1945`](../latex/chapters/background.tex#L1939): Trim `"in order to"` *(§5.1)*.
+- [ ] [`background.tex:1954-1968`](../latex/chapters/background.tex#L1954-L1968): Adjust page-break / float placement so enumerated item `1.` does not split mid-sentence across Fig. 2.21 *(§4.3)*.
+- [ ] [`background.tex:2002-2010, 2066`](../latex/chapters/background.tex#L2002-L2010) (Fig. 2.22): Reconcile C++ `struct Point { float x; float y; }` with caption `(int * int) array`, and add `[Short title]` for LOF (`39w`) *(§2.3, §4.4)*.
+- [ ] [`background.tex:2024-2054`](../latex/chapters/background.tex#L2024-L2054) (`fig:nonflat_distance_mem`): Fix TikZ cache-line byte arithmetic — Line 1 `32B unused` $\to$ `40B unused`; Line 2 start brace at `(4, \y) -- (8, \y)` (`32B unused`) instead of `(3, \y)` overlapping `Point 3` and label `(0, \y) -- (2, \y)` (`16B unused`); use consistent per-span widths on Lines 0 & 3 *(§2.5)*.
+- [ ] [`background.tex:2080, 2087`](../latex/chapters/background.tex#L2080): Check `prim Array_sub(arr, i)` (`2080`) and replace informal `"a whopping 75% of each cache line"` (`2087`) *(§2.1, §5.1)*.
+- [ ] [`background.tex:2116-2124, 2170`](../latex/chapters/background.tex#L2116-L2124) (Fig. 2.23): Reconcile C++ `float` with caption `(int * int) array`, and add `[Short title]` for LOF (`39w`) *(§2.3, §4.4)*.
+- [ ] [`background.tex:2183, 2192-2218`](../latex/chapters/background.tex#L2183) (Fig. 2.23): Check `prim Array_sub(arr, i)` (`2183`) and 24B vs. 16B array metadata (`2192-2218`) *(§1.2, §2.1)*.
+- [ ] [`background.tex:2240, 2248, 2262`](../latex/chapters/background.tex#L2240): Fix typo `to miss on opportunities` $\to$ `to miss opportunities` (`2240`) and trim `"in order to"` (`2248, 2262`) *(§5.1, §5.3)*.
+- [ ] [`background.tex:2401-2402, 2439, 2450, 2462, 2468-2469`](../latex/chapters/background.tex#L2401-L2402): Add `()` to zero-arg `goto` (`2401-2402, 2468-2469`), change bare `...` inside SML `minted` to `(* ... *)` (`2439, 2450`), and ensure `fig:ssa_grammar` covers nullary constructors `xEnv_add | xEnv_sub` (`2462`) *(§2.1, §2.2, §2.3)*.
+- [ ] [`background.tex:2492-2556`](../latex/chapters/background.tex#L2492-L2556) (Fig. 2.27): Clarify Fig. 2.27 is a naive/unflattened conceptual layout (MLton's `Flatten` + `PackedRepresentation` inline payloads into a single object with tag bits in `GC_header`, not double-boxed `void* payload`); change `float` to SSA `real` (`2510`); align `Bar of int * int` (`2509`) with `fig:ssa_grammar`; fix `i.e. ` (`2501`) *(§1.2, §2.1, §5.2)*.
+- [ ] [`background.tex:2570-2578`](../latex/chapters/background.tex#L2570-L2578): Clarify `ClosureConvert` always emits a `datatype`, and `SimplifyTypes` later unwraps single-constructor datatypes into tuples *except* when capturing `array`/`vector` (`containsArrayOrVector`) *(§1.2)*.
+- [ ] [`background.tex:2610, 2617, 2642, 2667, 2673, 2678`](../latex/chapters/background.tex#L2610-L2678): Trim 5 occurrences of `"in order to"` and throat-clearing hedge (`2673`) in closing 70 lines *(§5.1)*.
+
+### Chapter 3: `CallFlatten` ([`latex/chapters/preflatten.tex`](../latex/chapters/preflatten.tex))
+- [ ] [`preflatten.tex:16`](../latex/chapters/preflatten.tex#L16): Trim `"in order to"` *(§5.1)*.
+- [ ] [`preflatten.tex:93, 158, 282`](../latex/chapters/preflatten.tex#L93) (Figs. 3.1b, 3.2b, 3.3b): Align synthetic pack placement (`bb0` vs. dedicated `bbBind` and dead caller pack) with Figs. 3.5a, 3.8b, 3.11, 3.12b *(§2.2)*.
+- [ ] [`preflatten.tex:147, 152`](../latex/chapters/preflatten.tex#L147): Replace LaTeX quotes ``# Cannot ``push down'' pack`` inside `minted` with `# Cannot "push down" pack` *(§2.2, §5.3)*.
+- [ ] [`preflatten.tex:206`](../latex/chapters/preflatten.tex#L206): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.
+- [ ] [`preflatten.tex:282, 285`](../latex/chapters/preflatten.tex#L282) (`fig:con_preflatten_high_level`b): Fix SSA single-assignment violation (`t: a * b` bound in `bb0` and rebound in `block bb1`) *(§2.2)*.
+- [ ] [`preflatten.tex:299-420`](../latex/chapters/preflatten.tex#L299-L420): Rename local cleanup pass from `Simplify` to `Shrink` (noting `Shrink` handles both `tuple`/`select` and same-function `con`/`case`, whereas `KnownCase` runs *before* `preFlattenBefore`), and resolve Fig. 3.5's internal caption mismatch (`374, 396` `"KnownCase"` vs. `416` `"Simplify"`) *(§1.2)*.
+- [ ] [`preflatten.tex:321, 323`](../latex/chapters/preflatten.tex#L321): Insert missing words: `notice that [the] \texttt{tuple}-flattening transformation ... that the \texttt{ConApp}-flattening [transformation] relies` *(§5.3)*.
+- [ ] [`preflatten.tex:378, 381, 388`](../latex/chapters/preflatten.tex#L378) & [`400, 407`](../latex/chapters/preflatten.tex#L400) (`fig:preflatten_con_knowncase`a/b): Fix SSA single-assignment violations (`t: a * b` bound 3 times in (a) and 2 times in (b)) *(§2.2)*.
+- [ ] [`preflatten.tex:435, 442, 458, 465`](../latex/chapters/preflatten.tex#L435) (`fig:con_preflatten_before_after`a/b): Fix SSA single-assignment violations (`t` in (a) and `x0, x1` in (b) rebound in `block bb1`) *(§2.2)*.
+- [ ] [`preflatten.tex:470`](../latex/chapters/preflatten.tex#L470) (`fig:con_preflatten_before_after` caption): Change `\texttt{datatype}-\texttt{CallFlatten}` to `\texttt{ConApp}-\texttt{CallFlatten}.` (naming drift + missing period) *(§4.4, §5.2, §5.3)*.
+- [ ] [`preflatten.tex:481-485, 488`](../latex/chapters/preflatten.tex#L481-L485): Fix binary-size bound claim (`logic` is included in the geomean, which reaches `+10.17%` under `-chunkify one`, and `mlyacc` `+17.2%` / `raytrace` `+12.7%` also exceed `10%`), and trim `"in order to"` (`488`) *(§1.1, §5.1)*.
+- [ ] [`preflatten.tex:504-661`](../latex/chapters/preflatten.tex#L504-L661) (Figs. 3.7–3.9, `fib_pair`): Fix `fib_pair` so `bb1` returns `x1` (`int`) rather than `xs` — otherwise `xs` escapes and MLton allocates `tuple(x1_flat, x2_flat)` on every recursive call (also check `prim` calls at `523, 567, 617`) *(§2.1, §2.2)*.
+- [ ] [`preflatten.tex:545`](../latex/chapters/preflatten.tex#L545) (`fig:good_flat_rec_func` caption): Fix typo `tail-recurisve` $\to$ `tail-recursive.` (plus missing period) *(§4.4, §5.3)*.
+- [ ] [`preflatten.tex:629`](../latex/chapters/preflatten.tex#L629) (Fig. 3.8): Add `[Short title]` for LOF (`33w` caption) *(§4.4)*.
+- [ ] [`preflatten.tex:667`](../latex/chapters/preflatten.tex#L667): Trim `"in order to"` *(§5.1)*.
+- [ ] [`preflatten.tex:769`](../latex/chapters/preflatten.tex#L769) (`fig:preflatten_analysis_overview`): Rename `c: c` so variable and type names differ *(§2.2)*.
+- [ ] [`preflatten.tex:778, 784`](../latex/chapters/preflatten.tex#L778): Cut throat-clearing hedge (`778`) and fix `i.e. ` spacing (`784`) *(§5.1, §5.2)*.
+- [ ] [`preflatten.tex:800`](../latex/chapters/preflatten.tex#L800): Change `\cref{sec:background_sml_ssa}` to `\cref{sec:background_ssa_c}` (§2.1.3, where MLton's explicit runtime stack is actually discussed) *(§4.1)*.
+- [ ] [`preflatten.tex:805-809, 850-852`](../latex/chapters/preflatten.tex#L805-L809): Qualify claim that *all* `datatype` constructors prior to `Flatten` carry a single `tuple` argument (nullary `NONE` and unary scalar `SOME of char` do not); also fix `i.e. ` (`807, 870`), `"in order to"` (`811, 816, 868`), and hedge (`864`) *(§2.4, §5.1, §5.2)*.
+- [ ] [`preflatten.tex:903`](../latex/chapters/preflatten.tex#L903) (Fig. 3.10): Add `[Short title]` for LOF (`32w` caption) *(§4.4)*.
+- [ ] [`preflatten.tex:907-1006`](../latex/chapters/preflatten.tex#L907-L1006) (Fig. 3.11 formal `CallFlatten` rewrite system): Fix 2-hop call-chain bug & call-label collision (`935, 995-1001`), iteration-limit base case returning untransformed bodies / dropping $P$ (`935, 1000`), restrict `tuple(...)` on `916` to $n \ge 2$, account for top-level globals $s^*$ (`916-917`) and multi-return functions (`930`), align `C_j of \tau_1, ..., \tau_k` (`940`) with `fig:ssa_grammar`, and fix `i.e. ` (`922`) *(§2.1, §2.4, §5.2)*.
+- [ ] [`preflatten.tex:1038-1039`](../latex/chapters/preflatten.tex#L1038): Trim `"in order to"` (`1038`) and fix `i.e. ` spacing (`1039`) *(§5.1, §5.2)*.
+- [ ] [`preflatten.tex:1092, 1108`](../latex/chapters/preflatten.tex#L1092): Fix invalid `_: unit = call bb1 f(y)` / `f_flat(a, b)` *(§2.2)*.
+- [ ] [`preflatten.tex:1174`](../latex/chapters/preflatten.tex#L1174) (Fig. 3.12): Add `[Short title]` for LOF (`34w` caption) *(§4.4)*.
+
+### Chapter 4: `ShallowFlatten` ([`latex/chapters/shallowflatten.tex`](../latex/chapters/shallowflatten.tex))
+- [ ] [`shallowflatten.tex:16-17`](../latex/chapters/shallowflatten.tex#L16-L17): Verify `"section 2.2.2"` updates to `2.2.3` (`DeepFlatten`) once `background.tex:1806` is fixed *(§4.1)*.
+- [ ] [`shallowflatten.tex:397, 428, 439`](../latex/chapters/shallowflatten.tex#L397): Trim `"in order to"` (`397`) and fix `i.e. ` / `e.g. ` spacing (`428, 439`) *(§5.1, §5.2)*.
+- [ ] [`shallowflatten.tex:454`](../latex/chapters/shallowflatten.tex#L454): Replace archaic/hedged `"consists, broadly, in"` with `"consists of"` / `"rewrites ..."` *(§5.1, §5.3)*.
+- [ ] [`shallowflatten.tex:526, 529, 594, 596`](../latex/chapters/shallowflatten.tex#L526) (Figs. 4.3 & 4.4): Expand compound infix `i * 2 + 1` inside `prim Array_sub`/`Array_update` into atomic SSA operands *(§2.2)*.
+- [ ] [`shallowflatten.tex:728-729, 735, 738`](../latex/chapters/shallowflatten.tex#L728) (`fig:shallow_needs_repeated`b): Fix SSA single-assignment violation (`arr_ab` and `arr_c` each bound twice in the same block) *(§2.2)*.
+- [ ] [`shallowflatten.tex:757-761, 766, 769-771`](../latex/chapters/shallowflatten.tex#L757) (`fig:shallow_needs_repeated`c): Fix SSA single-assignment violation (`arr_a`, `arr_b`, `arr_ab`, and `arr_c` each bound twice in the same block) *(§2.2)*.
+- [ ] [`shallowflatten.tex:828-839`](../latex/chapters/shallowflatten.tex#L828-L835): Deduplicate `"preserve semantic equivalence"` / `"semantic equivalence is preserved"` (`828-835`) and trim `"in order to"` (`839`) *(§5.1)*.
+- [ ] [`shallowflatten.tex:932, 956, 963`](../latex/chapters/shallowflatten.tex#L932): Trim `"in order to"` (`932, 956`) and fix `i.e. ` spacing (`963`) *(§5.1, §5.2)*.
+- [ ] [`shallowflatten.tex:980-991`](../latex/chapters/shallowflatten.tex#L980-L991): Add $n \ge 2$ side condition to $w_t^{\Phi_{\text{SoA}}}$ and $w_t^{\Phi_{\text{AoS}}}$ (and `k >= 2` in Fig. 4.8) so 1-tuples / scalars do not match *(§2.4)*.
+- [ ] [`shallowflatten.tex:1013-1016, 1065-1068, 1184-1186`](../latex/chapters/shallowflatten.tex#L1013-L1016): Reconcile idealized compile-time error rule with `shallow-flatten.fun` prototype (crashes with `Option.valOf NONE` on 5 container prims and hits `_ => default ()` on `MLton_eq`/`MLton_size`/`Weak_*`); also trim `"in order to"` (`1020`) *(§1.2, §5.1)*.
+- [ ] [`shallowflatten.tex:1050`](../latex/chapters/shallowflatten.tex#L1050): Align `datatype-def` single-arg `C_i of \tau_i` with multi-arg flattened constructors and `fig:ssa_grammar` *(§2.1)*.
+- [ ] [`shallowflatten.tex:1065-1079`](../latex/chapters/shallowflatten.tex#L1065-L1079) (Fig. 4.7): Close `otherwise` loophole for unlisted primitives mentioning container types in `v_i` or `targs` $\tau_2$, and align `(x:\tau | _)` binder (`1072`) with Fig. 4.9 *(§2.4)*.
+- [ ] [`shallowflatten.tex:1089-1091`](../latex/chapters/shallowflatten.tex#L1089-L1091): Replace `"consists in rewriting ... and in inserting"` with `"consists of rewriting ... and inserting"` *(§5.1, §5.3)*.
+- [ ] [`shallowflatten.tex:1105-1165`](../latex/chapters/shallowflatten.tex#L1105-L1165) (Fig. 4.9): Match `(x:\tau | _)` binders with Fig. 4.7, update/qualify 32-bit `Word32_mul`/`Word32_add` vs. 64-bit unsigned `WordU64_mul`/`Word64_add` (`1130-1165`), and check `prim` calls (`1132-1161`) *(§1.2, §2.1, §2.4)*.
+- [ ] [`shallowflatten.tex:1175`](../latex/chapters/shallowflatten.tex#L1175) (Fig. 4.9 caption): Add `[Short title]` for LOF so inline math definitions of `idx_j` / `arr_j` are not dumped into the List of Figures *(§4.4)*.
+- [ ] [`shallowflatten.tex:1188`](../latex/chapters/shallowflatten.tex#L1188): Trim `"in order to"` *(§5.1)*.
+- [ ] [`shallowflatten.tex:1269-1271`](../latex/chapters/shallowflatten.tex#L1269-L1271): Fix CAS fallback — `"spuriously return false"` livelocks lock-free retry loops, and MPL's `Prim.Array_cas` returns the old witness element `'a`, not `bool` *(§2.4)*.
+- [ ] [`shallowflatten.tex:1277, 1280`](../latex/chapters/shallowflatten.tex#L1277-L1280): Trim 2 occurrences of `"in order to"` in 4 lines *(§5.1)*.
+- [ ] [`shallowflatten.tex:1283-1288`](../latex/chapters/shallowflatten.tex#L1283-L1288): Fix factual error on `\citet{jep401-valhalla}` (`[11]`) — JEP 401 redefines `==` as substitutability and supports atomic CAS within hardware width (it forbids `synchronized` / `WeakReference`); also fix `i.e. ` (`1283`) *(§3.1, §5.2)*.
+- [ ] [`shallowflatten.tex:1295`](../latex/chapters/shallowflatten.tex#L1295): Fix `\citet{sml-def} defines` $\to$ `\citet{sml-def} define` *(§3.2, §5.3)*.
+- [ ] [`shallowflatten.tex:1300-1303`](../latex/chapters/shallowflatten.tex#L1300-L1303): Fix `MLton_eq` `andalso` expansion (not a single SSA statement — use `case` / `Word_andb` or compare `select(a, 0)` vs. `select(b, 0)` for SoA arrays); optionally note `ArraySlice.copy` overlap and `WordU64_mul(len, k)` overflow in §4.3 *(§2.4)*.
+- [ ] [`shallowflatten.tex:1402`](../latex/chapters/shallowflatten.tex#L1402) (`fig:push_pop_ref`b): Fix comment `# Construct ref; store into 'a'` $\to$ `'aa'` *(§2.2, §5.3)*.
+
+### Chapter 5: Evaluation ([`latex/chapters/evaluation.tex`](../latex/chapters/evaluation.tex))
+- [ ] **Chapter-wide sweeps in `evaluation.tex`:**
+  - Define `"$<0\%$ improvement / $>0\%$ regression"` once in §5.1 and remove the verbatim boilerplate repeated across 19 captions (`lines 192, 234, 310, 326, 375, 623, 691, 709, 774, 886, 910, 969, 1037, 1053, 1791, 1848, 1889, 1907, 2127`) *(§4.4)*.
+  - Fold the 8 copy-pasted 4-line figure-pointer paragraphs (`lines 288-297, 668-677, 751-760, 946-955, 1015-1024, 1826-1831, 1867-1876, 2116-2121`) parenthetically into each subsection's opening analytical sentence *(§5.1)*.
+- [ ] [`evaluation.tex:13`](../latex/chapters/evaluation.tex#L13): Fix `\citet` grammar: `as part of \citet{mpl-bench}` $\to$ `"as part of Westrick [3]"` *(§3.2)*.
+- [ ] [`evaluation.tex:27`](../latex/chapters/evaluation.tex#L27): Fix punctuation typo: `improvements (speedups); while positive values` $\to$ `, while` *(§5.3)*.
+- [ ] [`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40): Change `(Icelake)` to `(Ice Lake)` to match `line 117` *(§5.2, §5.3)*.
+- [ ] [`evaluation.tex:54`](../latex/chapters/evaluation.tex#L54): Fix `\citet` grammar: `As argued in \citet{bootstrap-paper}` $\to$ `by` *(§3.2)*.
+- [ ] [`evaluation.tex:92-93`](../latex/chapters/evaluation.tex#L92) (Fig. 5.1, `example_scatter_trials.pdf`): Add missing trailing period on caption (`92`) and plot warmup trials sequentially before timed trials instead of overlaid at `x = 0` (`93`) *(§4.2, §4.4)*.
+- [ ] [`evaluation.tex:120`](../latex/chapters/evaluation.tex#L120): Trim `"in order to"` *(§5.1)*.
+- [ ] [`evaluation.tex:137-138`](../latex/chapters/evaluation.tex#L137-L138): Reword `sync_gc` flags — `max-cc-depth 0 min-collection-depth 1` disables concurrent GC and enables root-depth local collection for pre-trial `MLton.GC.collect ()`, not *"GC otherwise disabled"* *(§1.2)*.
+- [ ] [`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156): Fix naming drift `\texttt{con}-\texttt{CallFlatten}` $\to$ `\texttt{ConApp}-\texttt{CallFlatten}` *(§5.2, §5.3)*.
+- [ ] [`evaluation.tex:192, 234`](../latex/chapters/evaluation.tex#L192) (Tables 5.2 & 5.3): Trim duplicated 59-word methodological caption already stated in §5.2 *(§4.4)*.
+- [ ] [`evaluation.tex:222`](../latex/chapters/evaluation.tex#L222) (Table 5.2, 128c `linearrec`): Align bootstrap CI (`[-24.5%, +208.3%]`) with Fig. 5.12 and Fig. A.15 via deterministic seeding *(§4.2)*.
+- [ ] [`evaluation.tex:304, 307, 320, 323`](../latex/chapters/evaluation.tex#L304): Add missing trailing periods on subcaptions *(§4.4)*.
+- [ ] [`evaluation.tex:329-332, 360`](../latex/chapters/evaluation.tex#L329): Fix `"no more than 5%"` binary-size/compile-time bound for `tuple`-`CallFlatten` (`delaunay` reaches `+7.1%` default / `+6.84%` `-chunkify one`; `nearest-nbrs` `+5.43%`; `model-elimination` `+5.42%`), and cut hedges (`329, 360`) *(§1.1, §5.1)*.
+- [ ] [`evaluation.tex:353`](../latex/chapters/evaluation.tex#L353) (Fig. 5.4, `reverb_tuple_scatter.pdf`): Plot warmup trials sequentially before timed trials instead of overlaid at `x = 0` *(§4.2)*.
+- [ ] [`evaluation.tex:390-402`](../latex/chapters/evaluation.tex#L390-L402) (`fig:compare_delaunay_parfor`): Fix ill-typed SML — append `; ()` after `par (left, right)` so the `else` branch has type `unit` *(§2.3)*.
+- [ ] [`evaluation.tex:462-560, 608`](../latex/chapters/evaluation.tex#L462-L560) (Tables 5.4 & 5.5 — `delaunay` & `bfs`): Fix spliced Sep 2026 (`-dd`) + Nov 22 (`*_topdown.txt`) `perf` rows (use unmultiplexed `Instructions`/`IPC` and update `13%` $\to$ `4.3%` in prose at `511-514, 608`), fix double-rounded `IPC` $\Delta\%$ (`541`), add missing trailing periods on captions (`466, 535`), and cut hedge (`489`) *(§1.3, §4.4, §5.1)*.
+- [ ] [`evaluation.tex:565, 581`](../latex/chapters/evaluation.tex#L565): Trim `"in order to"` *(§5.1)*.
+- [ ] [`evaluation.tex:582-587`](../latex/chapters/evaluation.tex#L582-L587): Rename `pre-flatten-post-steps` (`baseline_fixup`) pass from `Simplify` to `Shrink` *(§1.2)*.
+- [ ] [`evaluation.tex:685, 688, 703, 706`](../latex/chapters/evaluation.tex#L685): Add missing trailing periods on subcaptions *(§4.4)*.
+- [ ] [`evaluation.tex:875, 879, 883`](../latex/chapters/evaluation.tex#L875) (Fig. 5.10, `con_controls_mlton_run_vert.pdf`): Exclude missing `lexgen` runtime or annotate `(N/A)` instead of an empty `0%`-looking bar slot (`875`), and add missing trailing periods on subcaptions (`879, 883`) *(§4.2, §4.4)*.
+- [ ] [`evaluation.tex:911`](../latex/chapters/evaluation.tex#L911): Change hardcoded `(\cref{fig:con_chunkify_one_outliers}b)` to `panel (b) of \cref{fig:con_chunkify_one_outliers}` (and verify seeded CI matches Table 5.2) *(§4.1, §4.2)*.
+- [ ] [`evaluation.tex:917-918`](../latex/chapters/evaluation.tex#L917-L918): Fix wrong forward reference `"in the following section"` $\to$ `\cref{subsec:quickhull_vs_linearrec}` (§5.5.2) *(§4.1)*.
+- [ ] [`evaluation.tex:985-989`](../latex/chapters/evaluation.tex#L985-L989): Fix `Overfull \hbox` (`11.57pt` on `\texttt{ConApp}-\texttt{CallFlatten}`) *(§4.3)*.
+- [ ] [`evaluation.tex:1031, 1034, 1047, 1050`](../latex/chapters/evaluation.tex#L1031): Add missing trailing periods on subcaptions *(§4.4)*.
+- [ ] [`evaluation.tex:1057-1059, 1081`](../latex/chapters/evaluation.tex#L1057-L1081): Fix typo `optimizes-away` $\to$ `optimizes away` (`1057`) and replace text-mode hyphens `-11.4\%`, `-0.3\%`, `-12.5\%`, `-3.5\%` with math-mode minus (`1058-1059, 1081`) *(§5.2, §5.3)*.
+- [ ] [`evaluation.tex:1091`](../latex/chapters/evaluation.tex#L1091): Fix `\citet` grammar: `in \citet{entangled-gc}` $\to$ `by` *(§3.2)*.
+- [ ] [`evaluation.tex:1196-1200`](../latex/chapters/evaluation.tex#L1196-L1200): Correct false claim that `quickhull` allocates only 1-D `int` arrays in the timed region (`MkPurishSplit.sml`/`OldDelayedSeq.sml` dynamically allocate two `(int * int) array`s in `Seq.scan` at every recursive `parSplit`, which `ShallowFlatten` flattens) *(§1.2)*.
+- [ ] [`evaluation.tex:1256, 1292, 1310, 1314`](../latex/chapters/evaluation.tex#L1292) (`fig:linearrec_before_after`): Fix SML bugs — bind `n` in `linearRecFlat` (`1314`), fix scan identity `0.0` $\to$ `(1.0, 0.0)` (`1292`), and replace bare `...` with `(* ... *)` (`1256, 1310`) *(§2.3)*.
+- [ ] [`evaluation.tex:1319`](../latex/chapters/evaluation.tex#L1319) (`fig:linearrec_before_after` caption): Trim verbose 60-word caption repeating `lines 1323-1331` *(§4.4)*.
+- [ ] [`evaluation.tex:1334`](../latex/chapters/evaluation.tex#L1334): Replace informal `confirm/deny` with `confirm or refute` / `evaluate` *(§5.1, §5.3)*.
+- [ ] [`evaluation.tex:1344-1415`](../latex/chapters/evaluation.tex#L1344-L1415) (Tables 5.6 & 5.7 — `quickhull` & `linearrec`): Fix spliced Sep 2026 + Nov 22 `perf` rows (`quickhull` 1c `+1.26%` vs. `-1.20%` IPC; `linearrec` 160c `+2.50%` vs. `+10.63%` IPC), fix double-rounded `IPC` $\Delta\%$ (`1352, 1398`), and add missing trailing periods on captions (`1347, 1392`) *(§1.3, §4.4)*.
+- [ ] [`evaluation.tex:1416-1418`](../latex/chapters/evaluation.tex#L1416-L1418): Replace text-mode hyphens (`-54\%`, `-46\%`, `-59\%`) with math-mode minus *(§5.2)*.
+- [ ] [`evaluation.tex:1464-1474`](../latex/chapters/evaluation.tex#L1464-L1474): Vary `"impacted"` / `"impact"` repeated 4 times in 10 lines *(§5.1)*.
+- [ ] [`evaluation.tex:1483-1490`](../latex/chapters/evaluation.tex#L1483-L1490) & [`1607-1749`](../latex/chapters/evaluation.tex#L1607-L1749): Resolve contradiction between critical-path prose (`1484-1489`) and 0-idled leaf-pause math (`1616-1617, 1724, 1747`; $P=8$ vs. $P=160$), reframe pause arrival (`1608`) as uniform per unit of allocation/work rather than wall-clock time, and fix `i.e. ` (`1487`) *(§1.4, §5.2)*.
+- [ ] [`evaluation.tex:1510`](../latex/chapters/evaluation.tex#L1510) (Fig. 5.19, `aos_scatter_plot.pdf`): Plot warmup trials sequentially before timed trials instead of overlaid at `x = 0` *(§4.2)*.
+- [ ] [`evaluation.tex:1525, 1546`](../latex/chapters/evaluation.tex#L1525): Trim `"in order to"` *(§5.1)*.
+- [ ] [`evaluation.tex:1747`](../latex/chapters/evaluation.tex#L1747) (`fig:work_prob_tree` caption): Trim 111-word caption (duplicates `lines 1619-1627` verbatim) to ~25 words and add missing trailing period *(§4.4)*.
+- [ ] [`evaluation.tex:1756, 1762`](../latex/chapters/evaluation.tex#L1756-L1762): Trim `"in order to"` *(§5.1)*.
+- [ ] [`evaluation.tex:1782-1783`](../latex/chapters/evaluation.tex#L1782-L1783): Qualify `"monotonically with core count"` as `"nearly monotonically"` (matching `2133-2135`) *(§1.1)*.
+- [ ] [`evaluation.tex:1804-1806`](../latex/chapters/evaluation.tex#L1804): Fix `"49.3% full-suite geomean speedup"` (`11/34` impacted-benchmark geomean; `-49.3%` latency is $1.97\times$ speedup) and cut hedge (`1806`) *(§1.1, §5.1)*.
+- [ ] [`evaluation.tex:1883, 1886, 1901, 1904`](../latex/chapters/evaluation.tex#L1883): Add missing trailing periods on subcaptions *(§4.4)*.
+- [ ] [`evaluation.tex:1975-2085`](../latex/chapters/evaluation.tex#L1975-L2085) (Tables 5.8 & 5.9 — MLton `linearrec` & `delaunay`): Fix spliced Sep 2026 + Nov 22 `perf` rows, fix double-rounded `IPC` $\Delta\%$ (`1983, 2067`), and add missing trailing periods on captions (`1978, 2062`) *(§1.3, §4.4)*.
+- [ ] [`evaluation.tex:2093`](../latex/chapters/evaluation.tex#L2093): Trim `"in order to"` *(§5.1)*.
+- [ ] [`evaluation.tex:2132`](../latex/chapters/evaluation.tex#L2132): Change `"suite-wide geomean improvement of -48.1%"` to impacted-benchmark geomean (`11/34`) *(§1.1)*.
+- [ ] [`evaluation.tex:2149-2388`](../latex/chapters/evaluation.tex#L2149-L2388) (`-O1`/`-O2` block-order noise): Change `"CPU time"` / `"latency"` to CPU cycles (`perf` `median_cycles`) across prose (`2149, 2199-2201, 2347-2350`) and captions (`2217, 2223, 2379, 2385`) *(§1.4)*.
+- [ ] [`evaluation.tex:2151-2158`](../latex/chapters/evaluation.tex#L2151-L2158): Rewrite 82-word run-on — fix duplicated `"demonstrate that experiments"`, scrambled `"any performance observed changes"`, false `"reversed pre-order"` (forward DFS pre-order), and overstated `"roughly a factor of 2"` (`~1.5x`) *(§1.2, §1.4, §5.1, §5.3)*.
+- [ ] [`evaluation.tex:2171, 2245`](../latex/chapters/evaluation.tex#L2171): Trim `"in order to"` *(§5.1)*.
+- [ ] [`evaluation.tex:2217, 2223, 2379, 2385`](../latex/chapters/evaluation.tex#L2217): Add `[Short title]` to all four `-O1`/`-O2` shuffle captions (`32–45w`) and add missing trailing periods on `2223, 2385` *(§4.4)*.
+- [ ] [`evaluation.tex:2267-2288`](../latex/chapters/evaluation.tex#L2267-L2288): Correct `"reversed pre-order"` to forward DFS pre-order (`List.rev (!dfsBlocks)` in `c-codegen.fun:1735`) and note `Chunkify` runs on `RSSA` *before* `genFunc` *(§1.2)*.
+- [ ] [`evaluation.tex:2310-2339`](../latex/chapters/evaluation.tex#L2310-L2339) (`fig:fallthrough_opt_example`): Fix SSA single-assignment violations (`acc, i` rebound in `loop_head` at `2310/2317, 2329/2339`), rename primed `acc'`, `i'` (`2311-2315, 2330-2334`) to `acc_next`, `i_next` to fix Pygments highlighting, and check `prim` calls (`2311-2333`) *(§2.1, §2.2)*.
+- [ ] [`evaluation.tex:2343`](../latex/chapters/evaluation.tex#L2343) (`fig:fallthrough_opt_example` caption): Trim verbose 54-word caption (repeats `2289-2298`) and add `[Short title]` for LOF *(§4.4)*.
+- [ ] [`evaluation.tex:2365`](../latex/chapters/evaluation.tex#L2365): Trim `"in order to"` *(§5.1)*.
+
+### Chapter 6: Related Work ([`latex/chapters/related_work.tex`](../latex/chapters/related_work.tex))
+- [ ] [`related_work.tex:16-19`](../latex/chapters/related_work.tex#L16-L19): Correct `\citet{mlton-closure-paper}` (`[16]`) — defunctionalization leaves no indirect function pointers (singleton sets are direct calls; multi-target sites call a direct dispatch function) *(§3.1)*.
+- [ ] [`related_work.tex:22`](../latex/chapters/related_work.tex#L22): Tighten `"solves an analogous problem to the problem of the \texttt{tuple}-\texttt{CallFlatten} transformation"` *(§5.1)*.
+- [ ] [`related_work.tex:23, 29`](../latex/chapters/related_work.tex#L23): Correct `\citet{higher-order-flattening}` (`[17]`) — direct-style typed $\lambda$-calculus, not `"a CPS IR"` *(§3.1)*.
+- [ ] [`related_work.tex:24`](../latex/chapters/related_work.tex#L24): Fix `\citet` grammar: `MLton's \citet{flat-paper}` $\to$ `MLton's \texttt{Flatten} pass \citep{flat-paper}` *(§3.2, §5.3)*.
+- [ ] [`related_work.tex:35-39`](../latex/chapters/related_work.tex#L35-L38): Correct `\citet{closure-sharing-paper}` (`[19]`) — Vassena also spreads shared closure variables into registers (`closure spreading`), not `"solely on reducing indirections"`; cut hedge (`39`) *(§3.1, §5.1)*.
+- [ ] [`related_work.tex:54-60`](../latex/chapters/related_work.tex#L54-L60): Fix inverted GHC strictness-analysis semantics in `\citet{haskell-fc-unbox}` (`[21]`) — proves callee strictness ($f(\bot)=\bot$), not caller argument termination *(§3.1)*.
+- [ ] [`related_work.tex:62, 69`](../latex/chapters/related_work.tex#L62): Trim `"in order to"` (`62`) and fix `i.e. ` / `e.g. ` spacing (`62, 69`) *(§5.1, §5.2)*.
+- [ ] [`related_work.tex:71-75`](../latex/chapters/related_work.tex#L71-L75): Fix pronoun clash on `\citet{haskell-callspec} ... its ... they` (`71-73`), and qualify claim on `SpecConstr` (`[22]`, `74-75`) — it *does* match syntactic lambdas (§6), just not arbitrary heap closures unified via dataflow *(§3.1, §3.2, §5.3)*.
+- [ ] [`related_work.tex:82, 98`](../latex/chapters/related_work.tex#L82): Cut hedge (`82`) and fix `i.e. ` / `e.g. ` spacing (`98`) *(§5.1, §5.2)*.
+- [ ] [`related_work.tex:104-111`](../latex/chapters/related_work.tex#L104-L111): Fix `Overfull \hbox` (`14.77pt` on `\texttt{CallFlatten}`) *(§4.3)*.
+- [ ] [`related_work.tex:118-120`](../latex/chapters/related_work.tex#L118-L120): Correct `\citet{bbv-paper}` (`[27]`) — Melançon et al. (ECOOP '24) is purely **intraprocedural** BBV (interprocedural BBV is Chevalier-Boisvert & Feeley, ECOOP '16) *(§3.1)*.
+- [ ] [`related_work.tex:130, 139, 153, 161, 165, 179`](../latex/chapters/related_work.tex#L130-L179): Trim 6 occurrences of `"in order to"` (and fix `i.e. ` at `149`) *(§5.1, §5.2)*.
+- [ ] [`related_work.tex:135-139`](../latex/chapters/related_work.tex#L135-L139): Qualify `\citet{amd64-abi}` (`[7]`) — C/C++ compilers must preserve signatures only for *external-linkage* ABI functions (`-fipa-sra` / `ArgumentPromotion` rewrite internal/`static`/LTO signatures) *(§3.1)*.
+- [ ] [`related_work.tex:200-205`](../latex/chapters/related_work.tex#L200-L205): Fix 3 factual errors on Futhark (`[32]`) & `\citet{mpl-sched-paper}` (`[33]`) — Futhark incremental flattening is nested parallel *kernel* flattening (not AoS/SoA layout, which is unconditional SoA), relies on **runtime** threshold predicates (not purely compile-time heuristics), and `[33]` targets multicore CPUs only (no `"GPU SMs"`) *(§3.1)*.
+- [ ] [`related_work.tex:218-224`](../latex/chapters/related_work.tex#L218): Fix `i.e. ` / `e.g. ` spacing (`218, 224`) and cut hedge (`219`) *(§5.1, §5.2)*.
+- [ ] [`related_work.tex:232-239`](../latex/chapters/related_work.tex#L232): Tighten `"tackles an analogous problem to the problem of..."` (`232`), trim `"in order to"` (`233, 239`), and fix naming drift `\texttt{SoA}-\texttt{ShallowFlatten}` $\to$ `SoA-\texttt{ShallowFlatten}` (`237`) *(§5.1, §5.2, §5.3)*.
+- [ ] [`related_work.tex:242-245`](../latex/chapters/related_work.tex#L242-L245): Fix NESL chronology in `\citet{nesl-book}` (`[39]`) — 1990 book predates NESL (refer to Blelloch's scan-vector model or cite 1994/1996 NESL paper) *(§3.1)*.
+- [ ] [`related_work.tex:252-254`](../latex/chapters/related_work.tex#L252-L254): Qualify `\citet{intel-simd-journal}` (`[41]`) — popularized AoS/SoA alongside Pentium III's SSE launch, did not `"coin"` AoS/SoA or `"introduce SSE"` *(§3.1)*.
+
+### Chapter 7: Conclusion ([`latex/chapters/conclusion.tex`](../latex/chapters/conclusion.tex))
+- [ ] [`conclusion.tex:13-14`](../latex/chapters/conclusion.tex#L13-L14): Qualify `"monotonically with core count"` as `"nearly monotonically"` (matching `evaluation.tex:2133-2135`) *(§1.1)*.
+- [ ] [`conclusion.tex:34`](../latex/chapters/conclusion.tex#L34): Trim `"in order to"` *(§5.1)*.
+
+### Appendix A: Detailed Evaluation Results ([`latex/chapters/appendix_evaluation.tex`](../latex/chapters/appendix_evaluation.tex))
+- [ ] **Appendix-wide sweep:** Define `"$<0\%$ improvement / $>0\%$ regression"` once at the top of Appendix A and remove the boilerplate repeated across 21 captions (`lines 25, 58, 92, 111, 148, 178, 213, 250, 281, 316, 336, 376, 405, 439, 467, 495, 521, 540`) *(§4.4)*.
+- [ ] [`appendix_evaluation.tex:106`](../latex/chapters/appendix_evaluation.tex#L106) (Fig. A.13, `con_chunkify_one_mlton_shared.pdf`): Exclude missing `lexgen` runtime or annotate `(N/A)` instead of a blank `0%`-looking bar slot *(§4.2)*.
+- [ ] [`appendix_evaluation.tex:120`](../latex/chapters/appendix_evaluation.tex#L120) (Fig. A.15, `con_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf`): Align 128c `linearrec` CI (`+209%`) with Table 5.2 and Fig. 5.12 via deterministic seeding *(§4.2)*.
+- [ ] [`appendix_evaluation.tex:444`](../latex/chapters/appendix_evaluation.tex#L444) (`A.3.3 -chunkify one Configuration`): Fix orphaned subsection heading sitting alone at the bottom of p. 124 while its figure floats to p. 125 *(§4.3)*.
+- [ ] [`appendix_evaluation.tex:486-542`](../latex/chapters/appendix_evaluation.tex#L486-L542) (Appendix A.4): Add a 1-sentence note explaining why `SoA -chunkify one` is omitted (redundant with AoS) *(§4.2)*.
+
+### Bibliography ([`latex/references.bib`](../latex/references.bib) & [`latex/solution.tex:126-128`](../latex/solution.tex#L126-L128))
+- [ ] [`solution.tex:126-128`](../latex/solution.tex#L126-L128): Restore URLs/arXiv IDs stripped by `url=false, eprint=false` on `[6]` (`deep-flat-email`, dangling `"Accessed: 2026-06-27"`), `[12]` (`bootstrap-paper`, missing `arXiv:2007.10899`), `[24]` (`flatbuffers`), and `[7]` (`amd64-abi`) *(§3.2)*.
+- [ ] [`references.bib:66`](../latex/references.bib#L66) (`flat-paper`, `[2]`): Fix unescaped `and` in `publisher = {Springer-Verlag, Berlin, Heidelberg and ACM}` (PADL '08 was solely `Springer-Verlag`, `LNCS 4902`) *(§3.2)*.
+- [ ] [`references.bib:137-140`](../latex/references.bib#L137-L140) (`sml-def`, `[10]`): Fix author order (`Milner, Tofte, Harper, and MacQueen`, not `Milner, Harper, MacQueen, Tofte`) and publisher location (`Cambridge, MA`, not `London, England`) *(§3.2)*.
+- [ ] [`references.bib:483-501`](../latex/references.bib#L483-L501) (`partial-escape-analysis`): Remove unused/uncited entry (`related_work.tex:133` cites `graal-pea`) *(§3.2)*.
+- [ ] [`references.bib:568-586`](../latex/references.bib#L568-L586) (`dataonly-paper`, `[30]`): Replace `SIGPLAN Notices` duplicate record with `@inproceedings` (`PPoPP '13`) *(§3.2)*.
+- [ ] [`references.bib:756-763`](../latex/references.bib#L756-L763) (`object-inlining`, `[37]`): Protect capitalization in venue title (`PLDI '00`) *(§3.2)*.
+- [ ] [`references.bib`](../latex/references.bib) (general cleanup): Add conference acronyms/LNCS volumes and remove redundant `Berlin, Heidelberg: Springer Berlin Heidelberg` on `[16]`, `[18]`, `[21]`; unify `Simon L. Peyton Jones` (`[21]`) vs. `Simon Peyton Jones` (`[22]`, `[40]`); add missing `pages` on `[4]`, `[8]`, `[15]`, `[23]`, `[35]`, `[36]`; fix 2 Biber non-integer `month` warnings (`mlton-proj`, `mpl-orig`); and check tiny `0.14pt` `Overfull \hbox` on `[34]` (`entangled-gc`) *(§3.2, §4.3)*.
