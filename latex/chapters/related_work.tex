@@ -54,25 +54,27 @@ context of an IR that is both higher-order and non-strict. Their solution is to
 rewrite a function with tuple arguments into a ``wrapper/worker'' pair, where
 the ``wrapper'' is an unpack sequence followed by a call to the ``worker'', and
 the ``worker'' is a re-pack sequence followed by the original function body.
-Their rewrite is conditional on a strictness analysis, which must prove that
-evaluating the tuple's producing thunk does not cause the program to diverge.
-The net effect of inlining the ``wrapper'' at a callsite preceded by a pack
-operation is identical to our \texttt{tuple}-\texttt{CallFlatten}; our approach
-differs in that we \textit{only} flatten at callsites containing pack
-operations, avoiding overhead for unflattenable callers (at the potential cost
-of code size: we may emit multiple specializations, but the rewrite of
-\citet{haskell-fc-unbox} is all-or-nothing).
+Their rewrite is conditional on a strictness analysis, which must prove that all
+paths in the callee evaluate the tuple argument (and so eager evaluation in the
+wrapper does not cause a terminating program to diverge). The net effect of
+inlining the ``wrapper'' at a callsite preceded by a pack operation is identical
+to our \texttt{tuple}-\texttt{CallFlatten}; our approach differs in that we
+\textit{only} flatten at callsites containing pack operations, avoiding overhead
+for unflattenable callers (at the potential cost of code size: we may emit
+multiple specializations, but the rewrite of \citet{haskell-fc-unbox} is
+all-or-nothing).
 
 \citet{haskell-callspec} presents a strategy for emitting specializations of
 functions when certain ``call patterns'' appear in the source program. In
 essence, a ``call pattern'' is a per-argument pattern-match for callsites where
 the tag of a \texttt{datatype} object is known statically; it is therefore
-closely related to the \texttt{ConApp}-\texttt{CallFlatten} transformation presented
-here. Since \citet{haskell-callspec} targets GHC, like \citet{haskell-fc-unbox},
-its optimizations are implemented for a lazy, higher-order polymorphic language
--- consequently, they choose different cost heuristics (e.g. only specializing
-recursive functions), and are unable to make specialization decisions on the
-basis of function-valued arguments (which we naturally subsume under
+closely related to the \texttt{ConApp}-\texttt{CallFlatten} transformation
+presented here. Since \citet{haskell-callspec} targets GHC, like
+\citet{haskell-fc-unbox}, these optimizations are implemented for a lazy,
+higher-order polymorphic language -- consequently, they use
+different cost heuristics (e.g. only specializing recursive functions), and are
+unable to make specialization decisions on the basis of closure environments for
+some function-valued arguments (which we naturally subsume under
 \texttt{datatype} constructor matching in the context of MLton's first-order
 IR).
 
@@ -101,10 +103,10 @@ representation of a particular type across the program, whereas we aim only to
 eliminate allocations of \texttt{datatype} objects around callsites, without
 changing their representations elsewhere.
 
-The work of \citet{double-steal-paper} is another contribution in the same line
-as our \texttt{ConApp}-\texttt{CallFlatten}, aiming to eliminate pointers
-introduced by ADTs in the source language. Their contribution focuses on a
-novel, lossless in-memory representation for the ADT object (in the style of
+\citet{double-steal-paper} makes another contribution in the same line as our
+\texttt{ConApp}-\texttt{CallFlatten}, aiming to eliminate pointers introduced by
+ADTs in the source language. Their contribution focuses on a novel, lossless
+in-memory representation for the ADT object (in the style of
 \citet{adt4hpc-paper}, though automatic rather than programmer-specified),
 whereas we leave allocated \texttt{datatype} objects unchanged, but attempt to
 elide allocations.
@@ -115,27 +117,25 @@ elide allocations.
 %% in-memory representation for the ADT rather than optimizing out the ADT metadata
 %% entirely.
 
-\citet{bbv-paper} apply similar techniques to our
-\texttt{ConApp}-\texttt{CallFlatten} (emitting specialized code based on
-callers) in the context of optimizing a dynamically typed language. Our work
-differs from theirs in that we specialize only on properties that we can
-guarantee from the type system, and so both our policy decisions and our
-implementation mechanism are greatly simplified (the latter relying entirely on
-standard, pre-existing optimization techniques to ``clean up'' in the
-specialized blocks).
+\citet{bbv-paper} explore a similar idea as the \texttt{CallFlatten} family --
+emitting specializations of basic blocks based on incoming control-flow paths,
+in the context of an optimizing compiler for a dynamically typed language. Our
+work differs from theirs in that ``basic block versioning'' is strictly an
+intraprocedural optimization, and in that we specialize only on the basis of
+properties that we can guarantee in our static type system.
 
 The equivalent transformation in C/C++ compilers like \texttt{clang} or
 \texttt{gcc} is referred to as ``scalar replacement of aggregates'' (SROA), as
 described by \citet{munchick-compiler-design}. Since these languages natively
 support ``unboxed'' \texttt{struct} value types, the goal in this context is to
 enable subsequent optimizations like constant or copy propagation, rather than
-to eliminate heap allocations. In order for the transformation to be sound, the
-compiler must prove that no references to the aggregate escape the current
-function, since (like our tuple flattening), the transformation cannot preserve
-pointers to the original object. Due to separate compilation and fixed ABI
-constraints (as described by \citet{amd64-abi}), \texttt{clang} and \texttt{gcc}
-do not, in general, have the freedom to change function signatures in the style
-of our \texttt{CallFlatten}, and hence SROA is primarily an intraprocedural
+to eliminate heap allocations. For the transformation to be sound, the compiler
+must prove that no references to the aggregate escape the current function,
+since (like our tuple flattening), the transformation cannot preserve pointers
+to the original object. Due to separate compilation and fixed ABI constraints
+(as described by \citet{amd64-abi}), \texttt{clang} and \texttt{gcc} do not, in
+general, have the freedom to change function signatures in the style of our
+\texttt{CallFlatten}, and hence SROA is primarily an intraprocedural
 optimization rather than an interprocedural one.
 
 SROA is also a common optimization technique in higher-level, JIT-compiled
@@ -197,12 +197,15 @@ potentially unboxed type -- does not apply to MPL: since MLton does whole-progra
 compilation, we always know at compile time which specializations are necessary
 to emit.
 
-\citet{futhark-flatten} also discuss the problem of choosing an optimum
-flattened representation from among the possible choices -- here on the GPU for
-the Futhark programming language. Their problem differs from ours in that MPL
-resolves the issue of work imbalance between functional units (CPU cores or GPU
-SMs) through low-overhead scheduling of tasks at runtime, rather than at compile
-time, as explored by \citet{mpl-sched-paper}.
+%% cutting this because my understanding is wrong and this is really a paper
+%% about flattening control flow rather than data
+
+%% \citet{futhark-flatten} also discuss the problem of choosing an optimum
+%% flattened representation from among the possible choices -- here on the GPU for
+%% the Futhark programming language. Their problem differs from ours in that MPL
+%% resolves the issue of work imbalance between functional units (CPU cores or GPU
+%% SMs) through low-overhead scheduling of tasks at runtime, rather than at compile
+%% time, as explored by \citet{mpl-sched-paper}.
 
 \citet{realtime-sml-paper} also investigate the impact of MLton's
 \texttt{DeepFlatten} pass on performance: the authors there disable
@@ -230,28 +233,29 @@ approach is different in that both the transformation heuristic and the data
 representations are provided by the programmer.
 
 \citet{object-inlining} address the problem of the MLton \texttt{DeepFlatten}
-pass in the context of object oriented languages, proposing a mechanism to
+pass in the context of object-oriented languages, proposing a mechanism to
 ``flatten'' nested objects by inlining pointed-to children. \citet{java-scicomp}
 extend the mechanism of \citet{object-inlining} in order to replace
 array-of-pointers containers in Java with the corresponding struct-of-arrays
-representation, like our SoA-\texttt{ShallowFlatten}. Their approach
-differs from ours in that (like \texttt{DeepFlatten}) they restrict their
-optimization to cases where no coercion pack/unpack sequences are required.
+representation, like our SoA-\texttt{ShallowFlatten}. Their approach differs
+from ours in that (like \texttt{DeepFlatten}) they restrict their optimization
+to cases where no coercion pack/unpack sequences are required.
 
 SoA container layouts have a long history in the literature of data-parallel
-computing. In the context of functional, SML-like languages, it was first
-introduced by way of the NESL programming language \citep{nesl-book} (which
-also proposed the \texttt{quickhull} and \texttt{linearrec} benchmarks that
-appear in this work), in which SoA is the canonical layout for
+computing. In the context of functional, SML-like languages, this layout was
+first introduced by way of the NESL programming language \citep{nesl-paper}
+(which also proposed the \texttt{quickhull} and \texttt{linearrec} benchmarks
+that appear in this work), in which SoA is the canonical layout for
 container-of-tuple types. The Data Parallel Haskell project of
 \citet{data-parallel-haskell}, likewise, commits exclusively to SoA layouts for
 in-memory representations. Our approach differs from theirs by operating in the
 context of a language whose default representation is array-of-pointers.
 
 In the broader computer architecture context, a major motivation for flat
-AoS/SoA layouts is to enable SIMD parallelism -- in fact, the ``AoS/SoA''
-terminology itself was coined in the work of \citet{intel-simd-journal}, which introduced
-the SSE instruction set extension for the Pentium III processor. While this work
+AoS/SoA layouts is to enable SIMD parallelism -- for example, the ``AoS/SoA''
+terminology was popularized by \citet{intel-simd-journal} in their tuning guide
+accompanying the introduction of Intel's SSE instruction set extension for the
+Pentium III processor. While this work
 does not leverage SIMD parallelism, we hope that the \texttt{ShallowFlatten}
 transformation can enable future investigation in this area for both MPL and
 MLton.
