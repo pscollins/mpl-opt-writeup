@@ -35,7 +35,7 @@ percentage change.
 All benchmarks use the C backend of MLton/MPL for codegen, calling into GCC
 (version 15.2.0) to emit the final binary. We found that it was necessary to
 compile the benchmarks under \texttt{-O3} (rather than the MLton default of
-\texttt{-O1}) in order to obtain stable, interpretable performance data: with
+\texttt{-O1}) so as to obtain stable, interpretable performance data: with
 \texttt{-O1}, we observed that the same compiler configuration would yield
 dramatically different results on similar host CPUs (Intel Ice Lake vs AMD Ryzen
 9), e.g. a 40\% slowdown on Intel vs a 10\% speedup on AMD. These differences
@@ -74,15 +74,15 @@ impact is included only for MLton.
 In order to more faithfully measure cases where our optimizations impacted only
 a small number of benchmarks (and to avoid including confusing noise in the
 geomean results), we exclude cases where the optimization under test did not
-change the generated code. In order to achieve bit-identical output binaries in
-this case, it was necessary to:
+change the generated code. We were able to achieve bit-identical output binaries
+in the cases where our optimizations had no effect by:
 \begin{itemize}
 
-\item Pass \texttt{-link-opt -s} to strip debug info (otherwise the C compiler
+\item Passing \texttt{-link-opt -s} to strip debug info (otherwise the C compiler
   inserts strings into the binary that contain non-deterministic temporary
   filenames)
 
-\item Manually override the ``magic number'' inserted by MLton into the
+\item Manually overriding the ``magic number'' inserted by MLton into the
   generated binary to a fixed, deterministic value: this magic number is formed
   from a hash of the compiler binary version (deterministic) and a call to
   \texttt{Random.word ()} (not necessarily fixed, in case the optimization pass
@@ -151,8 +151,8 @@ configurations. Here, we provide data for:
   set to merge all generated code into a single C-function chunk (see
   \cref{sec:background_ssa_c})
 
-\item \texttt{sync\_gc} (MPL-only): inserts a synchronous GC pause at the start
-  of each benchmark iteration, with GC otherwise disabled
+\item \texttt{sync\_gc} (MPL-only): disables concurrent GC and inserts a
+  synchronous GC pause at the start of each benchmark iteration
 
 \end{itemize}
 
@@ -1790,8 +1790,7 @@ the benchmark, but still provides useful signal on the isolated impact from
 \texttt{ShallowFlatten}. We achieve this in MPL by (for both sides) 1) passing
 \texttt{max-cc-depth 0 min-collection-depth 1}, and 2) adding a call to
 \texttt{MLton.GC.collect} at the start of each benchmark iteration (included
-within the timed region, so GC cost itself is still measured while pause
-placement is held fixed).
+within the timed region).
 
 See \cref{fig:aos_sync_gc_focus} for the results in this configuration on this
 section's ``deep dive'' benchmarks: as we see, the effect of worse relative
