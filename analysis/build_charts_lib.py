@@ -54,12 +54,16 @@ def safe_std(all_abs_ratios):
     return np.std(arr, ddof=1)
 
 
-def calculate_error_bars(test_rows, base_rows, n_bootstraps=10000, ci=0.95, random_state=None):
+def calculate_error_bars(test_rows, base_rows, n_bootstraps=10000, ci=0.95, random_state=42):
     """
     Calculates % speedup and 95% CI bounds using non-parametric bootstrapping.
     Assumes B is the baseline and A is the new configuration.
+
+    When ``random_state`` is a seed (default ``42``), a fresh RNG is initialized
+    per row so that a given ``(bench, procs)`` pair always receives the exact
+    same CI regardless of which other rows are plotted alongside it (matching
+    ``build_summary_tables._bootstrap_point_ci``).
     """
-    rng = np.random.default_rng(random_state)
     alpha = (1.0 - ci) / 2.0 * 100
 
     def _bootstrap_ci(test_trials, base_trials):
@@ -67,6 +71,7 @@ def calculate_error_bars(test_rows, base_rows, n_bootstraps=10000, ci=0.95, rand
         b = np.atleast_1d(np.asarray(base_trials, dtype=float))
         if len(t) <= 1 or len(b) <= 1 or np.mean(b) == 0:
             return 0.0, 0.0
+        rng = random_state if isinstance(random_state, np.random.Generator) else np.random.default_rng(random_state)
         boot_t = rng.choice(t, size=(n_bootstraps, len(t)), replace=True).mean(axis=1)
         boot_b = rng.choice(b, size=(n_bootstraps, len(b)), replace=True).mean(axis=1)
         boot_ratios = boot_t / boot_b

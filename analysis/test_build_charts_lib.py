@@ -351,7 +351,7 @@ def test_calculate_error_bars():
     assert isinstance(em, float)
     assert isinstance(ep, float)
 
-    # 2. pd.Series of trial lists
+    # 2. pd.Series of trial lists (order-independent per-row deterministic seeding)
     s_test = pd.Series([[1.0, 1.1, 1.2], [2.0, 2.2, 2.1]], index=['b1', 'b2'])
     s_base = pd.Series([[1.0, 1.0, 1.0], [2.0, 2.0, 2.0]], index=['b1', 'b2'])
     em_series, ep_series = calculate_error_bars(s_test, s_base, random_state=42)
@@ -359,6 +359,9 @@ def test_calculate_error_bars():
     assert isinstance(ep_series, pd.Series)
     assert list(em_series.index) == ['b1', 'b2']
     assert len(em_series) == 2
+    em_single, ep_single = calculate_error_bars([2.0, 2.2, 2.1], [2.0, 2.0, 2.0])
+    assert em_series['b2'] == em_single
+    assert ep_series['b2'] == ep_single
 
     # 3. Scalar inputs / length <= 1 (should return 0.0, 0.0)
     s_test_sc = pd.Series([100, 200], index=['b1', 'b2'])
