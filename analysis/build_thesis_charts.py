@@ -702,16 +702,19 @@ def plot_thesis_trellis(df, type_name: str, out_dir: str, values="test_results_s
         row_h = 1.32
         title_fs = 8.0
         tick_fs = 6.8
+        xtick_fs = 5.4
     elif total_panels <= 25:
         ncols = 5
         row_h = 1.12
         title_fs = 7.5
         tick_fs = 6.2
+        xtick_fs = 4.6
     else:
         ncols = 5
         row_h = 1.04
         title_fs = 7.2
         tick_fs = 6.0
+        xtick_fs = 4.5
 
     nrows = int(np.ceil(total_panels / ncols))
     fig_h = min(7.65, max(2.6, nrows * row_h + 0.42))
@@ -745,7 +748,7 @@ def plot_thesis_trellis(df, type_name: str, out_dir: str, values="test_results_s
             ax.yaxis.set_major_formatter(ticker.PercentFormatter(decimals=0))
             ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4))
             show_x = panel_idx in bottom_indices
-            ax.tick_params(axis="x", labelbottom=show_x, rotation=45, labelsize=tick_fs, length=2.5, pad=1.5)
+            ax.tick_params(axis="x", labelbottom=show_x, rotation=90, labelsize=xtick_fs, length=2.5, pad=1.5)
             ax.tick_params(axis="y", labelsize=tick_fs + 0.3, length=2.5, pad=1.5)
             if is_bold:
                 ax.set_title(fr"\textbf{{{title_tex}}}", fontsize=title_fs, pad=2.5)
@@ -858,7 +861,10 @@ def plot_thesis_mpl_summary(df, type_name: str, out_dir: str, use_new_analysis_s
                 ax_geo.set_xscale("log", base=2)
             ax_geo.set_xticks(unique_procs)
             ax_geo.get_xaxis().set_major_formatter(ticker.ScalarFormatter())
-            ax_geo.tick_params(axis="x", labelsize=7.2)
+            ax_geo.tick_params(axis="x", labelsize=6.2, rotation=45, pad=1.5)
+            for lbl in ax_geo.get_xticklabels():
+                lbl.set_ha("right")
+                lbl.set_rotation_mode("anchor")
             ax_geo.yaxis.set_major_formatter(ticker.PercentFormatter())
             ax_geo.set_xlabel("Core count", fontsize=8.2)
             ax_geo.set_ylabel(r"Runtime change (\%)", fontsize=8.2)
@@ -1389,7 +1395,10 @@ def plot_thesis_compare_series_group(panel_specs, config: dict, out_filename: st
             ax = axes[idx]
             _draw_compare_series_ax(ax, comp, use_new_analysis_style=use_new_analysis_style)
             ax.set_title(p_title, fontsize=9.0, pad=4)
-            ax.tick_params(axis="x", labelsize=6.8 if n_p >= 3 else 7.1, rotation=35)
+            ax.tick_params(axis="x", labelsize=5.5 if n_p >= 3 else 6.0, rotation=60 if n_p >= 3 else 45, pad=1.5)
+            for lbl in ax.get_xticklabels():
+                lbl.set_ha("right")
+                lbl.set_rotation_mode("anchor")
             ax.tick_params(axis="y", labelsize=7.2)
 
         axes[0].set_ylabel(r"Runtime change (\%)", fontsize=8.2)
