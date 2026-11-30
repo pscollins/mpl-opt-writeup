@@ -18,14 +18,14 @@ MPL's \texttt{parallel-ml-bench}.
 
 Under ``fair'' conditions, we find that \texttt{CallFlatten} is broadly
 neutral-to-negative (a geomean 2.7\% win to a 4.2\% loss across different
-benchmark configurations) and \texttt{ShallowFlatten} is a moderate win (no
-impacted sequential benchmarks; geomean wins of 13\% to 3\% on parallel
-benchmarks). After controlling for known compiler and runtime artifacts
-(for \texttt{CallFlatten}: placement of ``chunk'' boundaries in the generated C
-code; for \texttt{ShallowFlatten}: timing of GC pauses), the regressions
-on \texttt{CallFlatten} are resolved (geomean 2.9\% win to 1.0\% loss),
-and \texttt{ShallowFlatten} performance strongly improves (geomean wins of up to
-50\%).
+benchmark configurations) and \texttt{ShallowFlatten} is a moderate win
+(negligible impact on MLton benchmarks; geomean wins of 12.5\% to 2.3\%
+on \texttt{parallel-ml-bench}). After controlling for known compiler and runtime
+artifacts (for \texttt{CallFlatten}: placement of ``chunk'' boundaries in the
+generated C code; for \texttt{ShallowFlatten}: timing of GC pauses), the
+regressions on \texttt{CallFlatten} are resolved (geomean 2.9\% win to 1.0\%
+loss), and \texttt{ShallowFlatten} performance strongly improves (geomean wins
+of up to 50\%).
 
 In the course of the evaluation, we also note that the default C toolchain
 settings for both MLton and MPL lead to severe instability in performance

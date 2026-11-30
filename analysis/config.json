@@ -110,15 +110,15 @@
       "source_series_type": "geomeans",
       "source_series": [
         {
-          "series_name": "Default tuple-vs-tuple",
+          "series_name": "Default",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
-          "series_name": "Tuple-vs-tuple, with `baseline_fixup`",
+          "series_name": "`baseline_fixup`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_vs_fixup"
         },
         {
-          "series_name": "Tuple-vs-tuple, with `-chunkify one`",
+          "series_name": "`-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_chunkify_one"
         }
       ]
@@ -127,15 +127,15 @@
       "source_series_type": "delaunay",
       "source_series": [
         {
-          "series_name": "Default tuple-vs-tuple",
+          "series_name": "Default",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
-          "series_name": "Tuple-vs-tuple, with `baseline_fixup`",
+          "series_name": "`baseline_fixup`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_vs_fixup"
         },
         {
-          "series_name": "Tuple-vs-tuple, with `-chunkify one`",
+          "series_name": "`-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_chunkify_one"
         }
       ]
@@ -144,15 +144,15 @@
       "source_series_type": "bfs",
       "source_series": [
         {
-          "series_name": "Default tuple-vs-tuple",
+          "series_name": "Default",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple"
         },
         {
-          "series_name": "Tuple-vs-tuple, with `baseline_fixup`",
+          "series_name": "`baseline_fixup`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_vs_fixup"
         },
         {
-          "series_name": "Tuple-vs-tuple, with `-chunkify one`",
+          "series_name": "`-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.tuple_chunkify_one"
         }
       ]
@@ -161,11 +161,11 @@
       "source_series_type": "suffix-array",
       "source_series": [
         {
-          "series_name": "Default `ConApp`-`CallFlatten`",
+          "series_name": "Default",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con"
         },
         {
-          "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
+          "series_name": "`-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con_chunkify_one"
         }
       ]
@@ -174,11 +174,11 @@
       "source_series_type": "linearrec",
       "source_series": [
         {
-          "series_name": "Default `ConApp`-`CallFlatten`",
+          "series_name": "Default",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con"
         },
         {
-          "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
+          "series_name": "`-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con_chunkify_one"
         }
       ]
@@ -187,11 +187,11 @@
         "source_series_type": "geomean",
         "source_series": [
             {
-                "series_name": "Default `ConApp`-`CallFlatten`",
+                "series_name": "Default",
                 "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con"
             },
             {
-                "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
+                "series_name": "`-chunkify one`",
                 "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con_chunkify_one"
             }
         ]
@@ -200,15 +200,15 @@
       "source_series_type": "geomean",
       "source_series": [
         {
-          "series_name": "Baseline aos-vs-aos",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "Aos-vs-aos, with `-chunkify one`",
+          "series_name": "AoS (`-chunkify one`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_chunkify_one"
         },
         {
-          "series_name": "Aos-vs-aos, with `-chunkify func`",
+          "series_name": "AoS (`-chunkify func`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_chunkify_func"
         }
       ]
@@ -217,11 +217,11 @@
       "source_series_type": "geomean",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-sync GC",
+          "series_name": "AoS (`sync_gc`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_sync_gc"
         }
       ]
@@ -230,11 +230,11 @@
       "source_series_type": "linearrec",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-sync GC",
+          "series_name": "AoS (`sync_gc`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_sync_gc"
         }
       ]
@@ -243,11 +243,11 @@
       "source_series_type": "quickhull",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-sync GC",
+          "series_name": "AoS (`sync_gc`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_sync_gc"
         }
       ]
@@ -256,11 +256,11 @@
       "source_series_type": "geomean",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-fixed iters",
+          "series_name": "AoS (fixed iters)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_fixed_iters"
         }
       ]
@@ -269,11 +269,11 @@
       "source_series_type": "linearrec",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-fixed iters",
+          "series_name": "AoS (fixed iters)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_fixed_iters"
         }
       ]
@@ -282,11 +282,11 @@
       "source_series_type": "quickhull",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-fixed iters",
+          "series_name": "AoS (fixed iters)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_fixed_iters"
         }
       ]
@@ -295,11 +295,11 @@
       "source_series_type": "geomean",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-chunkify one",
+          "series_name": "AoS (`-chunkify one`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_chunkify_one"
         }
       ]
@@ -308,11 +308,11 @@
       "source_series_type": "linearrec",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-chunkify one",
+          "series_name": "AoS (`-chunkify one`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_chunkify_one"
         }
       ]
@@ -321,11 +321,11 @@
       "source_series_type": "quickhull",
       "source_series": [
         {
-          "series_name": "AOS-default",
+          "series_name": "AoS (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos"
         },
         {
-          "series_name": "AOS-chunkify one",
+          "series_name": "AoS (`-chunkify one`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.aos_chunkify_one"
         }
       ]
@@ -347,11 +347,11 @@
       "source_series_type": "geomean",
       "source_series": [
         {
-          "series_name": "SOA-default",
+          "series_name": "SoA (default)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.soa"
         },
         {
-          "series_name": "SOA-chunkify one",
+          "series_name": "SoA (`-chunkify one`)",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.soa_chunkify_one"
         }
       ]
@@ -362,11 +362,11 @@
       "suite": "parallel_bench",
       "source_series": [
         {
-          "series_name": "Baseline MLton Tuple-vs-Tuple",
+          "series_name": "Default",
           "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.tuple"
         },
         {
-          "series_name": "MLton Tuple-vs-Tuple, with -chunkify one",
+          "series_name": "`-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.tuple_chunkify_one"
         }
       ]
@@ -375,11 +375,11 @@
       "suite": "mlton",
       "source_series": [
         {
-          "series_name": "Baseline MLton Tuple-vs-Tuple",
+          "series_name": "Default",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.tuple"
         },
         {
-          "series_name": "MLton Tuple-vs-Tuple, with -chunkify one",
+          "series_name": "`-chunkify one`",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.tuple_chunkify_one"
         }
       ]
@@ -388,11 +388,11 @@
         "suite": "parallel_bench",
         "source_series": [
             {
-                "series_name": "Default `ConApp`-`CallFlatten`",
+                "series_name": "Default",
                 "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.con"
             },
             {
-                "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
+                "series_name": "`-chunkify one`",
                 "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.con_chunkify_one"
             }
         ]
@@ -401,11 +401,11 @@
       "suite": "mlton",
       "source_series": [
         {
-          "series_name": "Default `ConApp`-`CallFlatten`",
+          "series_name": "Default",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.con"
         },
         {
-          "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
+          "series_name": "`-chunkify one`",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.con_chunkify_one"
         }
       ]
@@ -414,11 +414,11 @@
       "suite": "parallel_bench",
       "source_series": [
         {
-          "series_name": "MLton AOS",
+          "series_name": "MLton AoS",
           "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.aos"
         },
         {
-          "series_name": "MLton SOA",
+          "series_name": "MLton SoA",
           "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.soa"
         }
       ]
@@ -427,11 +427,11 @@
       "suite": "mlton",
       "source_series": [
         {
-          "series_name": "MLton AOS",
+          "series_name": "MLton AoS",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.aos"
         },
         {
-          "series_name": "MLton SOA",
+          "series_name": "MLton SoA",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.soa"
         }
       ]

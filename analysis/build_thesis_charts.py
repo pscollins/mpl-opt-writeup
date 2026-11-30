@@ -1661,7 +1661,7 @@ def plot_runtime_vert(
             ax.set_xlim(-0.6, n_b - 0.4)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
         ax.yaxis.set_major_formatter(_signed_pct_formatter(span))
-        ax.set_ylabel(r"Runtime (\%)", fontsize=8.2)
+        ax.set_ylabel(r"Runtime change (\%)", fontsize=8.2)
         _apply_vert_bench_xticklabels(ax, benches, tilted=tilted)
 
         # Prefer upper-left when clear; otherwise pick the corner with the most vertical clearance
@@ -1805,7 +1805,7 @@ def plot_runtime_compare_vert(
         ax.set_xlim(-0.6, n_b - 0.4)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
         ax.yaxis.set_major_formatter(_signed_pct_formatter(span))
-        ax.set_ylabel(r"Runtime (\%)", fontsize=8.2)
+        ax.set_ylabel(r"Runtime change (\%)", fontsize=8.2)
         _apply_vert_bench_xticklabels(ax, benches, tilted=tilted)
 
         handles, labels = ax.get_legend_handles_labels()
@@ -1896,7 +1896,6 @@ def plot_mpl_run_dots(
         ax_top.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4))
         ax_top.yaxis.set_major_formatter(_signed_pct_formatter(top_span))
         ax_top.set_xlabel("Core count", fontsize=8.0)
-        ax_top.set_ylabel(r"Runtime (\%)", fontsize=8.0)
         ax_top.set_title(r"\textbf{Geomean run time across core counts}", fontsize=8.6, pad=3.5)
 
         # Bottom panel: per-benchmark dots colored by core count
@@ -1935,7 +1934,6 @@ def plot_mpl_run_dots(
         ax_bot.grid(True, axis="y", linestyle=":", alpha=0.55, zorder=0)
         ax_bot.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
         ax_bot.yaxis.set_major_formatter(_signed_pct_formatter(bot_span))
-        ax_bot.set_ylabel(r"Runtime (\%)", fontsize=8.0)
         _apply_vert_bench_xticklabels(ax_bot, benches, tilted=False)
 
         lo_c, hi_c = unique_procs[0], unique_procs[-1]
@@ -1962,6 +1960,8 @@ def plot_mpl_run_dots(
         cb.set_ticklabels(cb_labels)
         cb.ax.tick_params(labelsize=7.2)
         cb.set_label("Cores", fontsize=7.8)
+
+        fig.supylabel(r"Runtime change (\%)", fontsize=8.2, y=0.60)
 
         _save_pdf(fig, out_dir, out_filename)
 
@@ -2169,17 +2169,15 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
                     if target_suite == "mlton_bench"
                     else f"{mode_key}_controls_pbench_mlton_run_vert"
                 )
-                mode_label = "`ConApp`-`CallFlatten`" if mode_key == "con" else "tuple-vs-tuple"
-                mode_label_cap = "`ConApp`-`CallFlatten`" if mode_key == "con" else "Tuple-vs-tuple"
                 compact_specs = []
                 for idx_s, s_item in enumerate(slist):
                     if not isinstance(s_item, dict):
                         continue
                     item_copy = dict(s_item)
                     if idx_s == 0:
-                        item_copy["series_name"] = f"Default {mode_label}"
+                        item_copy["series_name"] = "Default"
                     elif idx_s == 1:
-                        item_copy["series_name"] = f"{mode_label_cap}, with `-chunkify one`"
+                        item_copy["series_name"] = "`-chunkify one`"
                     compact_specs.append(item_copy)
                 plot_runtime_compare_vert(
                     compact_specs,
