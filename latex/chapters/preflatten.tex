@@ -677,10 +677,9 @@ def fib_pair_flat(x1: int, x2: int,
 
 \FloatBarrier
 \section{Implementation}
-We separate the action of the pass into two (interleaved) phases: first,
-analysis; second, transformation. The analysis phase differs
-between \texttt{tuple} flattening and \texttt{ConApp} flattening, while the
-transformation phase is shared.
+We separate the action of the pass into two phases: first, analysis; second,
+transformation. The analysis phase differs between \texttt{tuple} flattening
+and \texttt{ConApp} flattening, while the transformation phase is shared.
 
 In the analysis phase, our goal is to construct a mapping $\sigma$ from function
 calls to their per-argument flattening decisions: as a first pass, we simply
@@ -839,16 +838,25 @@ at most a single argument).
 %% skip talking completely about the renaming?}
 
 \item
-Finally, we extend $\sigma$ with the result of applying the analysis to each
-newly emitted flat function $\texttt{f}_{\vec{d}}$ to obtain a (perhaps larger)
-flattening decision $\sigma'$. If no new specializations were emitted
-($\mathcal{N} = \emptyset$), or if we have reached a user-configurable
-iteration limit, the transformation terminates (at which point fresh variable
-and block names are assigned to the cloned functions to restore the SSA
-property). Otherwise, it is recursively applied to the sub-program composed
+Finally, if no new specializations were emitted ($\mathcal{N} = \emptyset$), or
+if we have reached a user-configurable iteration limit, the transformation
+terminates (at which point we assign fresh variable and block names in
+newly-created functions in order to restore the SSA property).
+Otherwise, it is recursively applied to the sub-program composed
 only of new function definitions (\cref{fig:preflatten_recurse}), enabling the
 flattening of recursive calls as illustrated in
 \cref{fig:good_flat_rec_func_ssa}.
+
+%% Finally, we extend $\sigma$ with the result of applying the analysis to each
+%% newly emitted flat function $\texttt{f}_{\vec{d}}$ to obtain a (perhaps larger)
+%% flattening decision $\sigma'$. If no new specializations were emitted
+%% ($\mathcal{N} = \emptyset$), or if we have reached a user-configurable
+%% iteration limit, the transformation terminates (at which point fresh variable
+%% and block names are assigned to the cloned functions to restore the SSA
+%% property). Otherwise, it is recursively applied to the sub-program composed
+%% only of new function definitions (\cref{fig:preflatten_recurse}), enabling the
+%% flattening of recursive calls as illustrated in
+%% \cref{fig:good_flat_rec_func_ssa}.
 
 \end{itemize}
 
@@ -857,12 +865,12 @@ flattening of recursive calls as illustrated in
 \Cref{fig:tuple_flattening_impl} makes this precise, writing
 $\flatsem{\cdot}$ for the action of the transformation on a program $P =
 F_1 \cdots F_m$ under a flattening decision $\sigma$ produced by the analysis
-$\Sigma$ (ignoring \texttt{datatype} and global variable declarations, which are
-unchanged). For a function definition $F_j = (\mathtt{def}\
-f_j(x_1{:}\tau_1, \dots, x_n{:}\tau_n) \mathrel{\texttt{->}} \tau : B_0 \cdots B_k)$ of arity
-$n$, a decision vector $\vec{d} = [d_1, \dots, d_n]$ assigns each formal
-parameter either \texttt{Preserve} or \texttt{Flatten} (written
-$\texttt{Flatten}_C$ in the \texttt{ConApp} analysis to record the
+$\Sigma$, writing single-return signatures $\mathrel -> \tau$ for simplicity
+(since return types are unchanged). For a function definition $F_j =
+(\mathtt{def}\ f_j(x_1{:}\tau_1, \dots, x_n{:}\tau_n) \mathrel{\texttt{->}} \tau
+: B_0 \cdots B_k)$ of arity $n$, a decision vector $\vec{d} = [d_1, \dots, d_n]$
+assigns each formal parameter either \texttt{Preserve} or \texttt{Flatten}
+(written $\texttt{Flatten}_C$ in the \texttt{ConApp} analysis to record the
 statically known constructor $C$). The all-\texttt{Preserve} vector
 $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
 %% ($f_{\texttt{Preserve}^n} = f$).
