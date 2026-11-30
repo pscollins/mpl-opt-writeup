@@ -4,14 +4,14 @@ eliminate heap allocations at function call sites (via the \texttt{tuple}- and
 \texttt{ConApp}-flattening transformations); in \texttt{ShallowFlatten}, we
 enabled two familiar techniques for optimizing container accesses (AoS and SoA
 layouts) by inserting new coercion steps while fully leveraging pre-existing
-compiler optimzation passes (like \texttt{Flatten}).
+compiler optimization passes (like \texttt{Flatten}).
 
 For \texttt{PreFlatten}, we find that downstream interactions
 with \texttt{Chunkify} drive much larger performance changes than the pass
 itself, and we demonstrate minor improvements after controlling for this effect;
 for \texttt{ShallowFlatten}, we deliver large performance wins at low core
-counts that are obscured by GC effects under heavy system load, but show that
-the win scales linearly with core count after controlling for this efect.
+counts that are obscured by GC effects at high core counts, but show that the
+win grows monotonically with core count after controlling for this effect.
 Furthermore, we have identified that the default \texttt{-O1} configuration of
 MLton and MPL's C backend yields noisy, unreliable performance measurements, and
 that future work on the C backend should be careful to control for code-layout
@@ -19,24 +19,23 @@ effects.
 
 These findings suggest a variety of interesting future work. First, there
 appears to be significant potential benefit to either improving
-the \texttt{Chunkify} heuristic, or perhaps eliminating it entirely by porting
-MPL to support MLton's native backend. Second, the large performance wins
-of \texttt{ShallowFlatten} \texttt{sync\_gc} relative to the default
-configuration under at high core counts suggest that future projects to improve
-on the scaleability of MPL's garbage collector can unlock substantial
-performance wins. Finally, there are a number of obvious potential follow-on
-projects for the sake of unlocking robust performance gains
-via \texttt{ShallowFlatten}: removing the AoS restriction to homogeneous types
+the \texttt{Chunkify} heuristic, exploring larger chunk sizes, or mitigating its
+overhead by porting MPL to support MLton's native backend. Second, the large
+performance wins of \texttt{ShallowFlatten} \texttt{sync\_gc} relative to the
+default configuration at high core counts suggest that future projects to
+improve on the scalability of MPL's garbage collector can unlock substantial
+performance wins. Finally, there are several natural follow-on extensions to
+\texttt{ShallowFlatten}: removing the AoS restriction to homogeneous types
 (perhaps moving \texttt{Flatten} from \texttt{SSA} to a later phase, perhaps
 expanding \texttt{SSA}); resolving the murky semantics around physical identity
-discussed in \cref{TODO: which section?}; developing a heuristic to adaptively
-select between AoS and SoA; or leveraging the SoA layout in order to enable new
-SIMD extensions for MLton and MPL.
+discussed in \cref{sec:shallowflatten_limitations}; developing a heuristic to
+adaptively select between AoS and SoA; and leveraging the SoA layout in order to
+enable new SIMD extensions for MLton and MPL.
 
 This investigation demonstrates that Standard ML's choice to leave memory layout
-decision in the hands of the compiler offers significant potential upside -- but
-that full-system performance effects can make it difficult for the compiler to
-unlock those wins in all cases.
+decisions in the hands of the compiler offers significant potential upside --
+but that full-system performance effects can make it difficult to realize those
+wins in all cases.
 
 %% in \cref{TODO: which section?}, remo
 \hl{TODO: let's rename PreFlatten to CallFlatten and insert an explanation somewhere}
