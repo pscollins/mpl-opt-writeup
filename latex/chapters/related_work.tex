@@ -76,18 +76,42 @@ basis of function-valued arguments (which we naturally subsume under
 \texttt{datatype} constructor matching in the context of MLton's first-order
 IR).
 
-\citet{local-paper} and \citet{adt4hpc-paper} aim to achieve a similar goal to
-our \texttt{ConApp} flattening (eliminating indirections while traversing ADTs),
-but address it in a different context: they are concerned with manual control
-over the format of serialized data on disk, rather than (like us) specializing
-the in-memory format of data based on its users (while, jointly, specializing
-users according to the in-memory format).
+\citet{local-paper} aims to achieve a goal that is aligned with our
+\texttt{ConApp}-\texttt{CallFlatten} -- eliminating pointer indirections while
+traversing ADTs -- but they are primarily concerned with eliminating
+(de)serialization overhead, in the style of \citet{flatbuffers}: their location
+calculus unifies in-memory and on-disk layouts, compiling recursive programs to
+efficiently pack/unpack into contiguously packed byte buffers. By contrast, our
+\texttt{ConApp}-\texttt{CallFlatten} leaves the in-memory representation of
+\texttt{datatype} objects unchanged, aiming instead to elide allocation of
+particular \texttt{datatype} objects passed across function boundaries.
 
-\citet{double-steal-paper} also investigates a similar problem to our
-\texttt{ConApp} flattening (eliminating pointers introduced by ADTs in the
-source language); however their contribution focuses on a novel, lossless
-in-memory representation for the ADT rather than optimizing out the ADT metadata
-entirely.
+%% \citet{local-paper} and \citet{adt4hpc-paper} aim to achieve a similar goal to
+%% our \texttt{ConApp} flattening (eliminating indirections while traversing ADTs),
+%% but address it in a different context: they are concerned with manual control
+%% over the format of serialized data on disk, rather than (like us) specializing
+%% the in-memory format of data based on its users (while, jointly, specializing
+%% users according to the in-memory format).
+
+\citet{adt4hpc-paper}, likewise, aims to enable efficient access to ADT objects
+in the style of our \texttt{ConApp}-\texttt{CallFlatten}: their approach differs
+from ours by offering the programmer manual, explicit control over the in-memory
+representation of a particular type across the program; whereas we aim only to
+eliminate allocations of \texttt{datatype} objects around callsites, without
+changing their representations elsewhere.
+
+\citet{double-steal-paper} is another contribution in the same line as our
+\texttt{ConApp}-\texttt{CallFlatten}, aiming to eliminate pointers introduced by
+ADTs in the source language. Their contribution is a on a novel, lossless
+in-memory representation for the ADT object (in the style of
+\citet{adt4hpc-paper}), whereas we leave allocated \texttt{datatype} objects
+unchanged, but attempt to elide allocations.
+
+%% also investigates a similar problem to our
+%% \texttt{ConApp} flattening (eliminating pointers introduced by ADTs in the
+%% source language); however their contribution focuses on a novel, lossless
+%% in-memory representation for the ADT rather than optimizing out the ADT metadata
+%% entirely.
 
 \citet{bbv-paper} apply similar techniques to our \texttt{ConApp} flattening
 (i.e. emitting specialized code based on callers) in the context of optimizing a
