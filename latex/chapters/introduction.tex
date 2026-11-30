@@ -28,7 +28,7 @@ which we benchmark and analyze separately. The high-level goal of the pass is to
 pull ``pack'' operations (i.e. object constructor calls, corresponding to
 potential heap allocations) across function call boundaries, enabling subsequent
 optimization passes to eliminate the constructed object completely (in some
-cases). The two concrete optimizations target two of the language's object
+cases). These two optimizations target two of the language's object
 types: \texttt{tuple} aggregates and tagged-union \texttt{datatype} values.
 
 In order to achieve this goal, the pass emits duplicate definitions of the
@@ -70,21 +70,21 @@ heuristic may be over-tuned to the existing benchmark suite.
 
 %% \hl{TODO: fix start}
 
-Our \texttt{ShallowFlatten} pass, likewise, explores two distinct \hl{concrete}
+Our \texttt{ShallowFlatten} pass, likewise, explores two distinct
 optimizations, which we benchmark and analyze separately. For both
 optimizations, we rewrite containers over tuple types so that the ``innermost''
 type is no longer a \texttt{tuple}, and hence no longer requires an indirection
 to access. Our first strategy replaces an array-of-tuple with a tuple-of-array
 (i.e. replacing a \texttt{($\tau_1$ * $\tau_2$) array} by a \texttt{$\tau_1$
 array * $\tau_2$ array}), achieving a layout analogous to the HPC-standard
-struct-of-array (SoA) \hl{layout}. Our second strategy replaces an
+struct-of-array (SoA). Our second strategy replaces an
 array-of-homogeneous-tuple with a flattened array whose primitive members are
 allocated inline (i.e. replacing a \texttt{($\tau$ * $\tau$) array} of length
 $n$ by a \texttt{$\tau$ array} of length $2n$), achieving a layout analogous to
 the standard C/C++ array-of-struct (AoS). The \texttt{ShallowFlatten} pass is a
 close sibling to the existing \texttt{DeepFlatten} pass, but it differs from it
 by: 1) optimizing layouts even in cases where coercions are required, 2)
-targeting an early, high-level IR so as to better-leverage existing
+targeting an early, high-level IR so as to better leverage existing
 optimization passes, and 3) supporting an SoA layout in addition to AoS.
 
 
@@ -103,7 +103,9 @@ Apart from the optimizations developed for this document, our evaluation also
 identifies a source of severe performance noise that impacts all benchmark data
 collected from MLton-derived compilers using the C backend with its default C
 toolchain configuration: no-op changes to end-stage MLton IR can result in
-performance swings as large as 50\%. \hl{TODO: say more? move this to earlier?}
+performance swings as large as 50\%. We trace this instability back to the
+choice of \texttt{-O1}, and provide empirical evidence to support the use
+of higher optimization levels in future work.
 
 \section{Contributions}
 
@@ -131,13 +133,11 @@ compilation pipeline, with a focus on the intermediate representation that our
 optimizations target, alongside closely related pre-existing optimizations.
 Next, \cref{ch:preflatten} and \cref{ch:shallowflatten} provide a rigorous
 description of our implemented optimizations, and \cref{ch:evaluation} presents
-an empirical evaluation of their impacts. Next, \cref{ch:related_work} provides
-an overview of related works in the field, and situates our contribution within
-it. Finally, \cref{ch:conclusion} summarizes our findings and considers
-directions for future work.
+an empirical evaluation of their impacts. \Cref{ch:related_work} provides an
+overview of related works in the field, and situates our contribution within it.
+Finally, \cref{ch:conclusion} summarizes our findings and considers directions
+for future work.
 
-
-\hl{TODO: make sure we actually talk about future works}
 
 %% The structure of this document is as follows: first, we present an overview of
 %% the MLton compilation pipeline and the intermediate representations that will be
@@ -146,6 +146,6 @@ directions for future work.
 %% effectiveness; finally, we provide an overview of related works and situate our
 %% contribution within it.
 
-\hl{TODO: edit for phrasing?}
+%% \hl{TODO: edit for phrasing?}
 
 
