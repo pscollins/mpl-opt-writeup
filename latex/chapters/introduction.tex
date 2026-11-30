@@ -74,15 +74,16 @@ optimization passes, and 3) supporting an SoA layout in addition to AoS.
 
 
 Evaluations show that both \texttt{ShallowFlatten} transformations are
-overwhelmingly positive in the single-threaded case, demonstrating latency
-reductions on individual benchmarks as large as 50\% (i.e. 2x speedups) and
-geomean latency reductions on the order of 10\% across impacted benchmarks
-within a particular suite. Multithreaded benchmarks show mixed results that
-appear to indicate a bad interaction with MPL's garbage collection heuristics:
-controlling for this effect by forcing a synchronous GC pause at the beginning
-of each benchmark iteration produces latency reductions on individual benchmarks
-as large as 90\% (i.e. 10x speedups) and suite-geomean latency reductions of
-50\%.
+overwhelmingly positive in the single-threaded case
+for \texttt{parallel-ml-bench} (with negligible impact on the MLton benchmark
+suite), demonstrating latency reductions on individual benchmarks as large as
+64.5\% (i.e. a $2.8\times$ speedup) and geomean latency reductions of 10--12.5\%
+across impacted benchmarks. Multithreaded benchmarks show
+mixed results that appear to indicate a bad interaction with MPL's garbage
+collection heuristics: controlling for this effect by forcing a synchronous GC
+pause at the beginning of each benchmark iteration produces latency reductions
+on individual benchmarks as large as 97.0\% (i.e. a $33\times$ speedup) and
+geomean latency reductions of up to 49.3\% across impacted benchmarks.
 
 Apart from the optimizations developed for this document, our evaluation also
 identifies a source of severe performance noise that impacts all benchmark data
