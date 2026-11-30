@@ -414,7 +414,7 @@ fun parfor grain (lo, hi) f =
     par (
       fn () => parfor grain (lo, mid) f,
       fn () => parfor grain (mid, hi) f
-    )
+    ); ()
   end
 \end{minted}
   \end{minipage}
@@ -521,14 +521,15 @@ due to extra jump table entries.
 %% \item \hl{TODO: MISS RATE METRICS?}
 %% \end{itemize}
 
-This data does not point to a clear ``smoking gun'' for the observed performance
-changes as a function of microarchitectural bottlenecks: neither the ``miss
-rates'' nor the ``topdown L1 metrics'' exhibit significant changes (at most 1.3
-percentage points in magnitude across all measured metrics). Instead, the
-slowdown on a single core is driven by a 13\% increase in total instruction count
-that outweighs an 8.9\% increase in instructions-per-cycle: 13\% additional
-instructions seems too large to plausibly result from eliminating \texttt{tuple}
-pack operations, and hence we must suspect that another factor is in play.
+See \cref{tab:uarch_delaunay} for results. This data does not point to a clear
+``smoking gun'' for the observed performance changes as a function of
+microarchitectural bottlenecks: neither the ``miss rates'' nor the ``topdown L1
+metrics'' exhibit significant changes (at most 1.3 percentage points in
+magnitude across all measured metrics). Instead, the slowdown on a single core
+is driven by a 13\% increase in total instruction count that outweighs an 8.9\%
+increase in instructions-per-cycle: 13\% additional instructions seems too large
+to plausibly result from eliminating \texttt{tuple} pack operations, and hence
+we must suspect that another factor is in play.
 
 \paragraph{Microarchitectural effects: \texttt{bfs}}
 Applying the same topdown-style investigation to \texttt{bfs} as
