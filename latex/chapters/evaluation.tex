@@ -103,22 +103,22 @@ collected using the standard Linux \texttt{perf} tool, invoked using the
 \texttt{-D \$DELAY} flag using a manually-selected \texttt{\$DELAY} value in
 order to exclude the (untimed) benchmark initialization phase.
 
-Across both suites, the MLton benchmark suite contains 45 benchmarks and
-\texttt{parallel-ml-bench} contains 34 benchmarks. Because we filter out
-bit-identical binaries, each section below reports only the subset of benchmarks
-modified by the pass under test (for example, \texttt{ShallowFlatten} modifies
-only \texttt{flat-array} ($1/45$) in the MLton suite versus $11/34$ benchmarks
-in \texttt{parallel-ml-bench}, while \texttt{ConApp}-\texttt{PreFlatten}
-modifies all $34/34$ benchmarks in \texttt{parallel-ml-bench}).
+Across the two suites, we evaluate 45 benchmarks from the MLton suite and 34
+from \texttt{parallel-ml-bench}. Because we filter out bit-identical binaries,
+each section below reports only the subset modified by the pass under test: for
+example, \texttt{ShallowFlatten} modifies only \texttt{flat-array} ($1/45$) in
+the MLton suite versus $11/34$ benchmarks in \texttt{parallel-ml-bench}, whereas
+\texttt{ConApp}-\texttt{PreFlatten} modifies all $34/34$ benchmarks in
+\texttt{parallel-ml-bench}.
 
-All of the benchmarks described below were run on a Chameleon Cloud
-\texttt{compute\_icelake\_r750} bare-metal node (Dell PowerEdge R750) equipped
-with dual-socket Intel Xeon Platinum 8380 (Ice Lake) processors running at
-$\approx 3.0\text{ GHz}$, providing $2 \times 40 = 80$ physical cores and 160
-hyperthreads, running Ubuntu Linux and compiling generated C code with GCC
-15.2.0. In the multi-core MPL experiments below, we sweep processor counts
-across $\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\}$: counts up to 80 scale across
-physical cores, while 128 and 160 exercise SMT hyperthreading.
+All experiments ran on a Chameleon Cloud \texttt{compute\_icelake\_r750}
+bare-metal node (Dell PowerEdge R750) equipped with dual-socket Intel Xeon
+Platinum 8380 (Ice Lake) processors running at $\approx 3.0\text{ GHz}$,
+providing $2 \times 40 = 80$ physical cores and 160 hyperthreads, running Ubuntu
+Linux and compiling generated C code with GCC 15.2.0. In the multi-core MPL
+experiments below, we sweep processor counts across
+$\{1, 2, 4, 8, 16, 32, \allowbreak 64, 80, 128, 160\}$: counts up to 80 scale
+across physical cores, while 128 and 160 exercise SMT hyperthreading.
 
 
 \section{Summary}
@@ -405,8 +405,8 @@ fun parfor grain (lo, hi) f =
   \label{fig:compare_delaunay_parfor}
 \end{figure}
 
-Based on the action of the transformation, we would probably expect to see (for
-\texttt{delaunay}):
+Based on the action of the transformation for \texttt{delaunay}, we would
+probably expect to see:
 \begin{enumerate}
 \item A small win inside of \texttt{parfor} calls: while we could imagine the
   duplication adding some overhead due to instruction cache effects, the
@@ -1857,7 +1857,7 @@ For the evaluation below, we use the following configuration:
 
 \item \texttt{ShallowFlatten} applies to all containers-of-\texttt{tuple} with
   homogeneous types and at most three elements (not required for correctness,
-  but selected to match AoS-\texttt{ShallowFlatten} for easier comparisons).
+  but chosen to match the AoS configuration for direct comparison).
 
 \end{itemize}
 
@@ -1930,7 +1930,7 @@ MLton on \texttt{parallel-ml-bench}:
 
 \begin{itemize}
 \item \texttt{linearrec}, which shows a consistent win under both AoS and SoA
-\item \texttt{delaunay}, which demonstrates a small win ($-4.2\%$) under AoS
+\item \texttt{delaunay}, which shows a small win ($-4.2\%$) under AoS
   but a large loss ($+26.7\%$) under SoA.
 \end{itemize}
 
@@ -2090,9 +2090,9 @@ $+0.5$\,pp SoA) suggest that the baseline has already successfully
 baseline miss rates in L1 ($11.9\%$) and the dTLB ($2.5\%$) indicate a random,
 unpredictable memory access pattern.
 
-We therefore propose the following explanation: since the baseline was already
-\texttt{DeepFlatten}ed, SoA saves no indirections in the innermost loop array
-accesses (hence $+0.5$\,pp LLC load miss rate rather than a savings).
+We therefore propose the following explanation: because the baseline arrays are
+already \texttt{DeepFlatten}ed, SoA saves no indirections in the innermost loop
+array accesses (hence $+0.5$\,pp LLC load miss rate rather than a savings).
 Furthermore, random tuple accesses have worse cache efficiency in SoA layouts
 than AoS: for a two-element tuple, most random AoS accesses will read two
 successive tuple members on the same cacheline, but a random SoA access will
@@ -2165,30 +2165,31 @@ collected via \texttt{perf stat}. Our MLton compiler is configured as in
 \cref{sec:methodology} except for the choice of \texttt{-O1} rather than
 \texttt{-O3 -march=native}.
 
-For the first experiment, we pass \texttt{-fpatchable-function-entry=N,0} for $N
-\in \{0, 4, 8, \dots, 60\}$ (covering all possible 4-byte offsets within a
-  64-byte cacheline), which causes GCC to insert $N$ bytes worth of \texttt{NOP}
-  instructions at the entry point for each function in the generated C. At
-  \texttt{-O1}, GCC enforces no code alignment constraints, hence perturbing
-  \texttt{-fpatchable-function-entry=N,0} is intended to synthetically model the
-  impact of minor, insignificant program changes (e.g. duplicating the body of an
-  error-handling function that is never called at benchmark runtime) on observed
-  performance via code layout effects alone.
+For the first experiment, we pass the flag
+\texttt{-fpatchable-function-entry=N,0} for $N \in \{0, 4, 8, \dots, 60\}$
+(covering all possible 4-byte offsets within a 64-byte cacheline), which causes
+GCC to insert $N$ bytes worth of \texttt{NOP} instructions at the entry point
+for each function in the generated C. At \texttt{-O1}, GCC enforces no code
+alignment constraints, so perturbing this \texttt{NOP}-padding width $N$ is
+intended to synthetically model the impact of minor, insignificant program
+changes (e.g.\ duplicating the body of an error-handling function that is never
+called at benchmark runtime) on observed performance via code layout effects
+alone.
 
 In this experiment, we compare four different configurations:
 \begin{itemize}
 
 \item \texttt{O1}: MLton's default C toolchain configuration: \texttt{-cc-opt -O1}
 
-\item \texttt{O1\_align}: Like \texttt{-O1}, but we enable 16-byte code alignment
-  (GCC's default for \texttt{-O2}) without the rest of \texttt{-O2}:
+\item \texttt{O1\_align}: Like \texttt{-O1}, but enabling 16-byte code alignment
+  (GCC's default for \texttt{-O2}) without the rest of \texttt{-O2}:\\
   \texttt{-cc-opt -O1} \texttt{-cc-opt -falign-loops=16}
-  \texttt{-cc-opt -falign-jumps=16} \texttt{-cc-opt -falign-labels=16}
-  \texttt{-cc-opt -falign-functions=16}
+  \texttt{-cc-opt -falign-jumps=16}\\
+  \texttt{-cc-opt -falign-labels=16} \texttt{-cc-opt -falign-functions=16}
 
 \item \texttt{O2}: Regular GCC \texttt{-O2}: \texttt{-cc-opt -O2}
 
-\item \texttt{O3}: The configuration measured in this document:
+\item \texttt{O3}: The configuration measured in this document:\\
   \texttt{-cc-opt -O3} \texttt{-cc-opt -march=native}
 
 \end{itemize}

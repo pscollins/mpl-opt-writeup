@@ -931,8 +931,8 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
       \flatsem{F_j}^{\texttt{Preserve}^n}
         &= \mathtt{def}\ f_j(x_1{:}\tau_1, \dots, x_n{:}\tau_n) \mathrel{\texttt{->}} \tau : \flatsem{B_0} \cdots \flatsem{B_k} \\
       \flatsem{F_j}^{\vec{d}}
-        &= \mathtt{def}\ f_{j,\vec{d}}\big(\pi(x_1{:}\tau_1, d_1), \dots, \pi(x_n{:}\tau_n, d_n)\big) \mathrel{\texttt{->}} \tau :
-           \mathtt{bbBind}_{\vec{d}}\ B_0 \cdots B_k
+        &= \mathtt{def}\ f_{j,\vec{d}}\big(\pi(x_1{:}\tau_1, d_1), \dots, \pi(x_n{:}\tau_n, d_n)\big) \mathrel{\texttt{->}} \tau : \\
+        &\qquad \mathtt{bbBind}_{\vec{d}}\ B_0 \cdots B_k
            \qquad (\vec{d} \neq \texttt{Preserve}^n) \\
       \pi(x{:}\tau, \texttt{Preserve}) &= x{:}\tau \\
       \pi(x{:}\tau_1 * \cdots * \tau_k, \texttt{Flatten}) &= x^{(1)}{:}\tau_1, \dots, x^{(k)}{:}\tau_k \\
@@ -1509,7 +1509,7 @@ See \cref{fig:flatten_dataflow_comparison} for an illustration.
       \draw[notearr] (note7b.west) -- (c2.east);
     \end{tikzpicture}
   \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.32\textwidth}
+  \begin{subfigure}[t]{0.34\textwidth}
     \caption{After \texttt{Flatten}}
     \label{fig:df_branch_flatten}
     \centering
@@ -1534,11 +1534,11 @@ See \cref{fig:flatten_dataflow_comparison} for an illustration.
       \draw[edgeFlat]   (b0) -- (b1);
 
       % Annotations outside box
-      \node[notelbl, text=colorXBorder!90!black, anchor=east, align=right] (note8a) at (-1.18, -1.05) {whole path\\into \texttt{g}\\flattened};
+      \node[notelbl, text=colorXBorder!90!black, anchor=east, align=right] (note8a) at (-1.12, -1.05) {whole path\\into \texttt{g}\\flattened};
       \draw[notearr, draw=colorXBorder] (note8a.north east) -- ($(c1)!0.55!(b0)+(-0.04,0)$);
       \draw[notearr, draw=colorXBorder] (note8a.south east) -- ($(b0)!0.5!(b1)+(-0.04,0)$);
 
-      \node[notelbl, text=black!75, anchor=west] (note8b) at (1.24, -0.04) {no backward\\propagation;\\tuple kept};
+      \node[notelbl, text=black!75, anchor=west] (note8b) at (1.18, -0.04) {no backward\\propagation;\\tuple kept};
       \draw[notearr] (note8b.west) -- (c2.east);
     \end{tikzpicture}
   \end{subfigure}\hfill
