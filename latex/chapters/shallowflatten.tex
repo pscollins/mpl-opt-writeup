@@ -11,7 +11,7 @@ are required.
 \section{Motivation}
 As outlined in \cref{sec:background_deep_flatten}, the MLton default
 array-of-pointers layout is hostile to the design of modern CPU caches,
-introducing a load to an unpredictable, likely-cold heap location on every
+introducing a load to an unpredictable, likely cold heap location on every
 element access. The existing remedy to this problem is the \texttt{DeepFlatten}
 pass, but \texttt{DeepFlatten} only supports the case where the transformation
 is completely ``free,'' introducing zero new \texttt{tuple} allocations. From
@@ -445,7 +445,7 @@ std::vector<Point*> array_of_pointers;
       }
     \end{tikzpicture}
   \end{subfigure}
-  \caption{Array-of-Pointers (AoP) container definition and memory layout. The array contains pointers to individually-allocated \texttt{Point} structs on the heap, requiring an indirection per element access.}
+  \caption{Array-of-Pointers (AoP) container definition and memory layout. The array contains pointers to individually allocated \texttt{Point} structs on the heap, requiring an indirection per element access.}
   \label{fig:aop_example}
 \end{figure}
 
@@ -629,7 +629,7 @@ While inserting pack/unpack operations allows us to preserve pre-existing names
 and types in code that consumes container elements, the types of the containers
 themselves must be rewritten in order to reflect the new layouts. Like
 \texttt{CallFlatten} (and unlike \texttt{DeepFlatten}), \texttt{ShallowFlatten}
-aims to be a simple, purely-local transformation (rather than a complicated
+aims to be a simple, purely local transformation (rather than a complicated
 global lattice analysis). Consequently, it is necessary for the pass to
 eliminate every single appearance of a flattenable container type -- even those
 embedded inside of e.g. \texttt{datatype} definitions or other container types
@@ -1276,7 +1276,7 @@ applied to an
 \texttt{ShallowFlatten} for all containers of \texttt{int * int}), perhaps
 refined by a dataflow analysis to determine if the elements in the forbidden
 comparison may have originated in a container. This results in a
-potentially-unpleasant performance cliff for users, but there are various simple
+potentially unpleasant performance cliff for users, but there are various simple
 workarounds -- e.g. users can wrap any objects that must be tested for pointer
 equality in \texttt{ref} cells, as described above.
 
@@ -1438,7 +1438,7 @@ An additional limitation that is specific to the AoS flavor, as described above,
 is the restriction to tuples of uniform types. This is an intentional tradeoff
 for the sake of exploration, allowing us to better leverage the
 existing \texttt{Flatten} pass without a substantial re-architecture of the
-compiler -- the \texttt{SSA} IR today is insufficiently-expressive to implement
+compiler -- the \texttt{SSA} IR today is insufficiently expressive to implement
 the AoS transformation. Future work could remove this restriction by
 extending \texttt{SSA} as necessary, or by re-implementing \texttt{Flatten} to
 run (again, perhaps) in later stages of the compilation pipeline.

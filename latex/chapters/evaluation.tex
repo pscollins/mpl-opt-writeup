@@ -69,7 +69,7 @@ impact is included only for MLton.
 \end{figure}
 
 
-In order to more-faithfully measure cases where our optimizations impacted only
+In order to more faithfully measure cases where our optimizations impacted only
 a small number of benchmarks (and to avoid including confusing noise in the
 geomean results), we exclude cases where the optimization under test did not
 change the generated code. In order to achieve bit-identical output binaries in
@@ -100,7 +100,7 @@ shifting microarchitectural bottlenecks: did we introduce extra memory traffic,
 such that the workload is backend-bound, did we introduce code bloat that caused
 the workload to become frontend-bound, etc. When present, this data was
 collected using the standard Linux \texttt{perf} tool, invoked using the
-\texttt{-D \$DELAY} flag using a manually-selected \texttt{\$DELAY} value in
+\texttt{-D \$DELAY} flag using a manually selected \texttt{\$DELAY} value in
 order to exclude the (untimed) benchmark initialization phase.
 
 Across both suites, the MLton benchmark suite contains 45 benchmarks and
@@ -414,7 +414,7 @@ probably expect to see:
   duplication adding some overhead due to instruction cache effects, the
   duplicated code is fairly small.
 
-\item More-or-less no impact on any other part of the benchmark (test setup and
+\item More or less no impact on any other part of the benchmark (test setup and
   \texttt{print} shouldn't have any impact on the per-trial runtime).
 \end{enumerate}
 
@@ -882,7 +882,7 @@ For completeness, we also include side-by-side measurements for MLton in the
 \texttt{parallel-ml-bench} suite in
 \cref{fig:con_parallel_bench_mlton_chunkify}. As we can see, the largest wins in
 \texttt{linearrec} and \texttt{quickhull} persist: this suggests an
-individually-meaningful impact of the \texttt{ConApp} flattening transformation
+individually meaningful impact of the \texttt{ConApp} flattening transformation
 for this configuration, unlike the \texttt{tuple} case.
 
 %% However, it surfaces one significant loss on \texttt{mcss-opt} that likely
@@ -940,7 +940,7 @@ quality of the chunkify heuristic, rather than \texttt{CallFlatten} itself.
 \subsection{Results under \texttt{-chunkify one}}
 Based on the ``deep dive'' data from above, we once again argue that excluding
 the effect of chunkification by measuring under \texttt{-chunkify one} is a
-more-meaningful evaluation of the impact of \texttt{ConApp}-\texttt{CallFlatten}
+more meaningful evaluation of the impact of \texttt{ConApp}-\texttt{CallFlatten}
 than the default configuration.
 
 \cref{fig:con_chunkify_one_overview} presents the full set of workloads measured
@@ -992,7 +992,7 @@ increase in binary size (up from 565\%), we do not see clear evidence of
 corresponding superlinear growth in overall compile times (up 250\% with
 \texttt{-chunkify one}, vs 193\% in the default configuration). This suggests
 that with modern C compilers at high optimization levels, MLton can likely
-target significantly larger chunk sizes without inducing prohibitively-long
+target significantly larger chunk sizes without inducing prohibitively long
 compile times.
 
 \FloatBarrier
@@ -1094,7 +1094,7 @@ $O(\log n)$ critical path. See \cref{fig:quickhull_before} and
 \cref{fig:linearrec_before} for a loose representation of each algorithm.
 
 \paragraph{Observed IR changes: \texttt{quickhull}}
-Representing the \texttt{SSA} more-compactly as SML, the transformation of
+Representing the \texttt{SSA} more compactly as SML, the transformation of
 AoS-\texttt{ShallowFlatten} on \texttt{quickhull} is illustrated in
 \cref{fig:quickhull_before_after} -- the global \texttt{points} array
 (containing the set of 2D points whose convex hull we wish to compute) is
@@ -1418,7 +1418,7 @@ performance on a per-instruction basis (-45.3\% IPC, +26.4 pp backend bound) for
 an overall win (-50\% execution time); high core counts see a massive
 \textit{increase} in total instruction count (+46.4\%) accompanied by minor
 improvements to per-instruction efficiency metrics (+2.5\% IPC, -3.3 pp backend
-bound) for an overall loss (+42\% aggregate CPU time). Additionally, the most-direct
+bound) for an overall loss (+42\% aggregate CPU time). Additionally, the most direct
 measure of memory subsystem pressure, LLC load misses, shows consistent wins in
 favor of \texttt{ShallowFlatten} at both measured core counts (-4.2 pp / -5.6 pp
 at 1 core / 160 cores).
@@ -1838,7 +1838,7 @@ per-benchmark performance and binary size data, respectively).
 \end{figure}
 
 In this configuration, the impact of AoS-\texttt{ShallowFlatten} is nearly
-uniformly positive across the benchmark suite, with consistently-larger wins at
+uniformly positive across the benchmark suite, with consistently larger wins at
 higher core counts: the geomean impact scales from a 10.2\% win at 1 core up to
 a 49.3\% win at 160 cores, driven primarily by large wins on a handful of
 benchmarks (\texttt{delaunay}, \texttt{linearrec}, \texttt{nearest-nbrs}, and

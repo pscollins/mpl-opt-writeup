@@ -19,7 +19,7 @@ by \citet{mpl-orig}.
 In this document, we will explore two novel ``flattening'' strategies: the
 first, \texttt{CallFlatten} (building on top of the existing \texttt{Flatten}
 pass from \citet{flat-paper}), specializes functions in order to enable
-more-aggressive elimination of heap allocations at callsites. The second,
+more aggressive elimination of heap allocations at callsites. The second,
 \texttt{ShallowFlatten} (building on top of the existing \texttt{DeepFlatten}
 pass) transforms layouts of containers in order to eliminate pointers.
 
@@ -128,7 +128,7 @@ components and sources of noise.
 The remainder of this document is structured as follows.
 First, \cref{ch:background} provides an overview of the existing MLton
 compilation pipeline, with a focus on the intermediate representation that our
-optimizations target, alongside closely-related pre-existing optimizations.
+optimizations target, alongside closely related pre-existing optimizations.
 Next, \cref{ch:preflatten} and \cref{ch:shallowflatten} provide a rigorous
 description of our implemented optimizations, and \cref{ch:evaluation} presents
 an empirical evaluation of their impacts. Next, \cref{ch:related_work} provides

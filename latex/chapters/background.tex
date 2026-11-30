@@ -293,7 +293,7 @@ control flow (both \texttt{goto}-with-arguments and \texttt{call}-with-return)
 down to a jump table: the high-level structure of the C function generated for
 the snippet \cref{fig:chunk_ssa} is given in \cref{fig:chunk_func}. \texttt{SSA}
 block labels become entries in a C enum, and control passes between blocks
-either by direct \texttt{goto} calls (for statically-known branch targets) or
+either by direct \texttt{goto} calls (for statically known branch targets) or
 via the jump table (for indirect branches). Here and elsewhere, the provided C
 code is simplified syntactically vs the actual MLton output, but it faithfully
 represents its semantics.
@@ -525,7 +525,7 @@ In an ideal world -- in order to ensure the simplest-possible implementation
 with the best-possible performance -- MLton would collapse the entire
 \texttt{SSA} control flow graph down to a single C function. In practice,
 however, such a strategy would be prohibitively expensive, since C compile times
-scale superlinearly with function length: even a modestly-sized benchmark might
+scale superlinearly with function length: even a modestly sized benchmark might
 take 20 minutes to compile.
 
 MLton's solution to the problem of C compile times is to split the SSA control
@@ -561,7 +561,7 @@ There are two possible mechanisms to pass data along control flow edges in
 MLton, only one of which is available for inter-chunk calls: a) C function-local
 variables (which are intended to map on to target CPU registers) or b) explicit
 stack operations. Passing data via C function-local variables will in general be
-at-least-as-cheap as explicit stack operations, and often cheaper:
+at least as cheap as explicit stack operations, and often cheaper:
 either the C compiler
 register allocator succeeds at keeping the temporaries in registers, or the C
 compiler emits a spill-fetch sequence that is of roughly equivalent cost to the
@@ -879,10 +879,10 @@ In the source language, we have three basic species of data types (ignoring
 \begin{itemize}
 \item Primitive values: \texttt{int}, \texttt{bool}, \texttt{real}, etc
 \item Tuples: a fixed-sized collection of zero or more values of a
-  statically-known type, e.g. \texttt{int * int}, \texttt{real * bool * int},
+  statically known type, e.g. \texttt{int * int}, \texttt{real * bool * int},
   etc
 \item Vectors/arrays: an immutable/mutable (respectively) variable-sized
-  container for elements of a uniform, statically-known type, e.g. \texttt{int
+  container for elements of a uniform, statically known type, e.g. \texttt{int
     array}, \texttt{(int * bool) array}, etc.
 \end{itemize}
 
@@ -1541,7 +1541,7 @@ The insight of \citet{flat-paper} is to adopt a lattice-based analysis that
 ensures that, for every tuple value \texttt{t}, we flatten \texttt{t} only when
 we can guarantee that all uses are compatible with flattening, avoiding
 pathological cases (like the one of \cref{fig:bad_flatten_example}) that result
-from applying purely-local heuristics. This approach has the additional
+from applying purely local heuristics. This approach has the additional
 advantage that it handles more general cases of tuple types than a simple
 tuple-as-unary argument -- for example, it can naturally select the optimum
 representation for nested tuple types (depicted in
@@ -1599,7 +1599,7 @@ pass, which works as follows: first, it constructs a graph whose nodes
 correspond to ``data elements'' in the program (SSA values, function/block
 formal parameters, function \texttt{return} values, or \texttt{datatype}
 constructor arguments), and whose edges encode flattening constraints. A
-directed edge $(u, v)$ means that $v$ must be no-flatter-than $u$ (i.e. if $u$
+directed edge $(u, v)$ means that $v$ must be no flatter than $u$ (i.e. if $u$
 is non-flat, then $v$ must be non-flat, but if $u$ is flat, $v$ may be either
 flat or non-flat), while an undirected edge $(u, v)$ requires $u$ and $v$ to be
 equally flat. Most IR constructs that induce an edge in the dataflow graph also
@@ -2237,7 +2237,7 @@ container's elements as \texttt{tuple} objects rather than accessing their
 fields (for example, copying \texttt{tuple} objects between two containers, or
 capturing a \texttt{tuple} in a closure environment) ``poisons'' an entire
 connected component of the dataflow graph, preventing flattening. This is a
-maximally-conservative strategy, and as we will see below, it seems to miss on
+maximally conservative strategy, and as we will see below, it seems to miss on
 substantial performance opportunities in practice.
 
 %% This is the most-conservative
