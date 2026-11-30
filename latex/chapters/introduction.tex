@@ -12,16 +12,17 @@ unpredictable address in the heap.
 
 Each Standard ML compiler chooses different strategies to mitigate these costs:
 MLton \citep{mlton-website} deploys a class of optimizations that it calls
-``flattening,'' first introduced by \citet{flat-paper}. These strategies are
-also used in MLton's parallel-friendly fork, MaPLe (MPL), introduced
-by \citet{mpl-orig}.
+``flattening,'' including its \texttt{Flatten} pass (formalized by
+\citet{flat-paper}) and \texttt{DeepFlatten} pass \citep{deep-flat-email}.
+These strategies are also used in MLton's parallel-friendly fork, MaPLe (MPL),
+introduced by \citet{mpl-orig}.
 
 In this document, we will explore two novel ``flattening'' strategies: the
-first, \texttt{CallFlatten} (building on top of the existing \texttt{Flatten}
-pass from \citet{flat-paper}), specializes functions in order to enable
-more aggressive elimination of heap allocations at callsites. The second,
-\texttt{ShallowFlatten} (building on top of the existing \texttt{DeepFlatten}
-pass) transforms layouts of containers in order to eliminate pointers.
+first, \texttt{CallFlatten} (building on top of \texttt{Flatten}), specializes
+functions in order to enable more aggressive elimination of heap allocations at
+callsites. The second, \texttt{ShallowFlatten} (building on top of
+\texttt{DeepFlatten}) transforms layouts of containers in order to eliminate
+pointers.
 
 Our \texttt{CallFlatten} pass implements two distinct concrete optimizations,
 which we benchmark and analyze separately. The high-level goal of the pass is to

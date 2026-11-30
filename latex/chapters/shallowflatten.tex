@@ -445,7 +445,7 @@ std::vector<Point*> array_of_pointers;
       }
     \end{tikzpicture}
   \end{subfigure}
-  \caption{Array-of-Pointers (AoP) container definition and memory layout. The array contains pointers to individually allocated \texttt{Point} structs on the heap, requiring an indirection per element access.}
+  \caption[Array-of-Pointers (AoP) container definition and memory layout.]{Array-of-Pointers (AoP) container definition and memory layout. The array contains pointers to individually allocated \texttt{Point} structs on the heap, requiring an indirection per element access.}
   \label{fig:aop_example}
 \end{figure}
 
@@ -1172,7 +1172,7 @@ See \cref{fig:shallow_flat_statements}.
       &= a' : \tau\;\kappa_K \syneq \mathtt{prim\ Array\_to}K[\tau](a)
   \end{aligned}
   \]
-  \caption{Flavor-dependent flattenable \texttt{prim} statement transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $t = \tau_1 * \cdots * \tau_n$ ($w_t^{\Phi_{\texttt{SoA}}}(t) = n$) in $\Phi_{\texttt{SoA}}$ and $t = \tau * \cdots * \tau$ ($w_t^{\Phi_{\texttt{AoS}}}(t) = n$) in $\Phi_{\texttt{AoS}}$, container family $K \in \{\mathtt{Array}, \mathtt{Vector}\}$ ($\kappa_{\mathtt{Array}} = \mathtt{array}$, $\kappa_{\mathtt{Vector}} = \mathtt{vector}$), and fresh names $a_j, a'_j, x_j, m', i', i_j$.}
+  \caption[Flattenable \texttt{prim} statement transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$.]{Flavor-dependent flattenable \texttt{prim} statement transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $t = \tau_1 * \cdots * \tau_n$ ($w_t^{\Phi_{\texttt{SoA}}}(t) = n$) in $\Phi_{\texttt{SoA}}$ and $t = \tau * \cdots * \tau$ ($w_t^{\Phi_{\texttt{AoS}}}(t) = n$) in $\Phi_{\texttt{AoS}}$, container family $K \in \{\mathtt{Array}, \mathtt{Vector}\}$ ($\kappa_{\mathtt{Array}} = \mathtt{array}$, $\kappa_{\mathtt{Vector}} = \mathtt{vector}$), and fresh names $a_j, a'_j, x_j, m', i', i_j$.}
   \label{fig:shallow_flat_statements}
 \end{figure}
 

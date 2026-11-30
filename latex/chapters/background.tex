@@ -1505,7 +1505,7 @@ def main() -> ...:
 \end{minted}
   \end{subfigure}
 
-  \caption{A pathological case for (naive) flattening: blindly flattening
+  \caption[A pathological case for naive flattening.]{A pathological case for (naive) flattening: blindly flattening
     \texttt{t} in \texttt{f\_parent} and \texttt{f\_leaf} forces an upfront
     unpack in \texttt{main} and unnecessary 1 KB copies across calls.}
 
@@ -1582,7 +1582,7 @@ def add_vec_flat(
     # ... add elements ...
 \end{minted}
   \end{subfigure}
-  \caption{Flattening a nested tuple type: \texttt{Flatten} eliminates intermediate tuple selections by unnesting \texttt{((int * int) * (int * int))} into four scalar arguments.}
+  \caption[Flattening a nested tuple type with \texttt{Flatten}.]{Flattening a nested tuple type: \texttt{Flatten} eliminates intermediate tuple selections by unnesting \texttt{((int * int) * (int * int))} into four scalar arguments.}
   \label{fig:nested_tuple_flatten}
 \end{figure}
 
@@ -1790,7 +1790,7 @@ def g(p: int * int) -> ...:
 \end{minted}
   \end{subfigure}
 
-\caption{\texttt{Flatten} propagation. Top
+\caption[\texttt{Flatten} constraint propagation across undirected and directed edges.]{\texttt{Flatten} propagation. Top
   (\subref{fig:true_flat_undirected_before}, \subref{fig:true_flat_undirected_after}):
   successful flattening across an undirected constraint edge.
   Middle (\subref{fig:true_flat_mixed_before}, \subref{fig:true_flat_mixed_after}):
@@ -1934,7 +1934,7 @@ _ = prim Array_update(arr, 1, t')
       \draw[dashed, line width=0.65pt, color=ThesisPurple!75] (reg_tp.south east) -- (c1_f2.north east);
     \end{tikzpicture}
   \end{subfigure}
-  \caption{Container-of-tuple read and write operations in the naive
+  \caption[Container-of-tuple read and write operations in the naive representation.]{Container-of-tuple read and write operations in the naive
     representation: reading a field of an element incurs two indirections;
     writing an already-constructed element incurs one.}
   \label{fig:array_read_write}
@@ -2063,7 +2063,7 @@ float GetDistance(
         node[midway, below=2pt, font=\tiny\color{textMuted}] {64-byte DRAM cache line (eight 8-byte \texttt{Point} slots)};
     \end{tikzpicture}
   \end{subfigure}
-  \caption{Non-flat container layout and access. (a) C++ corresponding to the naive layout for \texttt{(int * int) array}. (b) Illustration of memory access patterns while executing (a).}
+  \caption[Non-flat container layout and memory access patterns.]{Non-flat container layout and access. (a) C++ corresponding to the naive layout for \texttt{(int * int) array}. (b) Illustration of memory access patterns while executing (a).}
   \label{fig:nonflat_distance}
 \end{figure}
 
@@ -2167,7 +2167,7 @@ float GetDistanceFlat(
         node[midway, below=2pt, font=\tiny\color{textMuted}] {64-byte DRAM cache line (eight 8-byte \texttt{Point} slots)};
     \end{tikzpicture}
   \end{subfigure}
-  \caption{Flat container layout and access. (a) C++ corresponding to the flattened layout for \texttt{(int * int) array}. (b) Illustration of memory access patterns while executing (a).}
+  \caption[Flat container layout and memory access patterns.]{Flat container layout and access. (a) C++ corresponding to the flattened layout for \texttt{(int * int) array}. (b) Illustration of memory access patterns while executing (a).}
   \label{fig:flat_distance}
 \end{figure}
 
@@ -2218,7 +2218,7 @@ struct FlatPairArrayTuple {
 };
 \end{minted}
   \end{subfigure}
-  \caption{Comparison of generated C array layouts for \texttt{(int * int) array} before and after \texttt{DeepFlatten}. (a) Naive container holding pointers to out-of-line heap tuples. (b) Dense container embedding tuple components directly into array elements.}
+  \caption[Generated C array layouts before and after \texttt{DeepFlatten}.]{Comparison of generated C array layouts for \texttt{(int * int) array} before and after \texttt{DeepFlatten}. (a) Naive container holding pointers to out-of-line heap tuples. (b) Dense container embedding tuple components directly into array elements.}
   \label{fig:flatten_generated_c}
 \end{figure}
 
@@ -2422,7 +2422,7 @@ def call2() -> int:
   ...
 \end{minted}
   \end{subfigure}
-  \caption{Illustration of the generated \texttt{SSA} for a simple higher-order
+  \caption[Generated \texttt{SSA} for a simple higher-order function.]{Illustration of the generated \texttt{SSA} for a simple higher-order
     function. Closures are represented by \texttt{datatype} values, requiring a
     \texttt{case} dispatch at the callsite inside \texttt{doOp}.}
   \label{fig:hofo_no_polyvar}
@@ -2481,7 +2481,7 @@ def call3() -> int:
   ...
 \end{minted}
   \end{subfigure}
-  \caption{Illustration of closure conversion with a non-empty capture
+  \caption[Closure conversion with a non-empty capture environment.]{Illustration of closure conversion with a non-empty capture
     environment. The \texttt{datatype} variant \texttt{xEnv\_AddBias} carries
     the captured variable as payload, which is passed to the target basic block
     upon dispatch.}
@@ -2549,7 +2549,7 @@ struct FooDatatype {
 \end{minted}
   \end{subfigure}
 
-  \caption{Representation of \texttt{datatype} values with tuple payloads in lowered C code.
+  \caption[Representation of \texttt{datatype} values with tuple payloads in lowered C code.]{Representation of \texttt{datatype} values with tuple payloads in lowered C code.
     \texttt{FooDatatype} is a tagged union with a pointer to a heap-allocated payload.}
 
   \label{fig:datatype_tuple_payload}
