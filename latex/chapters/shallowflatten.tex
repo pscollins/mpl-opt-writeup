@@ -870,7 +870,7 @@ final result of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
   \label{fig:shallow_flat_toplevel}
 \end{figure}
 
-\paragraph{Flavor-dependent type transformation}
+\paragraph{Type transformation}
 
 For $\Phi_{\texttt{SoA}}$, the flavor-dependent type transformation consists in
 rewriting container-of-tuple types to tuple-of-containers; for $\Phi_{\texttt{AoS}}$ it
@@ -895,7 +895,7 @@ See \cref{fig:shallow_flat_types} for a formalization.
   \label{fig:shallow_flat_types}
 \end{figure}
 
-\paragraph{Flavor-dependent statement transformation}
+\paragraph{Statement transformation}
 The ``passthrough'' behavior for \texttt{statement}s without a
 flattenable \texttt{prim} is already specified
 by \cref{fig:shallow_flat_toplevel}, and so all that remains is to provide the
