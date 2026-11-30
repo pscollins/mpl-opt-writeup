@@ -2010,13 +2010,27 @@ The SoA data presents a similar picture, with a slightly smaller increase to
 total instructions ($-45.2\%$ vs.\ $-50.5\%$) but larger improvements to IPC
 ($+25.3\%$ vs.\ $+8.5\%$) despite smaller wins in LLC load misses ($-7.4$\,pp
 vs.\ $-10.4$\,pp), accompanied by a larger win in backend-bound cycles
-($-7.3$\,pp vs.\ $-2.0$\,pp). We suggest the following interpretation: on the
-SoA side, \texttt{Flatten} has failed to eliminate the outermost wrapper
-\texttt{tuple} of the array; consequently we see more fast, easy instructions
-that hit in the cache while reading through the wrapper tuple (and therefore a
-higher IPC) -- despite slightly worse locality in the innermost array operations
-due to reads to far-apart parallel arrays pushing data out of the cache
-hierarchy (and hence a worse LLC load miss rate).
+($-7.3$\,pp vs.\ $-2.0$\,pp). Combined with the the larger win in L1 cache
+misses (-.5pp vs +1.3pp), we propose the following interpretation: because
+\texttt{linearrec} streams sequentially over its arrays, the hardware prefetcher
+easily tracks the two parallel streams of loads (and hence better locality in
+L1) -- however, SoA includes some source of extra cheap, predictable
+instructions (for example, loads through a wrapper tuple that failed to flatten)
+that easily overlap with memory transfers (leading to higher IPC and lower
+backend-bound cycles) but do not contribute to higher overall benchmark
+performance (confirmed by overlapping confidence intervals for \texttt{linearrec
+  time in \cref{fig:TODO WHATS THE COMPARISON CHART}).
+
+%% streams of loads are easily tracked by the hardware prefetcher
+
+
+%% We suggest the following interpretation: on the
+%% SoA side, \texttt{Flatten} has failed to eliminate the outermost wrapper
+%% \texttt{tuple} of the array; consequently we see more fast, easy instructions
+%% that hit in the cache while reading through the wrapper tuple (and therefore a
+%% higher IPC) -- despite slightly worse locality in the innermost array operations
+%% due to reads to far-apart parallel arrays pushing data out of the cache
+%% hierarchy (and hence a worse LLC load miss rate).
 
 
 %% %% interpret this as follows: SoA has slighly worse locality in the inner
