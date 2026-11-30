@@ -105,30 +105,20 @@ collected using the standard Linux \texttt{perf} tool (version 7.0.14).
 
 All \texttt{perf} measurements are carefully controlled for a number of effects.
 First, we exclude initialization, warmup, and teardown work by invoking the tool
-under \texttt{--control=fifo} mode, and using a Python script to toggle
-collection based on the benchmark binary's \texttt{stddout} output
+under \texttt{--delay=-1 --control=fifo} mode, and using a Python script to toggle
+collection based on the benchmark binary's \texttt{stdout} output
 (\texttt{parallel-ml-bench} benchmarks use a standardized output format that
 signals the end of the warmup phase and the end of the test phase). Second, we
 run each benchmark in fixed-iteration mode, so that \texttt{task-clock}
 measurements (aggregate CPU time across all threads) are directly comparable
-between the baseline and the test. Finally, in order to avoid artifacts
+between the baseline and the test. Finally, to avoid artifacts
 resulting from multiplexing limited CPU performance counters across too many
 metrics, we collect each benchmark configuration's data in three runs. Using row
 names from e.g. \cref{tab:uarch_delaunay}, the first run captures the
-``Execution Overview'' and ``Topdown L1 (\%)'' sections; the second two capture
+``Execution Overview'' and ``Topdown L1 (\%)'' sections; the remaining two capture
 the first and last two rows of ``Miss Rates (\%),'' respectively. Consequently,
 for benchmarks with high run-to-run variation, data captured from separate
 executions may be inconsistent.
-
-%% ???, one for ???, and one for ???. Consequently, for noisy benchmarks
-
-%% In order
-%% to avoid measuring initialization or warmup work, measurements were collected
-%% using \texttt{perf stat --delay=-1 --control=fifo}: a wrapper Python script
-%% triggered collection by parsing \texttt{stdout} 
-%% , invoked using the
-%% \texttt{-D \$DELAY} flag using a manually selected \texttt{\$DELAY} value in
-%% order to exclude the (untimed) benchmark initialization phase.
 
 Across both suites, the MLton benchmark suite contains 45 benchmarks and
 \texttt{parallel-\allowbreak ml-\allowbreak bench} contains 34 benchmarks.
