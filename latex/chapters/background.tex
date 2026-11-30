@@ -1019,7 +1019,10 @@ Similarly to tuples, array and vector types correspond in memory to C
 data allocated on the heap. Like tuples, container types are arranged so that
 metadata appears at a negative offset from the ``base'' of the object, and data
 members appear at positive offsets. Container type header metadata tracks the
-container length in addition to the GC metadata.
+container length in addition to the GC metadata.\footnote{In MLton and MPL,
+sequence metadata also includes an 8-byte \texttt{GC\_sequenceCounter} word at
+offset \texttt{-24} (24 bytes total) used by MLton's mark-compact collector; we
+omit this field in our diagrams for brevity.}
 
 \begin{figure}[H]
   \centering
@@ -1548,48 +1551,51 @@ The insight of \citet{flat-paper} is to adopt a lattice-based analysis that
 ensures that, for every tuple value \texttt{t}, we flatten \texttt{t} only when
 we can guarantee that all uses are compatible with flattening, avoiding
 pathological cases (like the one of \cref{fig:bad_flatten_example}) that result
-from applying purely local heuristics. This approach has the additional
-advantage that it handles more general cases of tuple types than a simple
-tuple-as-unary argument -- for example, it can naturally select the optimum
-representation for nested tuple types (depicted in
+from applying purely local heuristics. This approach has the additional advantage that it handles more general tuple
+boundaries than simple unary function arguments -- for example, it can flatten
+tuples across function return values, block jumps, and \texttt{datatype}
+constructor payloads (depicted for a 4-tuple argument and 2-tuple return in
 \cref{fig:nested_tuple_flatten}).
 
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Nested tuple representation}
+    \caption{Unflattened tuple argument and return}
     \label{fig:nested_tuple_unflattened}
     \vspace{1mm}
 \begin{minted}[fontsize=\footnotesize,frame=single,framesep=2.5mm,rulecolor=\color{black!20}]{python}
 def add_vec(
-  input: ((int * int) * (int * int))
-) -> int:
+  input: int * int * int * int
+) -> int * int:
   block bb0():
-    lhs: int * int = select (input, 0)
-    rhs: int * int = select (input, 1)
-    lhs_x: int = select (lhs, 0)
-    lhs_y: int = select (lhs, 1)
-    rhs_x: int = select (rhs, 0)
-    rhs_y: int = select (rhs, 1)
-    # ... add elements ...
+    x0: int = select (input, 0)
+    y0: int = select (input, 1)
+    x1: int = select (input, 2)
+    y1: int = select (input, 3)
+    rx: int = prim Word32_add (x0, x1)
+    ry: int = prim Word32_add (y0, y1)
+    res: int * int = tuple (rx, ry)
+    return res
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Flattened 4-ary representation}
+    \caption{Flattened arguments and multi-value return}
     \label{fig:nested_tuple_flattened}
     \vspace{1mm}
 \begin{minted}[fontsize=\footnotesize,frame=single,framesep=2.5mm,rulecolor=\color{black!20}]{python}
 def add_vec_flat(
-  lhs_x: int, lhs_y: int,
-  rhs_x: int, rhs_y: int
-) -> int:
+  x0: int, y0: int,
+  x1: int, y1: int
+) -> int, int:
   block bb0():
-    # Direct access: tuple selects
-    # are completely eliminated
-    # ... add elements ...
+    # Tuple selects and return-tuple
+    # allocation are eliminated
+    rx: int = prim Word32_add (x0, x1)
+    ry: int = prim Word32_add (y0, y1)
+    return rx, ry
 \end{minted}
   \end{subfigure}
-  \caption[Flattening a nested tuple type with \texttt{Flatten}.]{Flattening a nested tuple type: \texttt{Flatten} eliminates intermediate tuple selections by unnesting \texttt{((int * int) * (int * int))} into four scalar arguments.}
+  \caption[Flattening tuple arguments and returns with \texttt{Flatten}.]{Flattening across argument and return boundaries: \texttt{Flatten} unpacks the 4-tuple input into four scalar arguments and converts the 2-tuple return into a multi-value return.}
   \label{fig:nested_tuple_flatten}
 \end{figure}
 
