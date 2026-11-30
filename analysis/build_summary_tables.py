@@ -677,13 +677,13 @@ def _latex_escape(text: str) -> str:
 
 
 def _fmt_pct_latex(val: float, precision: int) -> str:
-    return f"{val:+.{precision}f}\\%"
+    return f"${val:+.{precision}f}\\%$"
 
 
 def _fmt_ci_latex(ci: Optional[CI], precision: int) -> str:
     if ci is None:
         return ""
-    return f" {{\\scriptsize[{ci[0]:+.{precision}f}, {ci[1]:+.{precision}f}]}}"
+    return f" {{\\scriptsize$[{ci[0]:+.{precision}f}, {ci[1]:+.{precision}f}]$}}"
 
 
 def _stack_latex(line1: str, line2: str) -> str:
