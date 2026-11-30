@@ -455,7 +455,7 @@ which we will describe in the following section. After applying these
 heuristics, we observe that the code bloat is modest in nearly all benchmarks
 (\cref{fig:appendix_tuple_mlton,fig:appendix:tuple_parallel_bench_mpl_summary,fig:appendix_con_mlton,fig:appendix:con_parallel_bench_mpl_summary}),
 with geomean binary-size increases below $10\%$ across both \texttt{tuple}- and
-\texttt{ConApp}-\texttt{CallFlatten}, aside from a single pathological outlier
+\texttt{ConApp}-\texttt{CallFlatten}, driven largely by a single pathological outlier
 (\texttt{logic} under \texttt{ConApp}-\texttt{CallFlatten}).
 
 %% \hl{TODO: MORE CONCRETE EXAMPLE?}
@@ -469,10 +469,10 @@ calls: consider, for example, a function that recursively acts on
 a \texttt{tuple} argument, as depicted in \cref{fig:rec_func_sml_ssa}. In this
 case, phrasing our transformation as a strictly local peephole optimization has
 a fundamental limitation: we can never flatten the recursive call inside of a
-flattened specialization (\cref{fig:bad_flat_rec_func_ssa}). In order to fix
-this issue, it is necessary to iteratively apply the transformation to the
-emitted specializations, so that a flattenable call within the flattened
-specialization can call itself rather than the original function.
+flattened specialization (\cref{fig:bad_flat_rec_func_ssa}). As a fix, it is
+necessary to iteratively apply the transformation to the emitted
+specializations, so that a flattenable call within the flattened specialization
+can call itself rather than the original function.
 See \cref{fig:good_flat_rec_func_ssa} for an example.
 
 \begin{figure}[htbp]
@@ -483,10 +483,10 @@ See \cref{fig:good_flat_rec_func_ssa} for an example.
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{sml}
 fun fibPair (xs: int * int, n: int)
-  : (int * int) = let
+  : int = let
   val (x1, x2) = xs
 in
-  if n = 0 then xs
+  if n = 0 then x1
   else fibPair ((x2, x1+x2), n-1)
 end
 \end{minted}
@@ -496,7 +496,7 @@ end
     \label{fig:rec_func_ssa}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
-def fib_pair(xs: int * int, n: int) -> int * int:
+def fib_pair(xs: int * int, n: int) -> int:
   block bb0():
     x1: int = select(xs, 0)
     x2: int = select(xs, 1)
@@ -506,7 +506,7 @@ def fib_pair(xs: int * int, n: int) -> int * int:
     | false => goto bb2()
 
   block bb1():
-    return xs
+    return x1
 
   block bb2():
     s: int = prim Word32_add(x1, x2)
@@ -528,7 +528,7 @@ def fib_pair(xs: int * int, n: int) -> int * int:
     \label{fig:bad_flat_rec_func_orig}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
-def fib_pair(xs: int * int, n: int) -> int * int:
+def fib_pair(xs: int * int, n: int) -> int:
   block bb0():
     x1: int = select(xs, 0)
     x2: int = select(xs, 1)
@@ -538,7 +538,7 @@ def fib_pair(xs: int * int, n: int) -> int * int:
     | false => goto bb2()
 
   block bb1():
-    return xs
+    return x1
 
   block bb2():
     s: int = prim Word32_add(x1, x2)
@@ -554,7 +554,7 @@ def fib_pair(xs: int * int, n: int) -> int * int:
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
 def fib_pair_flat(x1: int, x2: int,
-                  n: int) -> int * int:
+                  n: int) -> int:
   block bb0():
     cond: bool = prim Word32_equal(n, 0)
     case cond of
@@ -562,8 +562,7 @@ def fib_pair_flat(x1: int, x2: int,
     | false => goto bb2()
 
   block bb1():
-    res: int * int = tuple(x1, x2)
-    return res
+    return x1
 
   block bb2():
     s: int = prim Word32_add(x1, x2)
@@ -585,7 +584,7 @@ def fib_pair_flat(x1: int, x2: int,
     \label{fig:good_flat_rec_func_orig}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
-def fib_pair(xs: int * int, n: int) -> int * int:
+def fib_pair(xs: int * int, n: int) -> int:
   block bb0():
     x1: int = select(xs, 0)
     x2: int = select(xs, 1)
@@ -595,7 +594,7 @@ def fib_pair(xs: int * int, n: int) -> int * int:
     | false => goto bb2()
 
   block bb1():
-    return xs
+    return x1
 
   block bb2():
     s: int = prim Word32_add(x1, x2)
@@ -611,7 +610,7 @@ def fib_pair(xs: int * int, n: int) -> int * int:
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
 def fib_pair_flat(x1: int, x2: int,
-                  n: int) -> int * int:
+                  n: int) -> int:
   block bb0():
     cond: bool = prim Word32_equal(n, 0)
     case cond of
@@ -619,8 +618,7 @@ def fib_pair_flat(x1: int, x2: int,
     | false => goto bb2()
 
   block bb1():
-    res: int * int = tuple(x1, x2)
-    return res
+    return x1
 
   block bb2():
     s: int = prim Word32_add(x1, x2)
@@ -677,6 +675,7 @@ def fib_pair_flat(x1: int, x2: int,
 
 %% \hl{TODO: CONAPP IS NOT INTRODUCED PROPERLY BEFORE THIS}
 
+\FloatBarrier
 \section{Implementation}
 We separate the action of the pass into two (interleaved) phases: first,
 analysis; second, transformation. The analysis phase differs
