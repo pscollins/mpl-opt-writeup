@@ -9,8 +9,8 @@ In the evaluation below, we will use two sets of benchmarks:
   comparison between tail-recursive and non-tail-recursive Fibonacci
   implementations).
 
-\item \texttt{parallel-ml-bench}: an MPL-specific benchmark suite introduced as
-  part of \citet{mpl-orig}. This benchmark suite is focused largely on
+\item \texttt{parallel-ml-bench}: an MPL-specific benchmark suite introduced by
+  \citet{mpl-orig}. This benchmark suite is focused largely on
   parallelism-friendly workloads, i.e. HPC, computational geometry, etc.
 
 \end{enumerate}
@@ -24,7 +24,7 @@ sides (MLton or MPL, respectively), using compiler flags to enable/disable
 passes as needed to test the impact of each optimization. All measurements are
 reported as a relative runtime change $\left(\frac{\texttt{test}}{\texttt{base}} - 1\right)
 \times 100\%$: negative values indicate a reduction in runtime (i.e. the
-``good'' outcome); while positive values indicate an increase in runtime (i.e. a
+``good'' outcome), while positive values indicate an increase in runtime (i.e. a
 regression, the ``bad'' outcome). Here, \texttt{test} and \texttt{base}
 correspond to the mean runtime across all trials for the test or base side
 (respectively), and the reported geomean impacts are calculated over the
@@ -42,10 +42,12 @@ dramatically different results on similar host CPUs (Intel Ice Lake vs AMD Ryzen
 went away after supplying C compiler flags that controlled low-level code layout
 options, e.g. \texttt{-falign-loops}, which are enabled by default at
 \texttt{-O2} and above. We also chose to enable \texttt{-march=native} because
-it reduced the strange variance described above. Since this effect impacts all
-benchmark data collected against MLton-derived compilers and it appears not to
-be highlighted in any of the published MLton literature, we include a small
-empirical demonstration at the end of this chapter, \cref{sec:mlton_noise}.
+it reduced the strange variance described above -- all measurements reported in
+this document were collected with \texttt{-O3 -march=native}. Since this effect
+impacts all benchmark data collected against MLton-derived compilers and it
+appears not to be highlighted in any of the published MLton literature, we
+include a small empirical demonstration at the end of this chapter,
+\cref{sec:mlton_noise}.
 
 As we'll discuss in more detail below, directly examining the experiment data
 makes it clear that trial runtimes are not normally distributed: as can be seen
