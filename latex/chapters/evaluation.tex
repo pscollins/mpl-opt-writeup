@@ -116,7 +116,9 @@ resulting from multiplexing limited CPU performance counters across too many
 metrics, we collect each benchmark configuration's data in three runs. Using row
 names from e.g. \cref{tab:uarch_delaunay}, the first run captures the
 ``Execution Overview'' and ``Topdown L1 (\%)'' sections; the second two capture
-the first and last two rows of ``Miss Rates (\%),'' respectively.
+the first and last two rows of ``Miss Rates (\%),'' respectively. Consequently,
+for benchmarks with high run-to-run variation, data captured from separate
+executions may be inconsistent.
 
 %% ???, one for ???, and one for ???. Consequently, for noisy benchmarks
 
