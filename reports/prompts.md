@@ -17,7 +17,7 @@ Other things to keep an eye out for:
 * When I cite a work, try to investigate the cited work to confirm or deny that
   I am referring to it correctly.
 
-* Repetitive language or long-winded sentences
+* Repetitive, awkward, or long-winded language
 
 Please flag issues exhaustively -- it's easier to ignore a bad finding than to
 re-discover it for myself.
