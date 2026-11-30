@@ -1436,22 +1436,20 @@ an overall win ($-50\%$ execution time); at high core counts, however, that
 instruction savings almost entirely disappears ($-2.3\%$ total instructions),
 accompanied by slightly worse per-instruction efficiency ($-4.5\%$ IPC,
 $+1.4$\,pp backend bound) and a slight overall loss ($+2.5\%$ aggregate CPU
-time). Additionally, the most direct
-measure of memory subsystem pressure, LLC load misses, shows consistent wins in
-favor of \texttt{ShallowFlatten} at both measured core counts ($-4.2$\,pp / $-5.6$\,pp
-at 1 core / 160 cores).
+time). However, the most direct measures of memory subsystem pressure (LLC load
+miss and L1 D-Cache miss rates) change only modestly at both core counts
+($+0.8$\,pp / $-2.4$\,pp and $+1.1$\,pp / $+0.6$\,pp for 1 and 160 cores,
+respectively, as a fraction of cache loads).
 
 We suggest the following explanation for these contradictory effects, which we
 will develop further in the next step of our investigation.
 
-First, considering low core counts: in the baseline, the
-out-of-line tuple allocations generate significant work for the garbage
-collector, manifesting (at low core counts) as inflated instruction counts due
-to cycles spent executing GC code. These allocation and GC codepaths are
-much more CPU-friendly and put less pressure on the memory subsystem than
-the core algorithm, diluting the portion of time spent backend bound. Meanwhile,
-eliminating pointer indirection and boxed-tuple traffic improves locality, which
-still shows up in the lower LLC load miss rate despite the drop in aggregate IPC.
+First, considering low core counts: in the baseline, the out-of-line tuple
+allocations generate significant work for the garbage collector, manifesting (at
+low core counts) as inflated instruction counts due to cycles spent executing GC
+code. These allocation and GC codepaths are much more CPU-friendly and put less
+pressure on the memory subsystem than the core algorithm, diluting both the
+backend bound percentage and the L1 / LLC miss rates.
 
 
 At high core counts, we argue that \texttt{ShallowFlatten} continues to drive
