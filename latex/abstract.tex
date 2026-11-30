@@ -8,13 +8,12 @@ degree of freedom to choose representations so as to maximize performance. As a
 general rule, on modern CPU architectures, the overarching goal of such choices
 is to eliminate indirections and improve locality.
 
-This paper explores two novel flattening optimizations: \texttt{CallFlatten},
+This thesis explores two novel flattening optimizations: \texttt{CallFlatten},
 which seeks to unbox aggregates passed across function calls,
 and \texttt{ShallowFlatten}, which seeks to unbox aggregates stored in
 containers. We implement these optimizations in both the MLton compiler and its
-parallel variant, MaPLe (MPL), and measure their impact across two
-benchmark suites: MLton's (sequential) benchmarks, and
-MPL's \texttt{parallel-ml-bench}.
+parallel variant, MaPLe (MPL), and measure their impact across two benchmark
+suites: MLton's (sequential) benchmarks, and MPL's \texttt{parallel-ml-bench}.
 
 Under ``fair'' conditions, we find that \texttt{CallFlatten} is broadly
 neutral-to-negative (geomean 2.7\% win to 4.2\% loss across benchmark
@@ -28,10 +27,12 @@ significant regression drops from 48.2\% to 15.4\%; geomean 2.9\% win to 1.0\%
 loss), and \texttt{ShallowFlatten} performance strongly improves (geomean wins
 of up to 50\%).
 
-In the course of the evaluation, we also note that the default C toolchain
-settings for both MLton and MPL lead to severe instability in performance
-measurements, yielding per-benchmark performance swings of up to 50\% for no-op
-changes.
+In the course of the evaluation, we also experimentally demonstrate that the
+default C toolchain settings for MLton and MPL lead to severe instability in
+performance measurements -- with controlled no-op code-layout experiments
+yielding per-benchmark swings of up to 56\% -- and identify alternative settings
+that mitigate this effect.
+
 
 %% \hl{TODO: FILL IN}
 

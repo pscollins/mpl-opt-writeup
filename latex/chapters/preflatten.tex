@@ -467,7 +467,7 @@ def g_flat_env1(x0: a, x1: b) -> ...:
     # ...uses of x0, x1...
 \end{minted}
   \end{subfigure}
-  \caption{\texttt{datatype}-\texttt{CallFlatten} creates new opportunities for \texttt{Flatten}}
+  \caption{\texttt{ConApp}-\texttt{CallFlatten} creates new opportunities for \texttt{Flatten}.}
   \label{fig:simplify_enable_flatten}
 \end{figure}
 
@@ -542,8 +542,8 @@ def fib_pair(xs: int * int, n: int) -> int * int:
     call tail fib_pair(next_xs, next_n)
 \end{minted}
   \end{subfigure}
-  \caption{A tail-recurisve Fibonacci implementation in SML, alongside its
-  \texttt{SSA} representation (without \texttt{CallFlatten})}
+  \caption{A tail-recursive Fibonacci implementation in SML, alongside its
+  \texttt{SSA} representation (without \texttt{CallFlatten}).}
   \label{fig:rec_func_sml_ssa}
 \end{figure}
 
