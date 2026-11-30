@@ -19,11 +19,10 @@ caller: our contribution is to eliminate this overhead in cases where the callee
 is known statically.
 
 \citet{higher-order-flattening} introduce a theoretical framework to solve the
-problem of the \texttt{tuple}-\texttt{CallFlatten} transformation in the context
-of a higher-order language, i.e. solving the SML-NJ-lineage (CPS IR) equivalent
-of MLton's \citet{flat-paper}. We avoid the complexity that
-\citet{higher-order-flattening} address by implementing our optimizations in
-MLton's first-order \texttt{SSA} IR.
+problem of tuple flattening in the context of a higher-order language, i.e.
+solving the SML-NJ-lineage (CPS IR) equivalent of MLton's \citet{flat-paper}. We
+avoid the complexity that \citet{higher-order-flattening} address by
+implementing our optimizations in MLton's first-order \texttt{SSA} IR.
 
 \citet{manticore-arity-paper} solve the problem of tuple flattening for
 a CPS IR (as addressed by \citet{higher-order-flattening}) in the context of a
