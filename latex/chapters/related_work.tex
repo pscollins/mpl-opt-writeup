@@ -76,15 +76,16 @@ basis of function-valued arguments (which we naturally subsume under
 \texttt{datatype} constructor matching in the context of MLton's first-order
 IR).
 
-\citet{local-paper} aims to achieve a goal that is aligned with our
+\citet{local-paper} aim to achieve a goal that is aligned with our
 \texttt{ConApp}-\texttt{CallFlatten} -- eliminating pointer indirections while
 traversing ADTs -- but they are primarily concerned with eliminating
-(de)serialization overhead, in the style of \citet{flatbuffers}: their location
-calculus unifies in-memory and on-disk layouts, compiling recursive programs to
-efficiently pack/unpack into contiguously packed byte buffers. By contrast, our
-\texttt{ConApp}-\texttt{CallFlatten} leaves the in-memory representation of
-\texttt{datatype} objects unchanged, aiming instead to elide allocation of
-particular \texttt{datatype} objects passed across function boundaries.
+(de)serialization overhead, in the style of FlatBuffers \citep{flatbuffers}:
+their location calculus unifies in-memory and on-disk layouts, compiling
+recursive programs to operate directly on contiguously packed byte buffers. By
+contrast, our \texttt{ConApp}-\texttt{CallFlatten} leaves the in-memory
+representation of \texttt{datatype} objects unchanged, aiming instead to elide
+allocation of particular \texttt{datatype} objects passed across function
+boundaries.
 
 %% \citet{local-paper} and \citet{adt4hpc-paper} aim to achieve a similar goal to
 %% our \texttt{ConApp} flattening (eliminating indirections while traversing ADTs),
@@ -96,16 +97,17 @@ particular \texttt{datatype} objects passed across function boundaries.
 \citet{adt4hpc-paper}, likewise, aims to enable efficient access to ADT objects
 in the style of our \texttt{ConApp}-\texttt{CallFlatten}: their approach differs
 from ours by offering the programmer manual, explicit control over the in-memory
-representation of a particular type across the program; whereas we aim only to
+representation of a particular type across the program, whereas we aim only to
 eliminate allocations of \texttt{datatype} objects around callsites, without
 changing their representations elsewhere.
 
-\citet{double-steal-paper} is another contribution in the same line as our
-\texttt{ConApp}-\texttt{CallFlatten}, aiming to eliminate pointers introduced by
-ADTs in the source language. Their contribution is a on a novel, lossless
-in-memory representation for the ADT object (in the style of
-\citet{adt4hpc-paper}), whereas we leave allocated \texttt{datatype} objects
-unchanged, but attempt to elide allocations.
+The work of \citet{double-steal-paper} is another contribution in the same line
+as our \texttt{ConApp}-\texttt{CallFlatten}, aiming to eliminate pointers
+introduced by ADTs in the source language. Their contribution focuses on a
+novel, lossless in-memory representation for the ADT object (in the style of
+\citet{adt4hpc-paper}, though automatic rather than programmer-specified),
+whereas we leave allocated \texttt{datatype} objects unchanged, but attempt to
+elide allocations.
 
 %% also investigates a similar problem to our
 %% \texttt{ConApp} flattening (eliminating pointers introduced by ADTs in the
@@ -113,42 +115,51 @@ unchanged, but attempt to elide allocations.
 %% in-memory representation for the ADT rather than optimizing out the ADT metadata
 %% entirely.
 
-\citet{bbv-paper} apply similar techniques to our \texttt{ConApp} flattening
-(i.e. emitting specialized code based on callers) in the context of optimizing a
-dynamically-typed language. Our work differs from theirs in that we specialize
-only on properties that we can guarantee from the type system, and so both our
-policy decisions and our implementation mechanism are greatly simplified (the
-latter relying entirely on standard, pre-existing optimization techniques to
-``clean up'' in the specialized blocks).
-
-\hl{TODO: CHECK}
+\citet{bbv-paper} apply similar techniques to our
+\texttt{ConApp}-\texttt{CallFlatten} (emitting specialized code based on
+callers) in the context of optimizing a dynamically typed language. Our work
+differs from theirs in that we specialize only on properties that we can
+guarantee from the type system, and so both our policy decisions and our
+implementation mechanism are greatly simplified (the latter relying entirely on
+standard, pre-existing optimization techniques to ``clean up'' in the
+specialized blocks).
 
 The equivalent transformation in C/C++ compilers like \texttt{clang} or
-\texttt{gcc} is referred to as ``scalar replacement of aggregates,'' (SROA) as
+\texttt{gcc} is referred to as ``scalar replacement of aggregates'' (SROA), as
 described by \citet{munchick-compiler-design}. Since these languages natively
 support ``unboxed'' \texttt{struct} value types, the goal in this context is to
 enable subsequent optimizations like constant or copy propagation, rather than
 to eliminate heap allocations. In order for the transformation to be sound, the
 compiler must prove that no references to the aggregate escape the current
 function, since (like our tuple flattening), the transformation cannot preserve
-\hl{pointers to the original object}. Due to separate compilation and fixed ABI
-constraints, \texttt{clang} and \texttt{gcc} do not, in general, have the
-freedom to change function signatures in the style of our \texttt{CallFlatten}.
-\hl{TODO: NEED REFERENCE FOR THE SECOND PART}
+pointers to the original object. Due to separate compilation and fixed ABI
+constraints (as described by \citet{amd64-abi}), \texttt{clang} and \texttt{gcc}
+do not, in general, have the freedom to change function signatures in the style
+of our \texttt{CallFlatten}, and hence SROA is primarily an intraprocedural
+optimization rather than an interprocedural one.
 
 SROA is also a common optimization technique in higher-level, JIT-compiled
 languages, such as Java. \citet{partial-escape-thesis} provides a detailed
 introduction to the general optimization for Java, and additionally introduces a
 new ``partial escape analysis'' that solves a similar problem to our
 mixed-caller \texttt{CallFlatten} transformation. In the Java case, the benefits
-of SROA are more-similar to the MLton case than the \texttt{clang} case -- Java
+of SROA are more similar to the MLton case than the \texttt{clang} case -- Java
 aggregate objects are heap allocated, and hence replacement with scalars
-eliminates an allocation. The soundness analysis in the Java case is identical
-to the C/C++ case -- the compiler must prove that references to the flattenable
-object do not escape the current scope. \citet{partial-escape-analysis}
-introduce a novel technique to enable SROA when an object escapes in some (but
-not all) control flow paths: their solution is to delay the ``pack'' operation
-in order to exclude the non-escaping paths \hl{TODO: how to summarize difference?}
+eliminates an allocation. For the general problem of escape analysis, the
+soundness analysis in the Java case is identical to the C/C++ case -- the
+compiler must prove that references to the flattenable object do not escape the
+current scope. Partial escape analysis enables SROA when an object escapes in
+some (but not all) code paths by delaying the ``pack'' sequence until
+immediately before an escaping path (such as a non-inlined function call) is
+executed. By contrast, our \texttt{CallFlatten} is an interprocedural
+optimization -- our goal is to move the ``pack'' sequence across function call
+boundaries, rather than delay the point when it is called within a function.
+
+
+%% \citet{partial-escape-analysis}
+%% introduce a novel technique to enable SROA when an object escapes in some (but
+%% not all) control flow paths: their solution is to delay the ``pack'' operation
+%% in order to exclude the non-escaping paths \hl{TODO: how to summarize difference?}
 
 
 %% DeepFlatten-focused examples
@@ -236,4 +247,4 @@ MLton.
 %% representation data-parallel computation has a long history in the
 %% literature
 
-\hl{TODO: OpenJDK Project Valhalla in shallowflatten.tex}
+%% \hl{TODO: OpenJDK Project Valhalla in shallowflatten.tex}

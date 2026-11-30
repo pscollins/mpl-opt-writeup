@@ -13,3 +13,6 @@ Other things to keep an eye out for:
 
 * All code snippets that claim to be "SSA" (i.e. anything with python syntax)
   should match the formal grammar of background.tex
+
+Please flag issues exhaustively -- it's easier to ignore a bad finding than to
+re-discover it for myself.
