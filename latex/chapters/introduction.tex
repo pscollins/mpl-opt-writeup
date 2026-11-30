@@ -32,36 +32,20 @@ optimization passes to eliminate the constructed object completely (in some
 cases). These two optimizations target two of the language's object
 types: \texttt{tuple} aggregates and tagged-union \texttt{datatype} values.
 
-In order to achieve this goal, the pass emits duplicate definitions of the
-callee that are specialized to the particular patterns of ``pack'' operations
-that immediately precede calls. For \texttt{tuple} pack operations, this is
-necessary in order to handle cases where different callers exhibit different
-patterns; for \texttt{datatype} pack operations, it is required in order to pass
-the union's payload separately from the ``tag.''
+To achieve this goal, the pass emits duplicate definitions of the callee that
+are specialized to the particular patterns of ``pack'' operations that
+immediately precede calls. For \texttt{tuple} pack operations, specialization is
+required when different callers exhibit different patterns;
+for \texttt{datatype} pack operations, it allows the union's payload to be
+passed separately from the ``tag.''
 
-%% These duplicate definitions interact with MLton's downstream \texttt{Chunkify}
-%% pass. MLton default code generator backend emits C and then invokes GCC. The
-%% structure of the generated C mirrors the generated code from the native backend,
-%% with (SML) function calls implemented by means of a jump table and operations on
-%% an explicit stack object rather than C-level function calls. In an ideal world,
-%% MLton would compile the entire user program down to a single C function; in
-%% practice, this strategy results in prohibitively long C compile times. MLton's
-%% answer to this problem is its \texttt{Chunkify} pass, which shards the generated
-%% program across multiple C functions (``chunks''), accepting some overhead for
-%% control flow across chunk boundaries in exchange for reduced C compile times.
-
-%% \hl{TODO: NOT GREAT PHRASING}
-
-%% Since \texttt{PreFlatten} increases the size of the generated binary with its
-%% newly-emitted function specializations, it serves to permute the location of
-%% chunk boundaries in the generated C. We find that in practice, this effect is
 
 These specialized definitions interact with MLton's downstream \texttt{Chunkify}
-pass (which partitions the generated C code across multiple C functions in order
-to control compile times), perturbing chunk boundaries by virtue of increased
-binary size. We find that in practice, this effect is large enough to nullify
-any potential wins from \texttt{CallFlatten}: most benchmark configurations show
-a loss (on the order of a 1\% geomean latency increase across all impacted
+pass (which partitions the generated C code across multiple C functions for the
+sake of compile time), perturbing chunk boundaries by virtue of increased binary
+size. We find that in practice, this effect is large enough to nullify any
+potential wins from \texttt{CallFlatten}: most benchmark configurations show a
+loss (on the order of a 1\% geomean latency increase across all impacted
 benchmarks, generally driven by a handful of large outlier regressions). After
 controlling for the effect of the \texttt{Chunkify} heuristic (by forcing all
 generated code into a single chunk), the \texttt{CallFlatten} optimizations are

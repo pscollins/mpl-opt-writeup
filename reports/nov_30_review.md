@@ -332,9 +332,9 @@ In Fig. 2.22's right-hand TikZ memory diagram (`64B` cache lines divided into ei
 
 ### 5.2 Terminology & Formatting Consistency
 
-1. **Pass variant naming drift:**
-   - `\texttt{ConApp}-\texttt{CallFlatten}` (standard across thesis) vs. `\texttt{con}-\texttt{CallFlatten}` ([`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156)) ~~and `\texttt{datatype}-\texttt{CallFlatten}` ([`preflatten.tex:470`](../latex/chapters/preflatten.tex#L470))~~ *(resolved via `#66`)*.
-   - `SoA-\texttt{ShallowFlatten}` (standard in Ch. 4–5) vs. `\texttt{SoA}-\texttt{ShallowFlatten}` ([`related_work.tex:237`](../latex/chapters/related_work.tex#L237)).
+1. ~~**Pass variant naming drift:**~~ *(Resolved via `#66`, `#111`, and `#170`.)*
+   - ~~`\texttt{ConApp}-\texttt{CallFlatten}` (standard across thesis) vs. `\texttt{con}-\texttt{CallFlatten}` ([`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156)) and `\texttt{datatype}-\texttt{CallFlatten}` ([`preflatten.tex:470`](../latex/chapters/preflatten.tex#L470)).~~
+   - ~~`SoA-\texttt{ShallowFlatten}` (standard in Ch. 4–5) vs. `\texttt{SoA}-\texttt{ShallowFlatten}` ([`related_work.tex:237`](../latex/chapters/related_work.tex#L237)).~~
 2. **Text-mode hyphen `-` vs. math minus `$-$` on negative percentages:**
    - [`evaluation.tex:1058, 1059, 1081, 1416, 1417, 1418`](../latex/chapters/evaluation.tex#L1058-L1081) write text-mode `-11.4\%`, `-0.3\%`, `-12.5\%`, `-3.5\%`, `-54\%`, `-46\%`, `-59\%` right next to math-mode `$-10.3\%$`, `$-12.5\%$`, `$-3.5\%$` (`lines 1891, 1909, 2132`), rendering a short stubby hyphen in half the chapter and a true minus sign in the other half.
 3. ~~**Unescaped sentence-ending space after `i.e. ` and `e.g. ` (35 instances):**~~ *(Resolved via `#2` `\frenchspacing`.)*
@@ -359,13 +359,13 @@ In Fig. 2.22's right-hand TikZ memory diagram (`64B` cache lines divided into ei
 | [`shallowflatten.tex:1402`](../latex/chapters/shallowflatten.tex#L1402) | `# Construct ref; store into 'a'` | `# Construct ref; store into 'aa'` |
 | [`evaluation.tex:27`](../latex/chapters/evaluation.tex#L27) | `improvements (speedups); while positive values` | `improvements (speedups), while positive values` |
 | ~~[`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40)~~ | ~~`(Icelake)`~~ | ~~`(Ice Lake)` (matching line 117)~~ *(done via `#106`)* |
-| [`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156) | `\texttt{con}-\texttt{CallFlatten}` | `\texttt{ConApp}-\texttt{CallFlatten}` |
+| ~~[`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156)~~ | ~~`\texttt{con}-\texttt{CallFlatten}`~~ | ~~`\texttt{ConApp}-\texttt{CallFlatten}`~~ *(done via `#111`)* |
 | [`evaluation.tex:1057`](../latex/chapters/evaluation.tex#L1057) | `optimizes-away` | `optimizes away` |
 | [`evaluation.tex:1334`](../latex/chapters/evaluation.tex#L1334) | `confirm/deny` | `confirm or refute` (or `evaluate`) |
 | [`evaluation.tex:2155-2156`](../latex/chapters/evaluation.tex#L2155-L2156) | `can alter any performance observed changes by` | `can alter observed performance by` |
 | [`related_work.tex:24`](../latex/chapters/related_work.tex#L24) | `MLton's \citet{flat-paper}` | `MLton's \texttt{Flatten} pass \citep{flat-paper}` |
 | [`related_work.tex:71-73`](../latex/chapters/related_work.tex#L71-L73) | `\citet{haskell-callspec} ... its optimizations ... they choose` | Align singular/author vs. paper pronoun (`their` or `the pass's`) |
-| [`related_work.tex:237`](../latex/chapters/related_work.tex#L237) | `\texttt{SoA}-\texttt{ShallowFlatten}` | `SoA-\texttt{ShallowFlatten}` (matching Ch. 4–5) |
+| ~~[`related_work.tex:237`](../latex/chapters/related_work.tex#L237)~~ | ~~`\texttt{SoA}-\texttt{ShallowFlatten}`~~ | ~~`SoA-\texttt{ShallowFlatten}` (matching Ch. 4–5)~~ *(done via `#170`)* |
 
 
 ---
@@ -389,7 +389,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 ### Chapter 1: Introduction ([`latex/chapters/introduction.tex`](../latex/chapters/introduction.tex))
 - [x] [#9] ~~[`introduction.tex:5, 28, 78, 82, 93, 99`](../latex/chapters/introduction.tex#L5): Fix unescaped `i.e. ` / `e.g. ` spacing (unless `\frenchspacing` is enabled globally) *(§5.2)*.~~ *(Resolved by `#2` `\frenchspacing`.)*
 - [x] [#10] ~~[`introduction.tex:15`](../latex/chapters/introduction.tex#L15): Clarify `Flatten` (stock MLton) vs. `DeepFlatten` (`[6]`, 2004) vs. `[2]` (2008) publication chronology *(§3.1)*.~~ *(Updated `introduction.tex:15-25` to introduce MLton's `\texttt{Flatten}` pass formalized by `\citet{flat-paper}` alongside `\texttt{DeepFlatten}` `\citep{deep-flat-email}`, and dropped `from \citet{flat-paper}` on line 21.)*
-- [ ] [#11] [`introduction.tex:21, 24, 34, 37, 38, 59`](../latex/chapters/introduction.tex#L21-L39): Trim 6 occurrences of `"in order to"` in 40 lines *(§5.1)*. *(Lines 22 & 24 intentionally kept as-is to avoid `"functions to enable"` / `"containers to eliminate"` attachment ambiguity; lines 35, 38, 39, 60–61 pending.)*
+- [x] [#11] ~~[`introduction.tex:21, 24, 34, 37, 38, 59`](../latex/chapters/introduction.tex#L21-L39): Trim 6 occurrences of `"in order to"` in 40 lines *(§5.1)*.~~ *(Trimmed 4 of 6 occurrences: rephrased lines 35–40 (`To achieve...`, `required when...`, `allows...`) and line 44 (`for the sake of compile time`); intentionally kept lines 22 & 24 as-is to avoid `"functions to enable"` / `"containers to eliminate"` attachment ambiguity.)*
 - [ ] [#12] [`introduction.tex:62-68`](../latex/chapters/introduction.tex#L62-L68): Update stale `CallFlatten` summary numbers (`~1%` default loss and `1-2%` `-chunkify one` win contradict Table 5.2 and `evaluation.tex:155-156`) and fix `"across most impacted benchmarks"` phrasing *(§1.1)*.
 - [ ] [#13] [`introduction.tex:93-100`](../latex/chapters/introduction.tex#L93-L100): Update understated maxima (`50%`/`2x` $\to$ `-64.5%`/`2.8x` single-threaded; `90%`/`10x` $\to$ `-97.0%`/`33x` `sync_gc`) and change `"suite-geomean"` to impacted-benchmark geomean (`11/34`) *(§1.1)*.
 - [ ] [#14] [`introduction.tex:133`](../latex/chapters/introduction.tex#L133): Verify `"section 2.2.2"` updates to `2.2.3` once `\label{sec:background_deep_flatten}` is moved in `background.tex:1806` *(§4.1)*.
@@ -499,7 +499,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 - [ ] [#108] [`evaluation.tex:92-93`](../latex/chapters/evaluation.tex#L92) (Fig. 5.1, `example_scatter_trials.pdf`): ~~Add missing trailing period on caption (`92`)~~ *(verified: already ends with `.` at `evaluation.tex:67`)* and plot warmup trials sequentially before timed trials instead of overlaid at `x = 0` (`93`) *(§4.2, §4.4)*.
 - [ ] [#109] [`evaluation.tex:120`](../latex/chapters/evaluation.tex#L120): Trim `"in order to"` *(§5.1)*.
 - [ ] [#110] [`evaluation.tex:137-138`](../latex/chapters/evaluation.tex#L137-L138): Reword `sync_gc` flags — `max-cc-depth 0 min-collection-depth 1` disables concurrent GC and enables root-depth local collection for pre-trial `MLton.GC.collect ()`, not *"GC otherwise disabled"* *(§1.2)*.
-- [ ] [#111] [`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156): Fix naming drift `\texttt{con}-\texttt{CallFlatten}` $\to$ `\texttt{ConApp}-\texttt{CallFlatten}` *(§5.2, §5.3)*.
+- [x] [#111] ~~[`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156): Fix naming drift `\texttt{con}-\texttt{CallFlatten}` $\to$ `\texttt{ConApp}-\texttt{CallFlatten}` *(§5.2, §5.3)*.~~ *(Updated `\texttt{con}-\texttt{CallFlatten}` to `\texttt{ConApp}-\texttt{CallFlatten}` at `evaluation.tex:156`.)*
 - [ ] [#112] [`evaluation.tex:192, 234`](../latex/chapters/evaluation.tex#L192) (Tables 5.2 & 5.3): Trim duplicated 59-word methodological caption already stated in §5.2 *(§4.4)*.
 - [x] [#113] ~~[`evaluation.tex:222`](../latex/chapters/evaluation.tex#L222) (Table 5.2, 128c `linearrec`): Align bootstrap CI (`[-24.5%, +208.3%]`) with Fig. 5.12 and Fig. A.15 via deterministic seeding *(§4.2)*.~~ *(Resolved by `#4` — Table 5.2, Fig. 5.12, and Fig. A.15 all match at `+208.3%` / `+208%`.)*
 - [x] [#114] ~~[`evaluation.tex:304, 307, 320, 323`](../latex/chapters/evaluation.tex#L304): Add missing trailing periods on subcaptions *(§4.4)*.~~ *(Verified: main caption at `323` already ends with `.`; all 133 active subcaptions across the thesis consistently omit trailing periods.)*
@@ -560,7 +560,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 - [ ] [#167] [`related_work.tex:135-139`](../latex/chapters/related_work.tex#L135-L139): Qualify `\citet{amd64-abi}` (`[7]`) — C/C++ compilers must preserve signatures only for *external-linkage* ABI functions (`-fipa-sra` / `ArgumentPromotion` rewrite internal/`static`/LTO signatures) *(§3.1)*.
 - [ ] [#168] [`related_work.tex:200-205`](../latex/chapters/related_work.tex#L200-L205): Fix 3 factual errors on Futhark (`[32]`) & `\citet{mpl-sched-paper}` (`[33]`) — Futhark incremental flattening is nested parallel *kernel* flattening (not AoS/SoA layout, which is unconditional SoA), relies on **runtime** threshold predicates (not purely compile-time heuristics), and `[33]` targets multicore CPUs only (no `"GPU SMs"`) *(§3.1)*.
 - [ ] [#169] [`related_work.tex:218-224`](../latex/chapters/related_work.tex#L218): Fix `i.e. ` / `e.g. ` spacing (`218, 224`) and cut hedge (`219`) *(§5.1, §5.2)*.
-- [ ] [#170] [`related_work.tex:232-239`](../latex/chapters/related_work.tex#L232): Tighten `"tackles an analogous problem to the problem of..."` (`232`), trim `"in order to"` (`233, 239`), and fix naming drift `\texttt{SoA}-\texttt{ShallowFlatten}` $\to$ `SoA-\texttt{ShallowFlatten}` (`237`) *(§5.1, §5.2, §5.3)*.
+- [ ] [#170] [`related_work.tex:232-239`](../latex/chapters/related_work.tex#L232): Tighten `"tackles an analogous problem to the problem of..."` (`232`), trim `"in order to"` (`233, 239`), ~~and fix naming drift `\texttt{SoA}-\texttt{ShallowFlatten}` $\to$ `SoA-\texttt{ShallowFlatten}` (`237`)~~ *(naming drift fixed at `related_work.tex:237`)* *(§5.1, §5.2, §5.3)*.
 - [ ] [#171] [`related_work.tex:242-245`](../latex/chapters/related_work.tex#L242-L245): Fix NESL chronology in `\citet{nesl-book}` (`[39]`) — 1990 book predates NESL (refer to Blelloch's scan-vector model or cite 1994/1996 NESL paper) *(§3.1)*.
 - [ ] [#172] [`related_work.tex:252-254`](../latex/chapters/related_work.tex#L252-L254): Qualify `\citet{intel-simd-journal}` (`[41]`) — popularized AoS/SoA alongside Pentium III's SSE launch, did not `"coin"` AoS/SoA or `"introduce SSE"` *(§3.1)*.
 
