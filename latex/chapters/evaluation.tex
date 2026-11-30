@@ -1253,7 +1253,7 @@ fun prefixScan (arr : (real * real) array) =
   in
     (* 3. Down-sweep over blockPrefixes &
           arr to emit scanned sequence *)
-    ...
+    (* ... *)
   end
 
 fun linearRec points =
@@ -1306,7 +1306,7 @@ fun prefixScan (arr : real array) =
       scanBlockSums blockSums
   in
     (* 3. Down-sweep with strided loads *)
-    ...
+    (* ... *)
   end
 
 fun linearRec points =
@@ -2308,11 +2308,11 @@ second should show up as increased instruction count.
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 block bb_body(acc: int, i: int):
-  acc': int = prim Word32_add(acc, i)
-  i': int = prim Word32_add(i, 1)
+  acc_next: int = prim Word32_add(acc, i)
+  i_next: int = prim Word32_add(i, 1)
   # Target immediately follows in textual
   # order: falls through with no jump
-  goto bb_next(acc', i')
+  goto bb_next(acc_next, i_next)
 
 block bb_next(acc: int, i: int):
   ...
@@ -2327,11 +2327,11 @@ block bb_other():
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 block bb_body(acc: int, i: int):
-  acc': int = prim Word32_add(acc, i)
-  i': int = prim Word32_add(i, 1)
+  acc_next: int = prim Word32_add(acc, i)
+  i_next: int = prim Word32_add(i, 1)
   # Separated by bb_other: must emit an
   # explicit unconditional jump instruction
-  goto bb_next(acc', i')
+  goto bb_next(acc_next, i_next)
 
 block bb_other():
   ...

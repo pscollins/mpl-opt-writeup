@@ -7,12 +7,12 @@ MLton is a whole-program optimizing compiler for Standard ML introduced by
 \citet{mpl-orig}. MPL expands on MLton with a variety of primitive operations to
 support parallel programming (e.g. fork/join, atomics) along with runtime
 support for managing pools of green threads and a parallel garbage collector.
-For the purposes of this document, MLton and MPL are broadly
-interchangeable\footnote{ The most salient difference in the context of this
-document is the benchmark workloads that they support -- MLton does not support
-multithreading in the \texttt{parallel-ml-bench} suite, and MPL does not support
-the sequential MLton benchmark suite.}: unless explicitly noted otherwise, any
-statements about one compiler will also apply to the other.
+For the purposes of this document, MLton and MPL are interchangeable\footnote{
+The most salient difference in the context of this document is the benchmark
+workloads that they support -- MLton does not support multithreading in the
+\texttt{parallel-ml-bench} suite, and MPL does not support the sequential MLton
+benchmark suite.}: unless explicitly noted otherwise, any statements about one
+compiler will also apply to the other.
 
 The MLton compilation pipeline passes through 8 distinct IRs
 \citep{mlton-website} on the way to codegen, illustrated in
@@ -120,7 +120,9 @@ val _ = print (
 def fact(n: int) -> int:
   block bb0():
     isEq: bool = prim Word32_equal (n, 0)
-    case isEq of true => goto bb1 | false => goto bb2
+    case isEq of
+      true  => goto bb1()
+    | false => goto bb2()
 
   block bb1():
     return 1
@@ -188,15 +190,15 @@ eliminated in different compiler passes by either a decomposition into simpler
 \texttt{prim}s in each IR, ensuring that the program remains well-formed after
 each compiler pass.
 
-The semantics of \texttt{SSA} are otherwise broadly the same as their usual SML
+The semantics of \texttt{SSA} are otherwise the same as their usual SML
 equivalents: \texttt{datatype} introduces a new sum type endowed with some set
 of constructors, \texttt{con} represents the application of one such constructor
 to concrete arguments (referred to as a \texttt{ConApp} within MLton),
 \texttt{case} implements conditional jumps with pattern matching, and
 \texttt{tuple} has some special syntactic support in the form of the
-\texttt{select} operator. The types \texttt{$\tau$ array} and \texttt{$\tau$ vector}
-likewise match their usual SML counterparts, representing a mutable or an
-immutable container of objects of type \texttt{$\tau$}, respectively.
+\texttt{select} operator. The types \texttt{$\tau$ array} and \texttt{$\tau$
+  vector} likewise match their usual SML counterparts, representing a mutable or
+an immutable container of objects of type \texttt{$\tau$}, respectively.
 
 %% \hl{TODO: LET'S MENTION TAIL CALLS IN THE GRAMMAR?}
 
@@ -310,8 +312,8 @@ def fact(n: int) -> int:
   block bb0():
     isEq: bool = prim Word32_equal (n, 0)
     case isEq of
-      true  => goto bb1
-    | false => goto bb2
+      true  => goto bb1()
+    | false => goto bb2()
 
   block bb1():
     return 1
@@ -381,8 +383,8 @@ block bb0():
   isEq: bool =
     prim Word32_equal (n, 0)
   case isEq of
-    true  => goto bb1
-  | false => goto bb2
+    true  => goto bb1()
+  | false => goto bb2()
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.55\textwidth}
@@ -1877,8 +1879,8 @@ t: int * int = prim Array_sub(arr, 0)
 x0: int = select(t, 0)
 
 # Write: allocate tuple, then store pointer
-t': int * int = tuple(42, 99)
-_ = prim Array_update(arr, 1, t')
+t2: int * int = tuple(42, 99)
+_ = prim Array_update(arr, 1, t2)
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.52\textwidth}
@@ -1897,12 +1899,12 @@ _ = prim Array_update(arr, 1, t')
 
       % Temporaries in middle
       \node[reg, draw=ThesisDarkBlue, fill=ThesisDarkBlue!10, text=ThesisDarkBlue, minimum width=0.8cm] (reg_t) at (1.2, 0.4) {\texttt{t}};
-      \node[reg, draw=ThesisPurple, fill=ThesisPurple!10, text=ThesisPurple, minimum width=0.8cm] (reg_tp) at (4.6, 0.4) {\texttt{t'}};
+      \node[reg, draw=ThesisPurple, fill=ThesisPurple!10, text=ThesisPurple, minimum width=0.8cm] (reg_tp) at (4.6, 0.4) {\texttt{t2}};
 
       % Arrow: Read pointer from el[0] into temporary t
       \draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, color=ThesisDarkBlue] ($(ael0.south west) + (0.2, 0)$) to[out=-90, in=90] (reg_t.north);
 
-      % Arrow: Write pointer from temporary t' UP INTO el[1]
+      % Arrow: Write pointer from temporary t2 UP INTO el[1]
       \draw[-{Stealth[length=4.5pt, width=3.5pt]}, line width=0.9pt, color=ThesisPurple] (reg_tp.north) to[out=90, in=-90] ($(ael1.south east) + (-0.2, 0)$);
 
       % Child tuple 0 (Read target - centered under t at x=1.2)
@@ -1919,7 +1921,7 @@ _ = prim Array_update(arr, 1, t')
       \draw[dashed, line width=0.65pt, color=ThesisDarkBlue!75] (reg_t.south west) -- (c0_hdr.north west);
       \draw[dashed, line width=0.65pt, color=ThesisDarkBlue!75] (reg_t.south east) -- (c0_f2.north east);
 
-      % Child tuple 1 (Newly allocated tuple - centered under t' at x=4.6)
+      % Child tuple 1 (Newly allocated tuple - centered under t2 at x=4.6)
       \node[cell, fill=colorHdr, draw=colorHdrBorder, minimum width=0.95cm, minimum height=0.48cm, anchor=north west] (c1_hdr) at (3.275, -0.7) {\tiny\texttt{header}};
       \node[cell, fill=colorX, draw=colorXBorder, minimum width=0.85cm, minimum height=0.48cm, right=0cm of c1_hdr] (c1_f1) {\tiny\texttt{42}};
       \node[cell, fill=colorY, draw=colorYBorder, minimum width=0.85cm, minimum height=0.48cm, right=0cm of c1_f1] (c1_f2) {\tiny\texttt{99}};
@@ -1928,7 +1930,7 @@ _ = prim Array_update(arr, 1, t')
       \draw[brace] ($(c1_hdr.south west) + (0.02, -0.16)$) -- ($(c1_f2.south east) + (-0.02, -0.16)$)
         node[midway, below=2pt, font=\scriptsize] {\texttt{PairType}};
 
-      % Zoom box for t'
+      % Zoom box for t2
       \fill[ThesisPurple!6] (reg_tp.south west) -- (c1_hdr.north west) -- (c1_f2.north east) -- (reg_tp.south east) -- cycle;
       \draw[dashed, line width=0.65pt, color=ThesisPurple!75] (reg_tp.south west) -- (c1_hdr.north west);
       \draw[dashed, line width=0.65pt, color=ThesisPurple!75] (reg_tp.south east) -- (c1_f2.north east);
@@ -2398,8 +2400,8 @@ datatype lambda1 = xEnv_add | xEnv_sub
 def doOp(l: int, r: int, env: lambda1) -> int:
   block bb0():
     case env of
-      xEnv_add => goto bb1
-    | xEnv_sub => goto bb2
+      xEnv_add => goto bb1()
+    | xEnv_sub => goto bb2()
 
   block bb1():
     result: int = prim Word32_add (l, r)
@@ -2436,7 +2438,7 @@ def call2() -> int:
     \label{fig:hofo_env_example_sml}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{sml}
-...
+(* ... *)
 fun buildAddWithBias
     (bias: int):
     int * int -> int =
@@ -2447,7 +2449,7 @@ fun buildAddWithBias
   in
     addWithBias
   end
-...
+(* ... *)
 fun call3 (): int =
   doOp (2, 2, buildAddWithBias 4)
 \end{minted}
@@ -2465,8 +2467,8 @@ datatype lambda1 =
 def doOp(l: int, r: int, env: lambda1) -> int:
   block bb0():
     case env of
-      xEnv_add => goto bb1
-    | xEnv_sub => goto bb2
+      xEnv_add => goto bb1()
+    | xEnv_sub => goto bb2()
     | xEnv_AddBias(bias) => goto bb3(bias)
   ...
   block bb3(bias: int):

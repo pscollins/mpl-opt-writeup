@@ -144,12 +144,12 @@ def f(t1: a * b) -> ...:
 
   block bbN1():
     # Unflattenable caller:
-    # no allocation to ``push down''
+    # no allocation to "push down"
     call bbM g(t1)
 
   block bbN2():
     # Flattenable caller:
-    # can ``push down'' the allocation
+    # can "push down" the allocation
     call bbM g_flat(x1, x2)
 
   # ...other blocks...
@@ -763,10 +763,10 @@ datatype ConType =
   | Con2 of ...
 # ...
 t: a * b * ... = ...
-c: ConType = con Con1(t)
-call bbN f_con(c, y, z, ...) # callM
+v: ConType = con Con1(t)
+call bbN f_con(v, y, z, ...) # callM
 # ...
-def f_con(c: ConType, y: c, z: d, ...) -> ...:
+def f_con(v: ConType, y: c, z: d, ...) -> ...:
 \end{minted}
     \end{minipage}\hfill
     \begin{minipage}[c]{0.45\textwidth}
