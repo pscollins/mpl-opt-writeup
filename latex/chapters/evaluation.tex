@@ -2498,14 +2498,14 @@ configuration throughout this document.
     \toprule
     \textbf{Benchmark} & \textbf{\texttt{O1}} & \textbf{\texttt{O1\_align}} & \textbf{\texttt{O2}} & \textbf{\texttt{O3}} \\
     \midrule
-    \texttt{imp-for}         &  0.06\% & 0.15\% & 2.74\% &  0.14\% \\
-    \texttt{wc-input1}       & 41.57\% & 1.13\% & 4.98\% &  7.45\% \\
-    \texttt{dense-matmul}    &  8.45\% & 7.37\% & 3.29\% & 10.37\% \\
-    \texttt{msort}           &  3.03\% & 0.77\% & 3.73\% &  3.34\% \\
-    \texttt{fft}             &  1.16\% & 0.64\% & 1.16\% &  1.09\% \\
-    \texttt{primes}          &  3.74\% & 2.27\% & 1.65\% &  1.97\% \\
-    \texttt{matrix-multiply} &  5.75\% & 0.23\% & 0.11\% &  0.13\% \\
-    \texttt{checksum}        &  7.67\% & 7.72\% & 0.99\% &  0.24\% \\
+    \texttt{imp-for}         &  0.06\% & 0.15\% & 2.74\% & 0.14\% \\
+    \texttt{wc-input1}       & 41.57\% & 1.13\% & 4.98\% & 7.45\% \\
+    \texttt{dense-matmul}    &  8.56\% & 7.25\% & 3.00\% & 2.82\% \\
+    \texttt{msort}           &  3.03\% & 0.77\% & 3.73\% & 3.34\% \\
+    \texttt{fft}             &  1.16\% & 0.64\% & 1.16\% & 1.09\% \\
+    \texttt{primes}          &  3.74\% & 2.27\% & 1.65\% & 1.97\% \\
+    \texttt{matrix-multiply} &  5.75\% & 0.23\% & 0.11\% & 0.13\% \\
+    \texttt{checksum}        &  7.67\% & 7.72\% & 0.99\% & 0.24\% \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -2520,7 +2520,7 @@ configuration throughout this document.
     \midrule
     \texttt{imp-for}         & 0.003\% & 0.005\% & 0.005\% & 0.007\% \\
     \texttt{wc-input1}       & 0.825\% & 0.771\% & 0.030\% & 0.025\% \\
-    \texttt{dense-matmul}    & 0.085\% & 0.152\% & 0.008\% & 0.107\% \\
+    \texttt{dense-matmul}    & 0.082\% & 0.150\% & 0.005\% & 0.105\% \\
     \texttt{msort}           & 0.229\% & 0.075\% & 0.083\% & 0.202\% \\
     \texttt{fft}             & 0.163\% & 0.162\% & 0.532\% & 0.353\% \\
     \texttt{primes}          & 0.040\% & 0.019\% & 0.014\% & 0.008\% \\
@@ -2529,9 +2529,6 @@ configuration throughout this document.
     \bottomrule
   \end{tabular}
 \end{table}
-
-\hl{TODO: NEED TO RERUN DENSE MATMUL! ASSUMING HERE THAT IT WAS JUST UNLUCKY AND
-  NOT MENTIONING IN THE TEXT}
 
 %% we should see similar
 %% alignment effects as in the \texttt{-fpatchable-function-entry} experiment;
