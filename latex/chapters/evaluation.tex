@@ -64,7 +64,7 @@ impact is included only for MLton.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/example_scatter_trials_shared.pdf}
-  \caption{Trial-by-trial execution time for two benchmarks (\texttt{delaunay} and \texttt{dedup}) for the MLton compiler. The experimental side is the \texttt{tuple}-flattening configuration for \texttt{delaunay} and \texttt{ConApp}-flattening for \texttt{dedup}.}
+  \caption[Trial-by-trial execution times for \texttt{delaunay} and \texttt{dedup} (MLton)]{Trial-by-trial execution time for two benchmarks (\texttt{delaunay} and \texttt{dedup}) for the MLton compiler. The experimental side is the \texttt{tuple}-flattening configuration for \texttt{delaunay} and \texttt{ConApp}-flattening for \texttt{dedup}.}
   \label{fig:example_scatter_trials}
 \end{figure}
 
@@ -399,7 +399,7 @@ fun parfor grain (lo, hi) f =
   end
 \end{minted}
   \end{minipage}
-  \caption{Simplified Standard ML implementation of MPL's \texttt{parfor}
+  \caption[Simplified SML implementation of MPL's \texttt{parfor} in \texttt{delaunay}]{Simplified Standard ML implementation of MPL's \texttt{parfor}
     construct in \texttt{delaunay}. \texttt{PreFlatten} eliminates a pack
     sequence for the right-hand \texttt{(mid, hi)} recursive call.}
   \label{fig:compare_delaunay_parfor}
@@ -1902,17 +1902,17 @@ respectively).
 \end{figure}
 
 Like for the AoS case, the impact on the MLton benchmark suite is minimal, with
-a negligible -0.3\% savings reported for \texttt{flat-array}. The impact on
-MLton performance for \texttt{parallel-mpl-bench} (-10.3\% geomean) is largely
-the same as for AoS (-11.4 geomean) with the exception of a large, non-noisy
-??\% regression on \texttt{delaunay}, which we investigate further below. For
+a negligible $-0.3\%$ savings reported for \texttt{flat-array}. The impact on
+MLton performance for \texttt{parallel-ml-bench} ($-10.3\%$ geomean) is largely
+the same as for AoS ($-11.4\%$ geomean) with the exception of a large, non-noisy
+$+26.7\%$ regression on \texttt{delaunay}, which we investigate further below. For
 MPL, we see broadly the same results between AoS and SoA: wins at low core
-counts that shrink at high core counts (??\% / ??\% at 1 core / 160 cores) --
+counts that shrink at high core counts ($-10.0\%$ / $-3.1\%$ at 1 core / 160 cores) --
 see \cref{fig:soa_vs_aos_mpl_geomean} for a direct comparison.
 We also note
-based on \cref{sec:detailed_soa_flatten} that overall overall impact on binary
-size and compile times are minor -- less than 3.3\% in magnitude in all measured
-configuration.
+based on \cref{sec:detailed_soa_flatten} that the overall impact on binary
+size and compile times is minor -- less than $3.3\%$ in magnitude across all
+measured configurations.
 
 
 \begin{figure}[htbp]
@@ -1930,8 +1930,8 @@ MLton on \texttt{parallel-ml-bench}:
 
 \begin{itemize}
 \item \texttt{linearrec}, which shows a consistent win under both AoS and SoA
-\item \texttt{delaunay}, which demonstrates a small win (??\%) under AoS but a
-  large loss (??\%) under SoA.
+\item \texttt{delaunay}, which demonstrates a small win ($-4.2\%$) under AoS
+  but a large loss ($+26.7\%$) under SoA.
 \end{itemize}
 
 
