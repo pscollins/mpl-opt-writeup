@@ -2,8 +2,9 @@
   author    = {Stephen Weeks},
   title     = {Whole-program compilation in {MLton}},
   booktitle = {Proceedings of the 2006 {ACM} {SIGPLAN} Workshop on {ML}},
+  pages     = {1},
   year      = {2006},
-  month     = {September},
+  month     = sep,
   address   = {Portland, Oregon, USA},
   url       = {http://mlton.org/References.attachments/060916-mlton.pdf}
 }
@@ -11,7 +12,7 @@
 @misc{mlton-website,
   author       = {{The MLton Team}},
   title        = {{MLton}: A whole-program optimizing compiler for the {Standard ML} programming language},
-  howpublished = {\url{http://mlton.org/}},
+  url          = {http://mlton.org/},
   year         = {2026}
 }
 
@@ -22,7 +23,7 @@
   year         = {2022},
   type         = {Doctoral dissertation},
   address      = {Pittsburgh, PA},
-  month        = {August},
+  month        = aug,
   note         = {CMU-CS-22-141}
 }
 @article{ssa-paper,
@@ -63,7 +64,7 @@
   title     = "Flattening tuples in an {SSA} intermediate representation",
   author    = "Ziarek, Lukasz and Weeks, Stephen and Jagannathan, Suresh",
   journal   = "High.-order Symb. Comput.",
-  publisher = "Springer Science and Business Media LLC",
+  publisher = "{Springer Science and Business Media LLC}",
   volume    =  21,
   number    =  3,
   pages     = "333--358",
@@ -79,7 +80,7 @@
   month        = aug,
   year         = {2004},
   url          = {http://www.mlton.org/pipermail/mlton/2004-August/025760.html},
-  note         = {Accessed: 2026-06-27}
+  urldate      = {2026-06-27}
 }
 
 @manual{amd64-abi,
@@ -95,6 +96,7 @@
   author    = "Pharr, Matt and Mark, William R",
   booktitle = "2012 Innovative Parallel Computing (InPar)",
   publisher = "IEEE",
+  pages     = "1--13",
   abstract  = "SIMD parallelism has become an increasingly important mechanism
                for delivering performance in modern CPUs, due its power
                efficiency and relatively low cost in die area compared to other
@@ -134,10 +136,10 @@
 
 @BOOK{sml-def,
   title     = "The Definition of {Standard ML} (Revised)",
-  author    = "Milner, Robin and Harper, Robert and MacQueen, David and Tofte,
-               Mads",
+  author    = "Milner, Robin and Tofte, Mads and Harper, Robert and MacQueen,
+               David",
   publisher = "MIT Press",
-  address   = "London, England",
+  address   = "Cambridge, MA",
   month     =  may,
   year      =  1997,
   language  = "en"
@@ -151,6 +153,7 @@
                Language Design and Implementation",
   publisher = "ACM",
   address   = "New York, NY, USA",
+  pages     = "85--94",
   abstract  = "Languages are becoming increasingly multi-paradigm. Subtype
                polymorphism in statically-typed object-oriented languages is
                being supplemented with parametric polymorphism in the form of
@@ -178,12 +181,13 @@
   language  = "en"
 }
 
-@INCOLLECTION{mlton-closure-paper,
+@INPROCEEDINGS{mlton-closure-paper,
   title     = "Flow-directed closure conversion for typed languages",
   author    = "Cejtin, Henry and Jagannathan, Suresh and Weeks, Stephen",
-  booktitle = "Programming Languages and Systems",
-  publisher = "Springer Berlin Heidelberg",
+  booktitle = "Programming Languages and Systems ({ESOP} 2000)",
+  publisher = "Springer",
   address   = "Berlin, Heidelberg",
+  volume    =  1782,
   pages     = "56--71",
   abstract  = "This paper presents a new closure conversion algorithm for
                simply-typed languages. We have have implemented the algorithm as
@@ -234,12 +238,13 @@
   language  = "en"
 }
 
-@INCOLLECTION{manticore-arity-paper,
+@INPROCEEDINGS{manticore-arity-paper,
   title     = "Arity Raising in Manticore",
   author    = "Bergstrom, Lars and Reppy, John",
-  booktitle = "Implementation and Application of Functional Languages",
-  publisher = "Springer Berlin Heidelberg",
+  booktitle = "Implementation and Application of Functional Languages ({IFL} '09)",
+  publisher = "Springer",
   address   = "Berlin, Heidelberg",
+  volume    =  6041,
   pages     = "90--106",
   abstract  = "Compilers for polymorphic languages are required to treat values
                in programs in an abstract and generic way at the source level.
@@ -394,14 +399,14 @@
   language     = "en"
 }
 
-@ARTICLE{dataonly-paper,
+@INPROCEEDINGS{dataonly-paper,
   title     = "Data-only flattening for nested data parallelism",
   author    = "Bergstrom, Lars and Fluet, Matthew and Rainey, Mike and Reppy,
                John and Rosen, Stephen and Shaw, Adam",
-  journal   = "SIGPLAN Not.",
-  publisher = "Association for Computing Machinery (ACM)",
-  volume    =  48,
-  number    =  8,
+  booktitle = "Proceedings of the 18th {ACM} {SIGPLAN} Symposium on Principles
+               and Practice of Parallel Programming ({PPoPP} '13)",
+  publisher = "ACM",
+  address   = "New York, NY, USA",
   pages     = "81--92",
   abstract  = "Data parallelism has proven to be an effective technique for
                high-level programming of a certain class of parallel
@@ -423,7 +428,7 @@
                effectiveness of this technique in the Parallel ML implementation
                and we report encouraging experimental results across various
                benchmark applications.",
-  month     =  aug,
+  month     =  feb,
   year      =  2013,
   language  = "en"
 }
@@ -445,6 +450,7 @@
                Language Design and Implementation",
   publisher = "ACM",
   address   = "New York, NY, USA",
+  pages     = "48--62",
   abstract  = "In a typical data-processing program, the representation of data
                in memory is distinct from its representation in a serialized
                form on disk. The former has pointers and arbitrary, sparse
@@ -546,11 +552,10 @@
   language  = "en"
 }
 
-@ARTICLE{bootstrap-paper,
+@MISC{bootstrap-paper,
   title         = "Quantifying performance changes with effect size confidence
                    intervals",
   author        = "Kalibera, Tomas and Jones, Richard",
-  journal       = "arXiv [stat.ME]",
   abstract      = "Measuring performance \& quantifying a performance change are
                    core evaluation techniques in programming language and
                    systems research. Of 122 recent scientific papers, as many as
@@ -584,8 +589,9 @@
                    misinterpreted. November 2013",
   month         =  jul,
   year          =  2020,
-  archivePrefix = "arXiv",
-  primaryClass  = "stat.ME",
+  eprint        = "2007.10899",
+  eprinttype    = "arXiv",
+  eprintclass   = "stat.ME",
   language      = "en"
 }
 
@@ -654,13 +660,14 @@
   school   = "Carnegie Mellon University",
   language = "en"
 }
-@INCOLLECTION{haskell-fc-unbox,
+@INPROCEEDINGS{haskell-fc-unbox,
   title     = "Unboxed values as first class citizens in a non-strict functional
                language",
-  author    = "Peyton Jones, Simon L. and Launchbury, John",
-  booktitle = "Functional Programming Languages and Computer Architecture",
-  publisher = "Springer Berlin Heidelberg",
+  author    = "Peyton Jones, Simon and Launchbury, John",
+  booktitle = "Functional Programming Languages and Computer Architecture ({FPCA} '91)",
+  publisher = "Springer",
   address   = "Berlin, Heidelberg",
+  volume    =  523,
   pages     = "636--666",
   abstract  = "The code compiled from a non-strict functional program usually
                manipulates heap-allocated boxed numbers. Compilers for such
@@ -720,15 +727,6 @@
   language = "en"
 }
 
-@INPROCEEDINGS{partial-escape-analysis,
-  author    = "Stadler, Lukas and W{\"u}rthinger, Thomas and M{\"o}ssenb{\"o}ck, Hanspeter",
-  title     = "Partial escape analysis and scalar replacement for {Java}",
-  booktitle = "Proceedings of the 12th Annual IEEE/ACM International Symposium on Code Generation and Optimization (CGO '14)",
-  pages     = "165--174",
-  year      = 2014,
-  publisher = "ACM",
-  language  = "en"
-}
 @INPROCEEDINGS{automating-adhoc-paper,
   title     = "Automating ad hoc data representation transformations",
   author    = "Ureche, Vlad and Biboudis, Aggelos and Smaragdakis, Yannis and
@@ -737,6 +735,7 @@
                Object-Oriented Programming, Systems, Languages, and Applications",
   publisher = "ACM",
   address   = "New York, NY, USA",
+  pages     = "801--820",
   abstract  = "To maximize run-time performance, programmers often specialize
                their code by hand, replacing library collections and containers
                by custom objects in which data is restructured for efficient
@@ -766,8 +765,8 @@
 @INPROCEEDINGS{object-inlining,
   title     = "An automatic object inlining optimization and its evaluation",
   author    = "Dolby, Julian and Chien, Andrew",
-  booktitle = "Proceedings of the ACM SIGPLAN 2000 conference on Programming
-               language design and implementation",
+  booktitle = "Proceedings of the {ACM} {SIGPLAN} 2000 Conference on Programming
+               Language Design and Implementation ({PLDI} '00)",
   publisher = "ACM",
   address   = "New York, NY, USA",
   pages     = "345--357",
@@ -845,7 +844,7 @@
   title     = "Vector models for data-parallel computing",
   author    = "Blelloch, Guy E",
   publisher = "MIT Press",
-  address   = "London, England",
+  address   = "Cambridge, MA",
   series    = "Artificial Intelligence",
   month     =  oct,
   year      =  1990,
@@ -883,7 +882,8 @@
 @misc{jep401-valhalla,
   author       = {Smith, Dan and Rose, John},
   title        = {{JEP} 401: Value Classes and Objects (Preview)},
-  howpublished = {OpenJDK Enhancement Proposal, \url{https://openjdk.org/jeps/401}},
+  howpublished = {OpenJDK Enhancement Proposal},
+  url          = {https://openjdk.org/jeps/401},
   year         = {2025}
 }
 
@@ -918,6 +918,7 @@
                Practice of Parallel Programming",
   publisher = "ACM",
   address   = "New York, NY, USA",
+  pages     = "61--75",
   abstract  = "Programming languages using functions on collections of values,
                such as map, reduce, scan and filter, have been used for over
                fifty years. Such collections have proven to be particularly

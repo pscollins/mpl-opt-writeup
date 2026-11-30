@@ -123,13 +123,24 @@
 \usepackage[
     backend=biber,
     natbib=true,
-    url=false, 
+    url=true,
     doi=false,
-    eprint=false,
+    eprint=true,
     style=numeric-comp,
     sorting=none
 ]{biblatex}
-\AtEveryBibitem{\clearlist{language}\clearfield{month}}
+\AtEveryBibitem{%
+  \clearlist{language}%
+  \clearfield{month}%
+  \ifboolexpr{
+    test {\ifentrytype{online}} or
+    test {\ifentrytype{misc}} or
+    test {\ifentrytype{manual}}
+  }{}{\clearfield{url}\clearfield{urlyear}\clearfield{urlmonth}\clearfield{urlday}}%
+}
+\appto{\bibsetup}{\emergencystretch=1em\def\Urlmuskip{0mu}}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
 \addbibresource{references.bib}
 
 \usepackage{lscape}
