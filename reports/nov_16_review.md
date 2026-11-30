@@ -23,7 +23,7 @@ If you are triaging edits before submission, the highest-impact items to address
 4. **Structural & Build Defects in Chapter 5 & Bibliography (Part 3 & Part 5):**
    - ~~Two `\section` commands in `ConApp Flattening` ([`evaluation.tex:707, 725`](../latex/chapters/evaluation.tex#L707)) that should be `\subsection`s; a duplicate `\label{tab:perf_comparison_aos_linearrec_1core}` collision ([`evaluation.tex:1163, 1588`](../latex/chapters/evaluation.tex#L1163)); stray numbered list text floating between tables ([`evaluation.tex:1098-1188`](../latex/chapters/evaluation.tex#L1098)); a figure overflowing the page by 2.2 inches ([`evaluation.tex:776`](../latex/chapters/evaluation.tex#L776)); `. en.` printed in ~25 bibliography entries; and missing author/venue/article metadata in 4 BibTeX entries.~~
 5. **Missing Sections & Unincorporated Data (Part 4):**
-   - Placeholder [`abstract.tex`](../latex/abstract.tex) and [`conclusion.tex`](../latex/chapters/conclusion.tex), ~~missing hardware specs (`compute_icelake_r750`),~~ 44 `\hl{...}` markers (none active in `evaluation.tex`), and the new Nov 16 `-chunkify one` runs (`commit 3dd0c2c`, ~~whose charts have not yet been generated in `analysis/charts/`~~; only `soa_chunkify_one` remains unincorporated) ~~plus `soa_sync_gc` / `soa_fixed_iters`~~.
+   - Placeholder [`abstract.tex`](../latex/abstract.tex) and [`conclusion.tex`](../latex/chapters/conclusion.tex), ~~missing hardware specs (`compute_icelake_r750`),~~ 44 `\hl{...}` markers (none active in `evaluation.tex`), ~~and the new Nov 16 `-chunkify one` runs (`commit 3dd0c2c`, whose charts have not yet been generated in `analysis/charts/`; `soa_chunkify_one` skipped) plus `soa_sync_gc` / `soa_fixed_iters`~~.
 
 ---
 
@@ -222,16 +222,16 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
 
 ### 4.2 Unincorporated Experimental Datasets in `analysis/`
 
-1. **Today's Nov 16 `-chunkify one` runs (`commit 3dd0c2c`)—~~not yet built into `analysis/charts/` or~~ partially discussed in `evaluation.tex`:**
+1. ~~**Today's Nov 16 `-chunkify one` runs (`commit 3dd0c2c`)—not yet built into `analysis/charts/` or partially discussed in `evaluation.tex`:**~~
    - ~~**Reminder:** Run `build_charts.py` / `make` in `analysis/` first—the four new PDFs (`mlton_tuple_chunkify_one_parallel_bench.pdf`, `mlton_tuple_chunkify_one_mlton_bench.pdf`, `soa_chunkify_one_geomean.pdf`, `soa_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf`) do not exist in `analysis/charts/` yet!~~ (Built in `analysis/charts/thesis/`.)
-   - **What the new runs show (and where to add them):**
+   - ~~**What the new runs show (and where to add them):**~~
      - ~~**`mlton_tuple_vs_tuple_chunkify_one` (§5.2.2, MLton `parallel-ml-bench`):** Eliminates the `+4.23%` default regression completely, yielding a **`-0.77%` geomean win** across the 11 impacted benchmarks (`range-tree` `-3.84%`, `msort-strings` `-3.37%`, `reverb` `-3.29%`; worst is `msort` `+2.76%`). This makes §5.2.2's narrative much stronger and consistent with §5.2.6!~~
      - ~~**`tuple_chunkify_one` (§5.2.1, MLton suite):** 7/45 impacted, **`+0.99%` geomean** (`-0.02%` `simple` to `+2.84%` `model-elimination`), confirming `tuple` on the MLton suite remains near-neutral (`<3%` everywhere) with or without `Chunkify`.~~
-     - **`mpl_soa_vs_soa_chunkify_one` (§5.7.3, MPL `parallel-ml-bench`):** `-12.83%` geomean at 1c to `+0.08%` at 160c (`quickhull` `-41.97%`, `linearrec` `+55.52%` GC spike at 160c), matching AoS's insensitivity to `-chunkify one`.
+     - ~~**`mpl_soa_vs_soa_chunkify_one` (§5.7.3, MPL `parallel-ml-bench`):** `-12.83%` geomean at 1c to `+0.08%` at 160c (`quickhull` `-41.97%`, `linearrec` `+55.52%` GC spike at 160c), matching AoS's insensitivity to `-chunkify one`.~~ (Skipped.)
 
 2. ~~**Existing `soa_sync_gc` and `soa_fixed_iters` charts (`analysis/charts/`) missing from §5.7.3 ([`evaluation.tex:1642-1683`](../latex/chapters/evaluation.tex#L1642-L1683)):**~~
    - ~~Currently §5.7.3 is only one 4-line paragraph, even though `soa_sync_gc` (`-48.08%` geomean at 160c, `-48.39%` at 128c, `quickhull` `-96.67%`) and `soa_fixed_iters` (`-14.64%` at 1c to `-3.78%` at 160c) are already measured and plotted in `analysis/charts/`. Including them (or adding `soa_sync_gc_geomean` / `soa_fixed_iters_geomean` in `config.json`) makes §5.7 symmetric with §5.6 and backs up the Introduction's claim that *both* `ShallowFlatten` flavors achieve ~50% geomean wins under synchronous GC.~~ (`soa_sync_gc` added to `evaluation.tex` and `appendix_evaluation.tex`; `fixed_iters` dropped across both AoS and SoA.)
-   - Similarly, `-chunkify func` datasets exist in `config.json` for `tuple`, `con`, and `aos`; even a 1–2 sentence footnote or remark in the `tuple-PreFlatten` downstream-interactions discussion noting that `-chunkify func` behaves similarly would put that data to work. **Note (Nov 29, 2026 — deferred):** Consider coming back to `-chunkify func` later; in `tuple_chunkify_func_parallel_bench_run_mpl_vs_mpl_trellis.pdf`, both `bfs` and `delaunay` likewise flatten to ~`0%` across core counts, corroborating the `-chunkify one` conclusion from the opposite chunking extreme (one chunk per SSA function).
+   - ~~Similarly, `-chunkify func` datasets exist in `config.json` for `tuple`, `con`, and `aos`; even a 1–2 sentence footnote or remark in the `tuple-PreFlatten` downstream-interactions discussion noting that `-chunkify func` behaves similarly would put that data to work. **Note (Nov 29, 2026 — deferred):** Consider coming back to `-chunkify func` later; in `tuple_chunkify_func_parallel_bench_run_mpl_vs_mpl_trellis.pdf`, both `bfs` and `delaunay` likewise flatten to ~`0%` across core counts, corroborating the `-chunkify one` conclusion from the opposite chunking extreme (one chunk per SSA function).~~ (Skipped.)
 
 ### 4.3 Complete Inventory of `\hl{...}` Markers (44 Total)
 
