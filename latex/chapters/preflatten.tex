@@ -873,7 +873,9 @@ flattening decision $\sigma'$. If no new specializations were emitted
 iteration limit, the transformation terminates (at which point fresh variable
 and block names are assigned to the cloned functions to restore the SSA
 property). Otherwise, it is recursively applied to the sub-program composed
-only of new function definitions, \cref{fig:preflatten_recurse}.
+only of new function definitions (\cref{fig:preflatten_recurse}), enabling the
+flattening of recursive calls as illustrated in
+\cref{fig:good_flat_rec_func_ssa}.
 
 \end{itemize}
 
