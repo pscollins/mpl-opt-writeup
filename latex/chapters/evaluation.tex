@@ -303,15 +303,8 @@ For the evaluation below, we use the following configuration:
 \subsection{Overview}
 
 See \cref{fig:tuple_default_overview} for a summary of the results of the
-\texttt{tuple}-\texttt{CallFlatten} transformation, with detailed results
-available in \cref{sec:detailed_tuple_flatten} (\cref{fig:appendix_tuple_mlton}
-for MLton-compiler results on the MLton benchmark suite,
-\cref{fig:appendix_tuple_parallel_bench} for MLton-compiler results on the
-\texttt{parallel-ml-bench} suite, and
-\cref{fig:appendix:tuple_parallel_bench_mpl} /
-\cref{fig:appendix:tuple_parallel_bench_mpl_summary} for detailed performance
-and binary size results for MPL on the \texttt{parallel-ml-bench} suite,
-respectively).
+\texttt{tuple}-\texttt{CallFlatten} transformation, with detailed per-benchmark
+results in \cref{sec:detailed_tuple_flatten}.
 
 \begin{figure}[p]
   \centering
@@ -686,14 +679,7 @@ capture the degree to which the \texttt{Chunkify} heuristic has been tuned to ma
 MLton and MPL's benchmark workloads, rather than the efficacy of
 \texttt{tuple}-\texttt{CallFlatten}. \cref{fig:tuple_chunkify_one_overview}
 presents the full set of workloads measured under \texttt{-chunkify one}, with
-detailed data available in \cref{sec:detailed_tuple_chunkify_one}
-(\cref{fig:appendix_tuple_chunkify_one_mlton} contains MLton measurements on the
-MLton benchmark suite, \cref{fig:appendix_tuple_chunkify_one_parallel_bench}
-contains MLton measurements on the \texttt{parallel-ml-bench} benchmark suite, and
-\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl} /
-\cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary} show detailed
-performance and binary size data for MPL against \texttt{parallel-ml-bench},
-respectively).
+detailed per-benchmark data in \cref{sec:detailed_tuple_chunkify_one}.
 
 From this data, we see a consistent small loss on the MLton benchmark suite, and
 a small win on both \texttt{parallel-ml-bench} measurements. This suggests that
@@ -768,15 +754,8 @@ For the evaluation below, we use the following configuration:
 \subsection{Overview}
 
 See \cref{fig:con_default_overview} for a summary of the results of the
-\texttt{ConApp}-\texttt{CallFlatten} transformation, with detailed results
-available in \cref{sec:detailed_con_flatten} (\cref{fig:appendix_con_mlton}
-for MLton-compiler results on the MLton benchmark suite,
-\cref{fig:appendix_con_parallel_bench} for MLton-compiler results on the
-\texttt{parallel-ml-bench} suite, and
-\cref{fig:appendix:con_parallel_bench_mpl} /
-\cref{fig:appendix:con_parallel_bench_mpl_summary} for detailed performance
-and binary size results for MPL on the \texttt{parallel-ml-bench} suite,
-respectively).
+\texttt{ConApp}-\texttt{CallFlatten} transformation, with detailed per-benchmark
+results in \cref{sec:detailed_con_flatten}.
 
 \begin{figure}[p]
   \centering
@@ -963,15 +942,8 @@ more meaningful evaluation of the impact of \texttt{ConApp}-\texttt{CallFlatten}
 than the default configuration.
 
 \cref{fig:con_chunkify_one_overview} presents the full set of workloads measured
-under \texttt{-chunkify one}, with detailed data in
-\cref{sec:detailed_con_chunkify_one} (\cref{fig:appendix_con_chunkify_one_mlton}
-for MLton on the MLton benchmark suite,
-\cref{fig:appendix_con_chunkify_one_parallel_bench} for MLton on
-\texttt{parallel-ml-bench}, and
-\cref{fig:appendix:con_chunkify_one_parallel_bench_mpl} /
-\cref{fig:appendix:con_chunkify_one_parallel_bench_mpl_summary} for detailed
-performance and binary size data for MPL on \texttt{parallel-ml-bench},
-respectively).
+under \texttt{-chunkify one}, with detailed per-benchmark data in
+\cref{sec:detailed_con_chunkify_one}.
 
 \begin{figure}[p]
   \centering
@@ -1033,15 +1005,8 @@ For the evaluation below, we use the following configuration:
 
 \subsection{Overview}
 See \cref{fig:aos_default_overview} for a summary of the results of the
-AoS-\texttt{ShallowFlatten} transformation, with detailed results available in
-\cref{sec:detailed_aos_flatten} (\cref{fig:appendix_aos_mlton} for
-MLton-compiler results on the MLton benchmark suite,
-\cref{fig:appendix_aos_parallel_bench} for MLton-compiler results on the
-\texttt{parallel-ml-bench} suite, and
-\cref{fig:appendix:aos_parallel_bench_mpl} /
-\cref{fig:appendix:aos_parallel_bench_mpl_summary} for detailed performance and
-binary size results for MPL on the \texttt{parallel-ml-bench} suite,
-respectively).
+AoS-\texttt{ShallowFlatten} transformation, with detailed per-benchmark results
+in \cref{sec:detailed_aos_flatten}.
 
 \begin{figure}[p]
   \centering
@@ -1839,10 +1804,7 @@ heuristics, and hence is somewhat unrepresentative).
 
 The full set of \texttt{parallel-ml-bench} workloads measured under
 \texttt{sync\_gc} for MPL is shown in \cref{fig:aos_sync_gc_overview}, with
-detailed data in \cref{sec:detailed_aos_sync_gc}
-(\cref{fig:appendix:aos_sync_gc_parallel_bench_mpl} /
-\cref{fig:appendix:aos_sync_gc_parallel_bench_mpl_summary} for detailed
-per-benchmark performance and binary size data, respectively).
+detailed per-benchmark data in \cref{sec:detailed_aos_sync_gc}.
 
 \begin{figure}[htbp]
   \centering
@@ -1879,15 +1841,8 @@ For the evaluation below, we use the following configuration:
 
 \subsection{Overview}
 See \cref{fig:soa_default_overview} for a summary of the results of the
-SoA-\texttt{ShallowFlatten} transformation, with detailed results available in
-\cref{sec:detailed_soa_flatten} (\cref{fig:appendix_soa_mlton} for
-MLton-compiler results on the MLton benchmark suite,
-\cref{fig:appendix_soa_parallel_bench} for MLton-compiler results on the
-\texttt{parallel-ml-bench} suite, and
-\cref{fig:appendix:soa_parallel_bench_mpl} /
-\cref{fig:appendix:soa_parallel_bench_mpl_summary} for detailed performance and
-binary size results for MPL on the \texttt{parallel-ml-bench} suite,
-respectively).
+SoA-\texttt{ShallowFlatten} transformation, with detailed per-benchmark results
+in \cref{sec:detailed_soa_flatten}.
 
 \begin{figure}[p]
   \centering
@@ -1968,7 +1923,7 @@ performance under \texttt{ShallowFlatten}.
 \end{figure}
 
 
-%% \FloatBarrier
+\FloatBarrier
 \subsubsection{\texttt{linearrec} vs.\ \texttt{delaunay} (MLton)}
 Next, we investigate microarchitectural causes for the diverging AoS-vs-SoA
 behavior observed for \texttt{linearrec} (matches between AoS and SoA) vs
@@ -2096,19 +2051,18 @@ See \cref{tab:uarch_soa_delaunay} for topdown-style analysis of
 \end{table}
 
 Unlike \cref{tab:uarch_soa_linearrec}, this data shows a clear divergence
-between AoS and SoA: whereas AoS yields minor efficiency improvements ($+2.3\%$
-IPC, $-1.5\%$ CPU time) driven by slightly improved locality ($-1.6$\,pp
-backend-bound stalls), SoA causes a sharp regression ($-18.8\%$ IPC, $+23.0\%$
-CPU time) driven by backend-bound stalls ($+9.0$\,pp). Both the flat instruction
-counts ($+1.0\%$ AoS, $+0.1\%$ SoA) and LLC load miss rates ($-0.7$\,pp AoS,
-$+0.5$\,pp SoA) suggest that the baseline has already successfully
-\texttt{DeepFlatten}ed the relevant arrays into an AoS-like layout, and the high
+between AoS and SoA: whereas AoS is roughly neutral ($+0.2\%$ IPC, $-1.0\%$ CPU
+time, $-0.7$\,pp backend-bound stalls), SoA causes a sharp regression ($-19.2\%$
+IPC, $+18.9\%$ CPU time) driven by backend-bound stalls ($+8.6$\,pp). Both the
+modest changes in instruction count ($-0.8\%$ AoS, $-4.0\%$ SoA) and LLC load
+miss rates ($-0.2$\,pp AoS, $+1.1$\,pp SoA) suggest that the baseline has
+already successfully \texttt{DeepFlatten}ed the relevant arrays into an AoS-like layout, and the high
 baseline miss rates in L1 ($11.9\%$) and the dTLB ($2.5\%$) indicate a random,
 unpredictable memory access pattern.
 
 We therefore propose the following explanation: because the baseline arrays are
 already \texttt{DeepFlatten}ed, SoA saves no indirections in the innermost loop
-array accesses (hence $+0.5$\,pp LLC load miss rate rather than a savings).
+array accesses (hence $+1.1$\,pp LLC load miss rate rather than a savings).
 Furthermore, random tuple accesses have worse cache efficiency in SoA layouts
 than AoS: for a two-element tuple, most random AoS accesses will read two
 successive tuple members on the same cacheline, but a random SoA access will
@@ -2129,10 +2083,7 @@ In the absence of any evidence for ``confounding effects'' in the MLton
 
 The full set of \texttt{parallel-ml-bench} workloads measured under
 \texttt{sync\_gc} for MPL is shown in \cref{fig:soa_sync_gc_overview}, with
-detailed data in \cref{sec:detailed_soa_sync_gc}
-(\cref{fig:appendix:soa_sync_gc_parallel_bench_mpl} /
-\cref{fig:appendix:soa_sync_gc_parallel_bench_mpl_summary} for detailed
-per-benchmark performance and binary size data, respectively).
+detailed per-benchmark data in \cref{sec:detailed_soa_sync_gc}.
 
 
 \begin{figure}[htbp]
@@ -2143,7 +2094,7 @@ per-benchmark performance and binary size data, respectively).
 \end{figure}
 
 These results are essentially the same as the AoS case, demonstrating strong
-suite-wide geomean wins for a single core ($-8.3\%$ for SoA vs.\ $-10.2\%$ for
+geomean wins for a single core ($-8.3\%$ for SoA vs.\ $-10.2\%$ for
 AoS) that increase nearly monotonically towards higher core counts ($-48.1\%$
 for SoA vs.\ $-49.3\%$ for AoS at 160 cores, with SoA peaking at $-48.4\%$ at
 128 cores). Detailed benchmark data in
@@ -2160,16 +2111,15 @@ We complete our evaluation with a short investigation of the performance
 instability observed under \texttt{-O1} (described in \cref{sec:methodology}) so
 as to motivate our choice of \texttt{-O3 -march=native} for the sections above.
 We proceed in two steps: first, we demonstrate that code alignment alone (which
-MLton's C backend does not control) can drive changes in observed latency by as
+MLton's C backend does not control) can drive changes in observed CPU cycles by as
 much as 50\%; second, we demonstrate that simply permuting the linear program
-order of emitted C code can drive comparable (40\%) swings. The linear program
-order that we modify is not subject to any MLton cost heuristic -- it is simply
-a reversed pre-order traversal of the program CFG starting from \texttt{main} --
-and hence these experiments demonstrate that experiments under the default
-\texttt{-O1} GCC compiler flag suffer from noise such that any performance
-observed changes smaller than roughly a factor of 2 may simply be artifacts of
-incidental perturbations to the generated C rather than true effects of the
-measured pass.
+order of emitted C code can drive comparable (40\%) swings. The linear program order that we modify is not subject to any MLton cost
+heuristic -- it is simply a depth-first traversal of the program CFG starting
+from \texttt{main}. Taken together, these experiments demonstrate that
+benchmarks compiled under the default \texttt{-O1} GCC flag suffer from enough
+noise that any observed performance changes smaller than roughly $1.5\times$ may
+simply be artifacts of incidental perturbations to the generated C rather than
+true effects of the measured pass.
 
 For the experiments that follow, we pick a small sample of 8 benchmarks from
 across the MLton (\texttt{imp-for}, \texttt{wc-input1}, \texttt{fft},
@@ -2210,8 +2160,8 @@ In this experiment, we compare four different configurations:
 
 \end{itemize}
 
-\cref{fig:measure_o1_cycles} shows measured CPU time as a function of $N$ across
-each benchmark, and \cref{tab:compare_o1_cycles} shows the percentage CPU time
+\cref{fig:measure_o1_cycles} shows measured CPU cycles as a function of $N$ across
+each benchmark, and \cref{tab:compare_o1_cycles} shows the percentage CPU cycle
 increase from the fastest-measured $N$ to the slowest. This data shows that
 no-op perturbations to code layout lead to performance swings of up to 56\%
 under \texttt{O1}; these swings are virtually eliminated under \texttt{O2} or
@@ -2228,7 +2178,7 @@ impacts to instructions-per-cycle rather than direct overhead from code bloat.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/o1_instability_sweep.pdf}
-  \caption[Relative CPU cycle count across entry \texttt{NOP} padding offsets]{Relative CPU cycle count (versus median across $N$) as a function of entry \texttt{NOP} padding $N \in \{0, 4, \dots, 60\}$ across the four GCC configurations, with flattening passes disabled. Benchmarks are ordered by descending \texttt{O1} max-to-min cycle spread.}
+  \caption[Relative CPU cycles across entry \texttt{NOP} padding offsets]{Relative CPU cycles (versus median across $N$) as a function of entry \texttt{NOP} padding $N \in \{0, 4, \dots, 60\}$ across the four GCC configurations, with flattening passes disabled. Benchmarks are ordered by descending \texttt{O1} max-to-min cycle spread.}
   \label{fig:measure_o1_cycles}
 \end{figure}
 
@@ -2310,7 +2260,7 @@ performance of the generated code in two ways: first, it randomizes alignment;
 second, it may inhibit cases of fallthrough optimization
 (\cref{fig:fallthrough_opt_example}) that happened to succeed in the default
 order. The first should show up, as in the \texttt{-fpatchable-function-entry}
-experiments, as increased CPU time but roughly identical instruction count; the
+experiments, as increased CPU cycles but roughly identical instruction count; the
 second should show up as increased instruction count.
 
 
@@ -2354,11 +2304,11 @@ block bb_next(acc2: int, i2: int):
   ...
 \end{minted}
   \end{subfigure}
-  \caption[Unconditional-jump fallthrough optimization in \texttt{SSA}-style block order]{Illustration of the unconditional-jump fallthrough optimization in \texttt{SSA}-style block order. When \texttt{bb\_next} immediately follows \texttt{bb\_body} in textual order (\subref{fig:fallthrough_opt_adjacent}), the compiler can elide the unconditional jump and fall through directly; permuting an unrelated block in between (\subref{fig:fallthrough_opt_permuted}) prevents fallthrough under \texttt{-O1} (which preserves textual block order), requiring an extra jump instruction on each execution.}
+  \caption[Unconditional-jump fallthrough optimization in \texttt{SSA}-style block order]{Unconditional-jump fallthrough optimization in \texttt{SSA}-style block order: placing \texttt{bb\_next} immediately after \texttt{bb\_body} (\subref{fig:fallthrough_opt_adjacent}) lets the compiler elide the jump, whereas inserting \texttt{bb\_other} in between (\subref{fig:fallthrough_opt_permuted}) requires an explicit jump under \texttt{-O1}.}
   \label{fig:fallthrough_opt_example}
 \end{figure}
 
-\cref{fig:measure_shuffled_cycles} shows measured CPU time as a function of the
+\cref{fig:measure_shuffled_cycles} shows measured CPU cycles as a function of the
 choice of random seed (with seed 0 corresponding to the default ordering), and
 \cref{tab:compare_shuffled_cycles} shows the same best-to-worst percentage
 increase in this metric as in \cref{tab:compare_o1_cycles}. Under \texttt{O1},
@@ -2390,7 +2340,7 @@ configuration throughout this document.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/o1_codegen_permute_sweep.pdf}
-  \caption[Relative CPU cycle count across entry-block permutation seeds]{Relative CPU cycle count (versus median across seeds) as a function of entry-block permutation seed ($0$ is the default MLton order; $1, \dots, 15$ are random permutations) across the four GCC configurations, with flattening passes disabled. Benchmarks are shown in the same order as \cref{fig:measure_o1_cycles}.}
+  \caption[Relative CPU cycles across entry-block permutation seeds]{Relative CPU cycles (versus median across seeds) as a function of entry-block permutation seed ($0$ is the default MLton order; $1, \dots, 15$ are random permutations) across the four GCC configurations, with flattening passes disabled. Benchmarks are shown in the same order as \cref{fig:measure_o1_cycles}.}
   \label{fig:measure_shuffled_cycles}
 \end{figure}
 
