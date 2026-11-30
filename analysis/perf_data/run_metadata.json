@@ -1,0 +1,49 @@
+{
+  "timestamp_utc": "2026-11-30T16:21:54.364019+00:00",
+  "hostname": "flattening-tests",
+  "dmi_product_name": "PowerEdge R650",
+  "kernel": "Linux flattening-tests 7.0.0-29-generic #29-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 17 20:52:35 UTC 2026 x86_64 GNU/Linux",
+  "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 57 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  160\nOn-line CPU(s) list:                     0-159\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) Platinum 8380 CPU @ 2.30GHz\nCPU family:                              6\nModel:                                   106\nThread(s) per core:                      2\nCore(s) per socket:                      40\nSocket(s):                               2\nStepping:                                6\nCPU(s) scaling MHz:                      25%\nCPU max MHz:                             3400.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                4600.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 intel_ppin ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect wbnoinvd dtherm ida arat pln pts vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid fsrm md_clear pconfig flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               3.8 MiB (80 instances)\nL1i cache:                               2.5 MiB (80 instances)\nL2 cache:                                100 MiB (80 instances)\nL3 cache:                                120 MiB (2 instances)\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126,128,130,132,134,136,138,140,142,144,146,148,150,152,154,156,158\nNUMA node1 CPU(s):                       1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,103,105,107,109,111,113,115,117,119,121,123,125,127,129,131,133,135,137,139,141,143,145,147,149,151,153,155,157,159\nVulnerability Gather data sampling:      Vulnerable\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected",
+  "gcc_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "perf_version": "perf version 7.0.14",
+  "perf_event_paranoid": "0",
+  "nmi_watchdog": "1",
+  "intel_pstate_no_turbo": "0",
+  "scaling_governor": "schedutil",
+  "git_heads": {
+    "mpl": "3d172684c3b1bb071be1914b163409ba8c6d9a27",
+    "mlton": "2194c35416169f1c7da20f264790b5a243baddf9",
+    "parallel-ml-bench": "51f313a899d857f16a29a69ec49b665dcb80d063",
+    "mpl-opt-writeup": "a583b374815a951c78bfa8ff77968179bb950538"
+  },
+  "passes": [
+    {
+      "name": "topdown",
+      "events": "task-clock,instructions,cpu_clk_unhalted.thread,topdown.slots,uops_retired.slots,uops_issued.any,idq_uops_not_delivered.core,int_misc.recovery_cycles"
+    },
+    {
+      "name": "miss_br_l1d",
+      "events": "branches,branch-misses,L1-dcache-loads,L1-dcache-load-misses"
+    },
+    {
+      "name": "miss_llc_dtlb",
+      "events": "LLC-loads,LLC-load-misses,dTLB-loads,dTLB-load-misses"
+    }
+  ],
+  "binary_sha256": {
+    "bin/bfs.mpl-baseline.bin": "1178378ded7fdb1590d9e700fcc1f553811b98216fab26b340eb7e9e8a00d2f2",
+    "bin/bfs.mpl-tuple.bin": "4e4c301ebdbf1992d6d810edca884e48f6d9db237e04077d6271065bdb53de6e",
+    "bin/delaunay.mlton-aos.bin": "0a77063a8e8266f787bd24e4a6df0ba53e46c6d2926efd1d0426742503d5e176",
+    "bin/delaunay.mlton-baseline.bin": "7525f872c75bce9f7112b2d0e6910a2e7fb519fc7c31c0c59d286e4257142d44",
+    "bin/delaunay.mlton-soa.bin": "e787be5690b82fbb07519809935894aa349bd38a06c04f47333b19c0f64b4784",
+    "bin/delaunay.mpl-baseline.bin": "bdb3bd8b889cf0f6a1f8f66c480f6757a5dc3dd19faee8933af1152cd2101f58",
+    "bin/delaunay.mpl-tuple.bin": "3e69c4251b03181d8424c09eb8a895e4501ea3fa333127237536c7c6f6bb9be3",
+    "bin/linearrec.mlton-aos.bin": "f8efd30d5f7c1795c5d97892dfe1ace27b815d7a891a9b0fa93de0c02775b985",
+    "bin/linearrec.mlton-baseline.bin": "f27c30b9846bcc23fc6bb39064014f991d3a7f12fa93dd55587df187105ae63c",
+    "bin/linearrec.mlton-soa.bin": "cc60e3292fcdd4542bdf13756979e3107f1076244189ce9034bfc6a60b6793ea",
+    "bin/linearrec.mpl-aos.bin": "1f9b9e07fb422b1fcc2773558559bb956e4928079451339920b1f9de0a2d1b80",
+    "bin/linearrec.mpl-baseline.bin": "fb41e555a0f9e02212001219948177c4f16ecec8e0d7e6ae552b256a4e8f79af",
+    "bin/quickhull.mpl-aos.bin": "11461b94eacb0853b7c2ddf223158824fe3a3a760aeee86d26c036128444b54b",
+    "bin/quickhull.mpl-baseline.bin": "2578c517bc38b6151859ba6bfa3592a3a9cd03977ace692444db591b476ffe4e"
+  }
+}
