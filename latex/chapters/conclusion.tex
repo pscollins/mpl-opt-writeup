@@ -18,13 +18,13 @@ that future work on the C backend should be careful to control for code-layout
 effects.
 
 These findings suggest a variety of interesting future work. First, there
-appears to be significant potential benefit to either improving
+appears to be significant potential benefit to improving
 the \texttt{Chunkify} heuristic, exploring larger chunk sizes, or mitigating its
 overhead by porting MPL to support MLton's native backend. Second, the large
 performance wins of \texttt{ShallowFlatten} \texttt{sync\_gc} relative to the
 default configuration at high core counts suggest that future projects to
 improve on the scalability of MPL's garbage collector can unlock substantial
-performance wins. Finally, there are several natural follow-on extensions to
+gains. Finally, there are several natural follow-on extensions to
 \texttt{ShallowFlatten}: removing the AoS restriction to homogeneous types
 (perhaps moving \texttt{Flatten} from \texttt{SSA} to a later phase, perhaps
 expanding \texttt{SSA}); resolving the murky semantics around physical identity
