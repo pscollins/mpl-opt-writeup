@@ -356,6 +356,7 @@ Label Chunk1(char** stackTopPtr,
     case bb0: goto L_bb0;
     case bb1: goto L_bb1;
     ...
+    default: return nextBlock; // Exit chunk
   }
   ...
   // Block definitions follow
@@ -526,16 +527,16 @@ L_bb3:
   \label{fig:pseudo_small_bb3}
 \end{figure}
 
-In an ideal world -- in order to ensure the simplest-possible implementation
-with the best-possible performance -- MLton would collapse the entire
-\texttt{SSA} control flow graph down to a single C function. In practice,
-however, such a strategy would be prohibitively expensive, since C compile times
-scale superlinearly with function length: even a modestly sized benchmark might
-take 20 minutes to compile.
+In an ideal world -- for the simplest-possible implementation with the
+best-possible performance -- MLton would collapse the entire \texttt{SSA}
+control flow graph down to a single C function. In practice, however, such a
+strategy would be prohibitively expensive, since C compile times scale
+superlinearly with function length: even a modestly sized benchmark might take
+20 minutes to compile.
 
 MLton's solution to the problem of C compile times is to split the SSA control
 flow graph across multiple C functions, which it refers to as ``chunks,''
-implemented by the \texttt{Chunkify} pass on the \texttt{Machine} IR. Control
+implemented by the \texttt{Chunkify} pass on the \texttt{RSSA} IR. Control
 flow across chunks is orchestrated by a global trampoline function, illustrated
 in \cref{fig:mlton_trampoline}.
 
@@ -579,7 +580,7 @@ second, there is a penalty to pass data across chunk boundaries -- spilling data
 to the stack that might otherwise have been able to remain in registers.
 
 This completes the discussion of the correspondence between \texttt{SSA} and C
-representations of control flow, as well the calling convention for MLton's
+representations of control flow, as well as the calling convention for MLton's
 generated C code (which is oriented around an explicit C-level stack object).
 What remains is to describe how MLton represents data in the heap (and the
 optimizations that impact it), which we will cover in the following section.
