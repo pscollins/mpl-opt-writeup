@@ -2045,7 +2045,8 @@ intervals for \texttt{linearrec} runtime in \cref{fig:soa_mlton_aos_vs_soa}).
 %% \hl{TODO: pull in existing linearrec AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_linearrec (both improve IPC, DRAM traffic, and backend-bound stalls; AoS has lower instruction count / lower IPC, SoA has slightly higher instruction count / higher IPC and lower L1D misses).}
 
 \paragraph{Microarchitectural effects: \texttt{delaunay}}
-\hl{TODO: pull in existing delaunay AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_delaunay (sharp IPC drop at fixed instruction count, +9.0 pp backend-bound jump vs. -1.6 pp under AoS, L1D +5.1 pp and dTLB +2.9 pp miss spikes, and separate-array locality explanation).}
+See \cref{tab:uarch_soa_delaunay} for topdown-style analysis of
+\texttt{delaunay}, showing the relative impact of AoS and SoA side-by-side.
 
 \begin{table}[htbp]
   \centering
@@ -2077,6 +2078,43 @@ intervals for \texttt{linearrec} runtime in \cref{fig:soa_mlton_aos_vs_soa}).
     \bottomrule
   \end{tabular}
 \end{table}
+
+Unlike \cref{fig:soa_uarch_linearrec}, this data shows a clear divergence
+between AoS and SoA: whereas AoS demonstrates minor efficiency improvements
+(+2.3\$ IPC) driven by minorly improved locality (-.7 pp LLC load misses, -1.6
+pp backend bound stalls); SoA severely harms efficiency (-18.8\% IPC). The small
+change to observed LLC load misses in both AoS (-.7pp) and SoA (+.5 pp) suggest
+that \texttt{DeepFlatten} has already achieved an AoS-like layout in the
+baseline configuration, and a high baseline L1 miss rate (11.9) indicates a
+random, unpredictable memory access pattern.
+
+We therefore propose the following explanation: assuming the baseline already
+had a successful \texttt{DeepFlatten}, SoA does not benefit from eliminating any
+indirections in the innermost loop -- rather, the algorithm's random accesses to
+read single elements out of the parallel arrays achieve worse cache efficiency
+(hence +5.1 pp L1 load misses). Furthermore, the start of each array is
+separated by a wide range of addresses, and hence we see more unpredictable
+accesses at the level of the page table (hence +2.9pp dTLB load misses). We
+conclude that this effect is a true inefficiecny of the SoA layout as compared
+to SoA, impacting benchmarks with random accesses into containers that already
+successfully \texttt{DeepFlatten}.
+
+%% patterns into the parallel arrays achieve worse cache efficiecny 
+
+%% Downstream metrics identify a clear culprit in the SoA
+%% case:
+
+%% a high baseline L1 miss rate (11.9) indicates a random, unpredictable
+%% memory access pattern.
+
+
+mostly-flat LLC load miss rate in both configurations (-0.7 pp for AoS, +.5 pp
+for SoA) indicate that 
+
+rate (+2.9 pp)
+
+\hl{TODO: pull in existing delaunay AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_delaunay (sharp IPC drop at fixed instruction count, +9.0 pp backend-bound jump vs. -1.6 pp under AoS, L1D +5.1 pp and dTLB +2.9 pp miss spikes, and separate-array locality explanation).}
+
 
 \FloatBarrier
 \subsection{Results under \texttt{sync\_gc}}
