@@ -1,0 +1,185 @@
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{delaunay} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{delaunay} under \texttt{tuple}-\texttt{CallFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_delaunay}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{1 Core}} & \multicolumn{3}{c}{\textbf{160 Cores}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       & 142.92 & 148.79 & $+4.11\%$  &  916.78 &  936.89 & $+2.19\%$ \\
+    \quad Instructions ($10^9$)& 393.32 & 413.63 & $+5.16\%$  & 2301.71 & 2343.19 & $+1.80\%$ \\
+    \quad IPC                  &   0.92 &   0.93 & $+1.01\%$  &    0.84 &    0.84 & $-0.41\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    2.6 &    2.7 & $+0.1$\,pp  &     0.7 &     0.7 & $0.0$\,pp \\
+    \quad L1 D-Cache Miss      &   10.6 &   10.1 & $-0.5$\,pp  &     8.1 &     8.2 & $+0.1$\,pp \\
+    \quad LLC Load Miss        &   15.0 &   14.8 & $-0.2$\,pp  &    17.4 &    17.6 & $+0.2$\,pp \\
+    \quad dTLB Load Miss       &    2.3 &    2.1 & $-0.2$\,pp  &     0.6 &     0.6 & $0.0$\,pp \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   17.9 &   18.3 & $+0.4$\,pp  &    35.8 &    35.7 & $-0.1$\,pp \\
+    \quad Bad Speculation      &   19.7 &   19.6 & $-0.1$\,pp  &     5.7 &     5.7 & $0.0$\,pp \\
+    \quad Frontend Bound       &    7.7 &    8.6 & $+0.9$\,pp  &    14.0 &    14.3 & $+0.3$\,pp \\
+    \quad Backend Bound        &   54.7 &   53.5 & $-1.2$\,pp  &    44.4 &    44.3 & $-0.1$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{bfs} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{bfs} under \texttt{tuple}-\texttt{CallFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_bfs}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{1 Core}} & \multicolumn{3}{c}{\textbf{160 Cores}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       & 224.03 & 215.37 & $-3.87\%$  &  726.75 &  724.94 & $-0.25\%$ \\
+    \quad Instructions ($10^9$)& 390.18 & 400.97 & $+2.77\%$  & 1254.62 & 1288.76 & $+2.72\%$ \\
+    \quad IPC                  &   0.58 &   0.62 & $+6.90\%$  &    0.58 &    0.60 & $+3.06\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    1.5 &    1.5 & $0.0$\,pp   &     0.7 &     0.6 & $-0.1$\,pp \\
+    \quad L1 D-Cache Miss      &    8.6 &    8.8 & $+0.2$\,pp  &     7.8 &     7.9 & $+0.1$\,pp \\
+    \quad LLC Load Miss        &   50.7 &   50.3 & $-0.4$\,pp  &    44.7 &    44.6 & $-0.1$\,pp \\
+    \quad dTLB Load Miss       &    2.8 &    2.8 & $0.0$\,pp   &     1.3 &     1.2 & $-0.1$\,pp \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   11.0 &   11.7 & $+0.7$\,pp  &    23.7 &    24.4 & $+0.7$\,pp \\
+    \quad Bad Speculation      &    7.4 &    7.8 & $+0.4$\,pp  &     4.2 &     4.1 & $-0.1$\,pp \\
+    \quad Frontend Bound       &    4.1 &    5.4 & $+1.3$\,pp  &    10.2 &    11.5 & $+1.3$\,pp \\
+    \quad Backend Bound        &   77.5 &   75.1 & $-2.4$\,pp  &    61.9 &    60.1 & $-1.8$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{quickhull} (MPL, 1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{quickhull} (MPL) under AoS-\texttt{ShallowFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_quickhull}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{1 Core}} & \multicolumn{3}{c}{\textbf{160 Cores}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       &  50.60 &  37.73 & $-25.45\%$ &  213.37 &  114.69 & $-46.25\%$ \\
+    \quad Instructions ($10^9$)& 232.31 & 175.11 & $-24.62\%$ &  309.71 &  240.56 & $-22.33\%$ \\
+    \quad IPC                  &   1.53 &   1.55 & $+1.10\%$  &    0.49 &    0.71 & $+45.74\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    1.7 &    2.2 & $+0.5$\,pp  &     1.4 &     1.7 & $+0.3$\,pp \\
+    \quad L1 D-Cache Miss      &    3.5 &    2.2 & $-1.3$\,pp  &     4.6 &     3.2 & $-1.4$\,pp \\
+    \quad LLC Load Miss        &   62.3 &   46.3 & $-16.0$\,pp &    69.7 &    61.0 & $-8.7$\,pp \\
+    \quad dTLB Load Miss       &    0.1 &    0.1 & $0.0$\,pp   &     0.1 &     0.1 & $0.0$\,pp \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   28.9 &   28.4 & $-0.5$\,pp  &    19.1 &    27.3 & $+8.2$\,pp \\
+    \quad Bad Speculation      &   17.3 &   22.4 & $+5.1$\,pp  &     5.5 &     9.8 & $+4.3$\,pp \\
+    \quad Frontend Bound       &    6.9 &    8.7 & $+1.8$\,pp  &     7.4 &    10.5 & $+3.1$\,pp \\
+    \quad Backend Bound        &   46.9 &   40.6 & $-6.3$\,pp  &    68.0 &    52.4 & $-15.6$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{linearrec} (MPL, 1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{linearrec} (MPL) under AoS-\texttt{ShallowFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_linearrec}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{1 Core}} & \multicolumn{3}{c}{\textbf{160 Cores}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       &  84.45 &  42.35 & $-49.85\%$ &  464.53 &  476.04 & $+2.48\%$ \\
+    \quad Instructions ($10^9$)& 822.56 & 221.73 & $-73.04\%$ & 1129.40 & 1103.36 & $-2.31\%$ \\
+    \quad IPC                  &   3.25 &   1.75 & $-46.24\%$ &    0.82 &    0.78 & $-4.47\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    0.0 &    0.0 & $0.0$\,pp   &     0.1 &     0.0 & $-0.1$\,pp \\
+    \quad L1 D-Cache Miss      &    1.5 &    2.6 & $+1.1$\,pp  &     5.1 &     5.7 & $+0.6$\,pp \\
+    \quad LLC Load Miss        &   15.7 &   16.5 & $+0.8$\,pp  &    23.7 &    21.3 & $-2.4$\,pp \\
+    \quad dTLB Load Miss       &    0.0 &    0.0 & $0.0$\,pp   &     0.0 &     0.0 & $0.0$\,pp \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   63.6 &   34.6 & $-29.0$\,pp &    33.1 &    32.1 & $-1.0$\,pp \\
+    \quad Bad Speculation      &    1.5 &    1.4 & $-0.1$\,pp  &     2.4 &     2.2 & $-0.2$\,pp \\
+    \quad Frontend Bound       &    6.3 &    8.9 & $+2.6$\,pp  &    12.9 &    12.6 & $-0.3$\,pp \\
+    \quad Backend Bound        &   28.7 &   55.1 & $+26.4$\,pp &    51.6 &    53.0 & $+1.4$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{linearrec}: AoS vs.\ SoA (MLton, 1 core)]{Microarchitectural performance counter comparison for \texttt{linearrec} (MLton, 1 core) under AoS-\texttt{ShallowFlatten} versus SoA-\texttt{ShallowFlatten}. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_soa_linearrec}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{AoS (1 Core)}} & \multicolumn{3}{c}{\textbf{SoA (1 Core)}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       &  55.63 &  27.25 & $-51.02\%$ &   55.09 &   25.49 & $-53.74\%$ \\
+    \quad Instructions ($10^9$)& 273.26 & 150.07 & $-45.08\%$ &  273.19 &  157.07 & $-42.50\%$ \\
+    \quad IPC                  &   1.64 &   1.84 & $+12.12\%$ &    1.66 &    2.06 & $+24.30\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    0.0 &    0.0 & $0.0$\,pp   &     0.0 &     0.0 & $0.0$\,pp \\
+    \quad L1 D-Cache Miss      &    5.6 &    6.9 & $+1.3$\,pp  &     5.6 &     5.1 & $-0.5$\,pp \\
+    \quad LLC Load Miss        &   51.0 &   27.9 & $-23.1$\,pp &    51.5 &    41.0 & $-10.5$\,pp \\
+    \quad dTLB Load Miss       &    0.0 &    0.0 & $0.0$\,pp   &     0.0 &     0.0 & $0.0$\,pp \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   33.3 &   36.3 & $+3.0$\,pp  &    33.6 &    40.6 & $+7.0$\,pp \\
+    \quad Bad Speculation      &    2.5 &    2.2 & $-0.3$\,pp  &     2.5 &     2.3 & $-0.2$\,pp \\
+    \quad Frontend Bound       &   12.9 &   13.0 & $+0.1$\,pp  &    13.0 &    12.8 & $-0.2$\,pp \\
+    \quad Backend Bound        &   51.4 &   48.5 & $-2.9$\,pp  &    50.9 &    44.3 & $-6.6$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Microarchitectural performance counters for \texttt{delaunay}: AoS vs.\ SoA (MLton, 1 core)]{Microarchitectural performance counter comparison for \texttt{delaunay} (MLton, 1 core) under AoS-\texttt{ShallowFlatten} versus SoA-\texttt{ShallowFlatten}. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \label{tab:uarch_soa_delaunay}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{AoS (1 Core)}} & \multicolumn{3}{c}{\textbf{SoA (1 Core)}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
+    \quad Task Clock (s)       & 100.01 &  99.03 & $-0.98\%$  &  101.60 &  120.75 & $+18.85\%$ \\
+    \quad Instructions ($10^9$)& 258.24 & 256.14 & $-0.81\%$  &  258.21 &  247.91 & $-3.99\%$ \\
+    \quad IPC                  &   0.86 &   0.86 & $+0.17\%$  &    0.85 &    0.69 & $-19.22\%$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
+    \quad Branch Miss          &    3.8 &    4.0 & $+0.2$\,pp  &     3.8 &     4.1 & $+0.3$\,pp \\
+    \quad L1 D-Cache Miss      &   11.9 &   12.0 & $+0.1$\,pp  &    11.9 &    17.0 & $+5.1$\,pp \\
+    \quad LLC Load Miss        &   14.1 &   13.9 & $-0.2$\,pp  &    14.1 &    15.2 & $+1.1$\,pp \\
+    \quad dTLB Load Miss       &    2.5 &    2.5 & $0.0$\,pp   &     2.5 &     5.4 & $+2.9$\,pp \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
+    \quad Retiring             &   16.5 &   16.6 & $+0.1$\,pp  &    16.3 &    13.1 & $-3.2$\,pp \\
+    \quad Bad Speculation      &   25.7 &   26.2 & $+0.5$\,pp  &    25.5 &    22.3 & $-3.2$\,pp \\
+    \quad Frontend Bound       &    8.9 &    9.0 & $+0.1$\,pp  &     8.8 &     6.6 & $-2.2$\,pp \\
+    \quad Backend Bound        &   48.9 &   48.2 & $-0.7$\,pp  &    49.4 &    58.0 & $+8.6$\,pp \\
+    \bottomrule
+  \end{tabular}
+\end{table}
