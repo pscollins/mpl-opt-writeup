@@ -792,8 +792,9 @@ present the full generality of the $\Phi_{\texttt{SoA}}$ transformation in this
 section for completeness.
 
 We also partition \texttt{prim}s into ``flattenable'' and ``unflattenable:''
-``flattenable'' \texttt{prim}s are those that manipulate \texttt{array}
-or \texttt{vector} types; all other \texttt{prim}s are ``unflattenable.''
+``flattenable'' \texttt{prim}s are supported operations that
+manipulate \texttt{array} or \texttt{vector} types (enumerated below); all
+other \texttt{prim}s are ``unflattenable.''
 
 \paragraph{Structure}
 
@@ -969,9 +970,13 @@ See \cref{fig:shallow_flat_statements}.
 As outlined above, this implementation only supports the case when all AoP
 containers of a given type are flattened -- we cannot support a mix of flattened
 and unflattened AoP containers with a given type using the strategy above. The
-implementation discussed in this document simply emits an error if it encounters
-an unflattenable construct, none of which appear in the benchmark suites that
-we evaluated this optimization against.
+prototype implementation discussed in this document simply emits an error if it
+encounters an supported container \texttt{prim}
+(\texttt{Array\_array}, \texttt{Array\_cas}, \texttt{Array\_copyArray},
+\texttt{Array\_copyVector}, or \texttt{Vector\_vector}).
+Special handling is required for some polymorphic \texttt{prim}s that can take a
+container argument, as we discuss below. None of these cases appear in the
+benchmark suites that we evalute.
 
 The primary case when such a fallback would be necessary is when the source
 program contains a construct that can observe physical equality
