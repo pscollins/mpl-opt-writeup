@@ -1455,13 +1455,9 @@ backend bound percentage and the L1 / LLC miss rates.
 At high core counts, we argue that \texttt{ShallowFlatten} continues to drive
 better efficiency in the core \texttt{linearrec} algorithm (evidenced by lower
 LLC load miss rates), but that the \texttt{ShallowFlatten} side (for reasons
-that we will argue below) ends up incurring higher overheads
-related to the MPL runtime and garbage collector -- for example, more worker
-threads spinning during GC pauses.
-
-
-%% As for \texttt{CallFlatten}, we continue the investigation in the following
-%% section by attempting to control for confounding effects.
+that we will argue below) ends up incurring higher overheads related to the MPL
+runtime and garbage collector -- for example, more worker threads spinning
+during GC pauses, erasing the instruction savings that we observed at 1 core.
 
 
 \paragraph{Controlling for GC and runtime effects: \texttt{quickhull}, \texttt{linearrec}}
