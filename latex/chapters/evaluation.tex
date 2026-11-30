@@ -37,7 +37,7 @@ All benchmarks use the C backend of MLton/MPL for codegen, calling into GCC
 compile the benchmarks under \texttt{-O3} (rather than the MLton default of
 \texttt{-O1}) in order to obtain stable, interpretable performance data: with
 \texttt{-O1}, we observed that the same compiler configuration would yield
-dramatically different results on similar host CPUs (Intel Icelake vs AMD Ryzen
+dramatically different results on similar host CPUs (Intel Ice Lake vs AMD Ryzen
 9), e.g. a 40\% slowdown on Intel vs a 10\% speedup on AMD. These differences
 went away after supplying C compiler flags that controlled low-level code layout
 options, e.g. \texttt{-falign-loops}, which are enabled by default at

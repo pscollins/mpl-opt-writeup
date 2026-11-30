@@ -339,7 +339,7 @@ In Fig. 2.22's right-hand TikZ memory diagram (`64B` cache lines divided into ei
    - [`evaluation.tex:1058, 1059, 1081, 1416, 1417, 1418`](../latex/chapters/evaluation.tex#L1058-L1081) write text-mode `-11.4\%`, `-0.3\%`, `-12.5\%`, `-3.5\%`, `-54\%`, `-46\%`, `-59\%` right next to math-mode `$-10.3\%$`, `$-12.5\%$`, `$-3.5\%$` (`lines 1891, 1909, 2132`), rendering a short stubby hyphen in half the chapter and a true minus sign in the other half.
 3. ~~**Unescaped sentence-ending space after `i.e. ` and `e.g. ` (35 instances):**~~ *(Resolved via `#2` `\frenchspacing`.)*
    - ~~Because `\frenchspacing` is not enabled, writing `i.e. ` or `e.g. ` without a comma (`i.e.,`) or `\@ ` causes TeX to typeset an extra-wide inter-sentence space after the period across `introduction.tex` (`5, 28, 78, 82, 93, 99`), `background.tex` (`20, 74, 576, 945, 1344, 1528, 1597, 2501`), `preflatten.tex` (`206, 784, 807, 870, 922, 1039`), `shallowflatten.tex` (`428, 439, 963, 1283`), `evaluation.tex` (`1487`), and `related_work.tex` (`62, 69, 98, 149, 218, 224`). Use `i.e.,` / `e.g.,` (already used in `evaluation.tex:125, 136, 921, 1468`) or add `\frenchspacing`.~~
-4. **`Icelake` vs. `Ice Lake`:** [`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40) writes `Intel Xeon Platinum 8380 (Icelake)` whereas [`line 117`](../latex/chapters/evaluation.tex#L117) writes `Intel's Ice Lake server architecture` (Intel's official spelling is two words: `Ice Lake`).
+4. ~~**`Icelake` vs. `Ice Lake`:** [`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40) writes `Intel Xeon Platinum 8380 (Icelake)` whereas [`line 117`](../latex/chapters/evaluation.tex#L117) writes `Intel's Ice Lake server architecture` (Intel's official spelling is two words: `Ice Lake`).~~ *(Resolved via `#106` — changed `Intel Icelake` to `Intel Ice Lake` at `evaluation.tex:40` to match `(Ice Lake)` at `line 117`.)*
 
 ### 5.3 Complete Line-by-Line Typo & Grammar Table
 
@@ -358,7 +358,7 @@ In Fig. 2.22's right-hand TikZ memory diagram (`64B` cache lines divided into ei
 | [`shallowflatten.tex:1295`](../latex/chapters/shallowflatten.tex#L1295) | `\citet{sml-def} defines` | `\citet{sml-def} define` |
 | [`shallowflatten.tex:1402`](../latex/chapters/shallowflatten.tex#L1402) | `# Construct ref; store into 'a'` | `# Construct ref; store into 'aa'` |
 | [`evaluation.tex:27`](../latex/chapters/evaluation.tex#L27) | `improvements (speedups); while positive values` | `improvements (speedups), while positive values` |
-| [`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40) | `(Icelake)` | `(Ice Lake)` (matching line 117) |
+| ~~[`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40)~~ | ~~`(Icelake)`~~ | ~~`(Ice Lake)` (matching line 117)~~ *(done via `#106`)* |
 | [`evaluation.tex:156`](../latex/chapters/evaluation.tex#L156) | `\texttt{con}-\texttt{CallFlatten}` | `\texttt{ConApp}-\texttt{CallFlatten}` |
 | [`evaluation.tex:1057`](../latex/chapters/evaluation.tex#L1057) | `optimizes-away` | `optimizes away` |
 | [`evaluation.tex:1334`](../latex/chapters/evaluation.tex#L1334) | `confirm/deny` | `confirm or refute` (or `evaluate`) |
@@ -494,7 +494,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
   - Fold the 8 copy-pasted 4-line figure-pointer paragraphs (`lines 288-297, 668-677, 751-760, 946-955, 1015-1024, 1826-1831, 1867-1876, 2116-2121`) parenthetically into each subsection's opening analytical sentence *(§5.1)*.
 - [ ] [#104] [`evaluation.tex:13`](../latex/chapters/evaluation.tex#L13): Fix `\citet` grammar: `as part of \citet{mpl-bench}` $\to$ `"as part of Westrick [3]"` *(§3.2)*.
 - [ ] [#105] [`evaluation.tex:27`](../latex/chapters/evaluation.tex#L27): Fix punctuation typo: `improvements (speedups); while positive values` $\to$ `, while` *(§5.3)*.
-- [ ] [#106] [`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40): Change `(Icelake)` to `(Ice Lake)` to match `line 117` *(§5.2, §5.3)*.
+- [x] [#106] ~~[`evaluation.tex:40`](../latex/chapters/evaluation.tex#L40): Change `(Icelake)` to `(Ice Lake)` to match `line 117` *(§5.2, §5.3)*.~~ *(Changed `Intel Icelake` to `Intel Ice Lake` at `evaluation.tex:40` to match `(Ice Lake)` at `line 117`.)*
 - [ ] [#107] [`evaluation.tex:54`](../latex/chapters/evaluation.tex#L54): Fix `\citet` grammar: `As argued in \citet{bootstrap-paper}` $\to$ `by` *(§3.2)*.
 - [ ] [#108] [`evaluation.tex:92-93`](../latex/chapters/evaluation.tex#L92) (Fig. 5.1, `example_scatter_trials.pdf`): ~~Add missing trailing period on caption (`92`)~~ *(verified: already ends with `.` at `evaluation.tex:67`)* and plot warmup trials sequentially before timed trials instead of overlaid at `x = 0` (`93`) *(§4.2, §4.4)*.
 - [ ] [#109] [`evaluation.tex:120`](../latex/chapters/evaluation.tex#L120): Trim `"in order to"` *(§5.1)*.
