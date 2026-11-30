@@ -376,7 +376,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 
 ### Global / Preamble & Chart Pipeline
 - [x] [#1] ~~[`defs.tex:58`](../latex/defs.tex#L58): Fix `\syneq` (`\textbf{\texttt{=}}`) causing 4 `T1/cmtt/bx/n undefined` font warnings *(§4.3)*.~~ *(Added `\renewcommand{\ttdefault}{lmtt}` in `defs.tex:50` — `\syneq` already used `lmtt`, and the 4 warnings were from ToC bold `\texttt`, `minted` bold keywords, and TikZ `\ttfamily\bfseries`.)*
-- [ ] [#2] [`solution.tex`](../latex/solution.tex) (preamble): Enable `\frenchspacing` (or fix all 35 `i.e. ` / `e.g. ` sites inline across chapters) to remove extra-wide inter-sentence spacing *(§5.2)*.
+- [x] [#2] ~~[`solution.tex`](../latex/solution.tex) (preamble): Enable `\frenchspacing` (or fix all 35 `i.e. ` / `e.g. ` sites inline across chapters) to remove extra-wide inter-sentence spacing *(§5.2)*.~~ *(Added `\frenchspacing` in `solution.tex:142`.)*
 - [ ] [#3] [`analysis/build_charts_lib.py`](../analysis/build_charts_lib.py): Fix colliding `6480` and `128160` x-axis tick labels across all 27 log-scale core-count charts (Ch. 5 & Appendix A) *(§4.2)*.
 - [ ] [#4] [`analysis/build_charts_lib.py:450, 777`](../analysis/build_charts_lib.py#L450) & `make_summary_tables.py`: Seed 95% bootstrap CIs deterministically per `(bench, procs)` with consistent `n_resamples=10000` so tables and charts agree (e.g., 128c `linearrec` `+208.3%` vs. `+203%` vs. `+209%`) *(§4.2)*.
 - [ ] [#5] [`analysis/build_charts_lib.py:567-576`](../analysis/build_charts_lib.py#L567-L576): Harmonize chart polish across Ch. 5 & Appendix A — `"Runtime (%)"` vs. `"Runtime change (%)"`, `AOS`/`SOA` vs. `AoS`/`SoA`, `"Tuple-vs-tuple"` vs. `Default`, and uniform font size for long benchmark tick labels (`model-elimination`, `raytrace`) *(§4.2)*.
@@ -387,7 +387,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 - [ ] [#8] [`abstract.tex:25-26`](../latex/abstract.tex#L25-L26): Soften overstated `CallFlatten` regression resolution (`-chunkify one` flips `MLton / mlton` `tuple` and `con` from small wins to small losses `+1.0%` / `+0.4%`) *(§1.1)*.
 
 ### Chapter 1: Introduction ([`latex/chapters/introduction.tex`](../latex/chapters/introduction.tex))
-- [ ] [#9] [`introduction.tex:5, 28, 78, 82, 93, 99`](../latex/chapters/introduction.tex#L5): Fix unescaped `i.e. ` / `e.g. ` spacing (unless `\frenchspacing` is enabled globally) *(§5.2)*.
+- [x] [#9] ~~[`introduction.tex:5, 28, 78, 82, 93, 99`](../latex/chapters/introduction.tex#L5): Fix unescaped `i.e. ` / `e.g. ` spacing (unless `\frenchspacing` is enabled globally) *(§5.2)*.~~ *(Resolved by `#2` `\frenchspacing`.)*
 - [ ] [#10] [`introduction.tex:15`](../latex/chapters/introduction.tex#L15): Clarify `Flatten` (stock MLton) vs. `DeepFlatten` (`[6]`, 2004) vs. `[2]` (2008) publication chronology *(§3.1)*.
 - [ ] [#11] [`introduction.tex:21, 24, 34, 37, 38, 59`](../latex/chapters/introduction.tex#L21-L39): Trim 6 occurrences of `"in order to"` in 40 lines *(§5.1)*.
 - [ ] [#12] [`introduction.tex:62-68`](../latex/chapters/introduction.tex#L62-L68): Update stale `CallFlatten` summary numbers (`~1%` default loss and `1-2%` `-chunkify one` win contradict Table 5.2 and `evaluation.tex:155-156`) and fix `"across most impacted benchmarks"` phrasing *(§1.1)*.
@@ -396,7 +396,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 
 ### Chapter 2: Background ([`latex/chapters/background.tex`](../latex/chapters/background.tex))
 - [ ] [#15] [`background.tex:12, 57`](../latex/chapters/background.tex#L12): Cut throat-clearing hedges (`"Broadly speaking"`, etc.) *(§5.1)*.
-- [ ] [#16] [`background.tex:20, 74`](../latex/chapters/background.tex#L20): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.
+- [x] [#16] ~~[`background.tex:20, 74`](../latex/chapters/background.tex#L20): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.~~ *(Resolved by `#2` `\frenchspacing`.)*
 - [ ] [#17] [`background.tex:78-81`](../latex/chapters/background.tex#L78-L81): Trim 2 occurrences of `"in order to"` *(§5.1)*.
 - [ ] [#18] [`background.tex:83-85`](../latex/chapters/background.tex#L83-L85): Move `\label{sec:background_sml_ssa}` *after* `\subsection` so it binds to §2.1.2 instead of §2.1.1 *(§4.1)*.
 - [ ] [#19] [`background.tex:95`](../latex/chapters/background.tex#L95): Replace informal `"a whopping 41 distinct IR passes"` *(§5.1)*.
@@ -417,7 +417,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 - [ ] [#34] [`background.tex:1027-1086, 1199-1260`](../latex/chapters/background.tex#L1027-L1086) (Figs. 2.13 & 2.16): Account for 24-byte (3-word) array/vector metadata (`counter` at `-24`, `length` at `-16`, `header` at `-8`) instead of 16 bytes (or footnote omission of `counter`) *(§1.2)*.
 - [ ] [#35] [`background.tex:1342-1344`](../latex/chapters/background.tex#L1342-L1344): Qualify System V AMD64 `"up to 14 values in registers"` as `6 GPR + 8 XMM` (`1342-1343`) and fix `i.e. ` spacing (`1344`) *(§3.1, §5.2)*.
 - [ ] [#36] [`background.tex:1463`](../latex/chapters/background.tex#L1463): Trim `"in order to"` *(§5.1)*.
-- [ ] [#37] [`background.tex:1528, 1597`](../latex/chapters/background.tex#L1528): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.
+- [x] [#37] ~~[`background.tex:1528, 1597`](../latex/chapters/background.tex#L1528): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.~~ *(Resolved by `#2` `\frenchspacing`.)*
 - [ ] [#38] [`background.tex:1540-1630`](../latex/chapters/background.tex#L1540-L1630) (incl. Fig. 2.18 `1545-1588`, `1621`): Clarify stock MLton `Flatten` uses `TwoPointLattice` (1 layer), not an $N$-point lattice (which is `[2]` 2008 / MPL's `-flatten-iters`), align `[2]` vs. `[6]` chronology, and trim `"in order to"` (`1621`) *(§1.2, §3.1, §5.1)*.
 - [ ] [#39] [`background.tex:1724, 1740`](../latex/chapters/background.tex#L1724): Fix `_: unit = call bb1 f(y)` (grammar disallows `_ : \tau` and non-tail `call` as `stmt` RHS) *(§2.2)*.
 - [ ] [#40] [`background.tex:1793`](../latex/chapters/background.tex#L1793) (Fig. 2.19): Add `[Short title]` for List of Figures (`41w` caption) *(§4.4)*.
@@ -442,7 +442,7 @@ Each issue from Parts 1–5 above is listed in the exact order it appears in [`l
 - [ ] [#57] [`preflatten.tex:16`](../latex/chapters/preflatten.tex#L16): Trim `"in order to"` *(§5.1)*.
 - [ ] [#58] [`preflatten.tex:93, 158, 282`](../latex/chapters/preflatten.tex#L93) (Figs. 3.1b, 3.2b, 3.3b): Align synthetic pack placement (`bb0` vs. dedicated `bbBind` and dead caller pack) with Figs. 3.5a, 3.8b, 3.11, 3.12b *(§2.2)*.
 - [ ] [#59] [`preflatten.tex:147, 152`](../latex/chapters/preflatten.tex#L147): Replace LaTeX quotes ``# Cannot ``push down'' pack`` inside `minted` with `# Cannot "push down" pack` *(§2.2, §5.3)*.
-- [ ] [#60] [`preflatten.tex:206`](../latex/chapters/preflatten.tex#L206): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.
+- [x] [#60] ~~[`preflatten.tex:206`](../latex/chapters/preflatten.tex#L206): Fix unescaped `i.e. ` / `e.g. ` spacing *(§5.2)*.~~ *(Resolved by `#2` `\frenchspacing`.)*
 - [ ] [#61] [`preflatten.tex:282, 285`](../latex/chapters/preflatten.tex#L282) (`fig:con_preflatten_high_level`b): Fix SSA single-assignment violation (`t: a * b` bound in `bb0` and rebound in `block bb1`) *(§2.2)*.
 - [ ] [#62] [`preflatten.tex:299-420`](../latex/chapters/preflatten.tex#L299-L420): Rename local cleanup pass from `Simplify` to `Shrink` (noting `Shrink` handles both `tuple`/`select` and same-function `con`/`case`, whereas `KnownCase` runs *before* `preFlattenBefore`), and resolve Fig. 3.5's internal caption mismatch (`374, 396` `"KnownCase"` vs. `416` `"Simplify"`) *(§1.2)*.
 - [ ] [#63] [`preflatten.tex:321, 323`](../latex/chapters/preflatten.tex#L321): Insert missing words: `notice that [the] \texttt{tuple}-flattening transformation ... that the \texttt{ConApp}-flattening [transformation] relies` *(§5.3)*.
