@@ -375,7 +375,7 @@ In Fig. 2.22's right-hand TikZ memory diagram (`64B` cache lines divided into ei
 Each issue from Parts 1–5 above is listed in the exact order it appears in [`latex/solution.tex`](../latex/solution.tex) (with section pointers back to the full writeup above). Global preamble and chart-generation items are grouped first, followed by each file in compiled reading order and ascending line order.
 
 ### Global / Preamble & Chart Pipeline
-- [ ] [`defs.tex:58`](../latex/defs.tex#L58): Fix `\syneq` (`\textbf{\texttt{=}}`) causing 4 `T1/cmtt/bx/n undefined` font warnings *(§4.3)*.
+- [x] ~~[`defs.tex:58`](../latex/defs.tex#L58): Fix `\syneq` (`\textbf{\texttt{=}}`) causing 4 `T1/cmtt/bx/n undefined` font warnings *(§4.3)*.~~ *(Added `\renewcommand{\ttdefault}{lmtt}` in `defs.tex:50` — `\syneq` already used `lmtt`, and the 4 warnings were from ToC bold `\texttt`, `minted` bold keywords, and TikZ `\ttfamily\bfseries`.)*
 - [ ] [`solution.tex`](../latex/solution.tex) (preamble): Enable `\frenchspacing` (or fix all 35 `i.e. ` / `e.g. ` sites inline across chapters) to remove extra-wide inter-sentence spacing *(§5.2)*.
 - [ ] [`analysis/build_charts_lib.py`](../analysis/build_charts_lib.py): Fix colliding `6480` and `128160` x-axis tick labels across all 27 log-scale core-count charts (Ch. 5 & Appendix A) *(§4.2)*.
 - [ ] [`analysis/build_charts_lib.py:450, 777`](../analysis/build_charts_lib.py#L450) & `make_summary_tables.py`: Seed 95% bootstrap CIs deterministically per `(bench, procs)` with consistent `n_resamples=10000` so tables and charts agree (e.g., 128c `linearrec` `+208.3%` vs. `+203%` vs. `+209%`) *(§4.2)*.
