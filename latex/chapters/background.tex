@@ -217,7 +217,7 @@ an immutable container of objects of type \texttt{$\tau$}, respectively.
     \texttt{datatype-def}& $D$   & $\Coloneqq$ & $\texttt{datatype}\; T \mathrel{\texttt{=}} C_1\;[\texttt{of}\;\vec{\tau}_1] \mathrel{\texttt{|}} \dots \mathrel{\texttt{|}} C_n\;[\texttt{of}\;\vec{\tau}_n]$ \\
     \texttt{function-def}& $F$   & $\Coloneqq$ & $\texttt{def}\; f\texttt{(}x_1 \mathbin{\texttt{:}} \tau_1\texttt{,}\;\dots\texttt{,}\;x_n \mathbin{\texttt{:}} \tau_n\texttt{)} \mathrel{\texttt{->}} \tau'_1\texttt{,}\;\dots\texttt{,}\;\tau'_k \mathbin{\texttt{:}} B_1 \dots B_m$ \\
     \texttt{block}       & $B$   & $\Coloneqq$ & $\texttt{block}\; l\texttt{(}x_1 \mathbin{\texttt{:}} \tau_1\texttt{,}\;\dots\texttt{,}\;x_n \mathbin{\texttt{:}} \tau_n\texttt{)} \mathbin{\texttt{:}} s_1 \dots s_k \; tr$ \\
-    \texttt{statement}   & $s$   & $\Coloneqq$ & $\texttt{(}x \mathbin{\texttt{:}} \tau \mid \texttt{\_}\texttt{)} \mathrel{\texttt{=}} e$ \\[0.4em]
+    \texttt{statement}   & $s$   & $\Coloneqq$ & $x \mathbin{\texttt{:}} \tau \mathrel{\texttt{=}} e \mid \texttt{\_} \mathrel{\texttt{=}} e$ \\[0.4em]
     \texttt{exp}         & $e$   & $\Coloneqq$ & $v$ \\
                          &       & $\mid$      & $\texttt{prim}\; p\texttt{(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
                          &       & $\mid$      & $\texttt{prim}\; p\texttt{[}\tau_1\texttt{,}\;\dots\texttt{,}\;\tau_m\texttt{](}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
@@ -226,7 +226,8 @@ an immutable container of objects of type \texttt{$\tau$}, respectively.
                          &       & $\mid$      & $\texttt{con}\; C\;\texttt{(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\[0.4em]
     \texttt{transfer}    & $tr$  & $\Coloneqq$ & $\texttt{return}\; v_1\texttt{,}\;\dots\texttt{,}\;v_n$ \\
                          &       & $\mid$      & $\texttt{goto}\; l\texttt{(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
-                         &       & $\mid$      & $\texttt{call}\;\texttt{(}l \mid \texttt{tail}\texttt{)}\; f\texttt{(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
+                         &       & $\mid$      & $\texttt{call}\; l\; f\texttt{(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
+                         &       & $\mid$      & $\texttt{call}\;\texttt{tail}\; f\texttt{(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
                          &       & $\mid$      & $\texttt{case}\; v \;\texttt{of}\; pat_1 \mathrel{\texttt{=>}} \texttt{goto}\; l_1\texttt{(}\vec{v}_1\texttt{)} \mathrel{\texttt{|}} \dots \mathrel{\texttt{|}} pat_m \mathrel{\texttt{=>}} \texttt{goto}\; l_m\texttt{(}\vec{v}_m\texttt{)}$ \\[0.4em]
     \texttt{pattern}     & $pat$ & $\Coloneqq$ & $C \mid C\texttt{(}x_1\texttt{,}\;\dots\texttt{,}\;x_n\texttt{)} \mid c \mid \texttt{\_}$ \\
     \texttt{operand}     & $v$   & $\Coloneqq$ & $x \mid c$ \\
