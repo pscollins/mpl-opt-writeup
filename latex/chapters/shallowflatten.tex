@@ -392,7 +392,7 @@ _ = prim Array_update[int](
 \end{minted}
   \end{subfigure}
 
-  \caption{Pack and unpack sequences inserted by \texttt{ShallowFlatten} around
+  \caption[Pack and unpack sequences inserted by \texttt{ShallowFlatten} around container primitives.]{Pack and unpack sequences inserted by \texttt{ShallowFlatten} around
   primitive operations on containers of tuples (illustrated for \texttt{int *
   int}). Index arithmetic is written in infix shorthand (rather
   than \texttt{prim} calls) for
@@ -514,7 +514,7 @@ arr_ab2: (a * b) array =
   select(arr, 0)
 arr_c2: c array = select(arr, 1)
 
-# arr_ab2 and its read still admit flattening!
+# arr_ab2 and its read still admit flattening
 e_ab: a * b =
   prim Array_sub[a * b](arr_ab2, i)
 e_c: c =
@@ -744,12 +744,15 @@ in the count of members, for simplicity).
 %%   \label{fig:memory-layouts}
 %% \end{figure}
 
+\FloatBarrier
 \section{Implementation}
-We will formalize the action of the pass in three steps: first, a
-``flavor''-independent high level structure, parameterized on a ``flavor''
+We will formalize the action of the pass in three steps: first, we provide a
+``flavor''-independent high level structure parameterized on a ``flavor''
 $\Phi \in \{\Phi_\texttt{AoS}, \Phi_\texttt{SoA}\}$; second, we describe the
-flavor-dependent transformation on types, and finally the flavor-dependent
-transformation on statements.
+flavor-dependent transformation on types; finally, we define the
+flavor-dependent transformation on statements.
+
+\paragraph{Definitions}
 
 We define the flavor-dependent ``\texttt{tuple} width'' of a type $t$ as
 $w_t^\Phi(t)$, where:
@@ -783,15 +786,18 @@ In the context of \texttt{ShallowFlatten}, we say that a type $\tau$ is
 where $W$ is some user-specified upper bound (selected to maximize performance).
 Note that while $\Phi_{\texttt{SoA}}$ supports heterogeneous tuples directly,
 our evaluation in \cref{ch:evaluation} configures both flavors with the
-homogeneous-type policy so that AoS and SoA transform the same set of
-containers. We present the full generality of the $\Phi_{\texttt{SoA}}$
-transformation in this section for completeness.
+homogeneous-type policy so that AoS and SoA transform the same set of containers
+(and so benchmarks measure layout effects rather than policy differences). We
+present the full generality of the $\Phi_{\texttt{SoA}}$ transformation in this
+section for completeness.
 
 We also partition \texttt{prim}s into ``flattenable'' and ``unflattenable:''
 ``flattenable'' \texttt{prim}s are those that manipulate \texttt{array}
 or \texttt{vector} types; all other \texttt{prim}s are ``unflattenable.''
 
-Then, at a high level, the action of the pass is:
+\paragraph{Structure}
+
+At a high level, the action of the pass is:
 \begin{itemize}
 \item Visit all non-\texttt{statement}s; recursively
 (i.e. traversing nested types) and iteratively (i.e. repeating until
@@ -863,9 +869,11 @@ overall action of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
   \label{fig:shallow_flat_toplevel}
 \end{figure}
 
-Next, the transformation on types: for $\Phi_{\texttt{SoA}}$, this consists in
-rewriting array-of-pointer types into tuple-of-arrays; for $\Phi_{\texttt{AoS}}$
-it consists in rewriting array-of-pointer types into flat arrays.
+\paragraph{Flavor-dependent type transformation}
+
+For $\Phi_{\texttt{SoA}}$, the flavor-dependent type transformation consists in
+rewriting container-of-tuple types to tuple-of-containers; for $\Phi_{\texttt{AoS}}$ it
+consists in rewriting container-of-pointer types into flat containers.
 See \cref{fig:shallow_flat_types} for a formalization.
 
 \begin{figure}[htbp]
@@ -886,8 +894,11 @@ See \cref{fig:shallow_flat_types} for a formalization.
   \label{fig:shallow_flat_types}
 \end{figure}
 
-Finally, we consider the transformation on statements -- in particular, the case
-for flattenable \texttt{prim} statements. While the list of these
+\paragraph{Flavor-dependent statement transformation}
+The ``passthrough'' behavior for \texttt{statement}s without a
+flattenable \texttt{prim} is already specified
+by \cref{fig:shallow_flat_toplevel}, and so all that remains is to provide the
+transformation for flattenable \texttt{prim}s. While the list of these
 transformations is rather long, they broadly follow the example
 of \cref{fig:pack_unpack_example} in the obvious way.
 See \cref{fig:shallow_flat_statements}.
