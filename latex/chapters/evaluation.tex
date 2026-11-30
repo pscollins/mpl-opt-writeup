@@ -2081,41 +2081,28 @@ See \cref{tab:uarch_soa_delaunay} for topdown-style analysis of
 
 Unlike \cref{tab:uarch_soa_linearrec}, this data shows a clear divergence
 between AoS and SoA: whereas AoS yields minor efficiency improvements ($+2.3\%$
-IPC, -1.5\% CPU time) driven by slightly improved locality ($-1.6$\,pp
-backend-bound stalls), SoA causes a sharp regression ($-18.8\%$ IPC, +23\% CPU
-time) driven by backend-bound stalls (+9 pp). Both the flat instruction counts
-(+1\% AoS, +.12\% SoA) and LLC load miss rates (-.7 pp AoS, +.5 pp SoA) suggest
-that the baseline has already successfully \texttt{DeepFlatten}ed the relevant
-arrays into an AoS-like layout, and the high baseline miss rates in L1 (11.9 \%)
-and the dTLB (2.5\%) indicate a random, unpredictable memory access pattern.
-
+IPC, $-1.5\%$ CPU time) driven by slightly improved locality ($-1.6$\,pp
+backend-bound stalls), SoA causes a sharp regression ($-18.8\%$ IPC, $+23.0\%$
+CPU time) driven by backend-bound stalls ($+9.0$\,pp). Both the flat instruction
+counts ($+1.0\%$ AoS, $+0.1\%$ SoA) and LLC load miss rates ($-0.7$\,pp AoS,
+$+0.5$\,pp SoA) suggest that the baseline has already successfully
+\texttt{DeepFlatten}ed the relevant arrays into an AoS-like layout, and the high
+baseline miss rates in L1 ($11.9\%$) and the dTLB ($2.5\%$) indicate a random,
+unpredictable memory access pattern.
 
 We therefore propose the following explanation: since the baseline was already
 \texttt{DeepFlatten}ed, SoA saves no indirections in the innermost loop array
-accesses (hence +.5 pp LLC load misses rather than a savings). Furthermore,
-random tuple accesses have worse cache efficiency in SoA layouts than AoS: for a
-two-element tuple, most random AoS accesses will read two successive tuple
-members on the same cacheline, but a random SoA access will incurr a separate
-cache miss for each member (hence +5.1 pp L1 load misses), and moreover the
-memory allocator may place each parallel array on distant memory pages (hence
-+2.9 pp dTLB load misses). We conclude that this effect is a true inefficiency
-of the SoA layout as compared to AoS, impacting benchmarks with random accesses
-into containers of multi-element tuples that already \texttt{DeepFlatten}.
+accesses (hence $+0.5$\,pp LLC load miss rate rather than a savings).
+Furthermore, random tuple accesses have worse cache efficiency in SoA layouts
+than AoS: for a two-element tuple, most random AoS accesses will read two
+successive tuple members on the same cacheline, but a random SoA access will
+incur a separate cache miss for each member (hence $+5.1$\,pp L1D miss rate),
+and moreover each parallel array spans a separate range of memory pages, placing
+corresponding tuple elements on distant pages (hence $+2.9$\,pp dTLB load miss
+rate). We conclude that this effect is a true inefficiency of the SoA layout as
+compared to AoS, impacting benchmarks with random accesses into containers of
+multi-element tuples that already \texttt{DeepFlatten}.
 
-%% into containers that already successfully \texttt{DeepFlatten}.
-
-%% random accesses of single tuples spread across two parallel
-%% arrays drive 
-
-%% had a successful \texttt{DeepFlatten}, SoA does not benefit from eliminating any
-%% indirections in the innermost loop -- rather, the algorithm's random accesses to
-%% read single elements out of the parallel arrays achieve worse cache efficiency
-%% (hence $+5.1$\,pp L1D miss rate). Furthermore, the start of each array is
-%% separated by a wide range of addresses, and hence we see more unpredictable
-%% accesses at the level of the page table (hence $+2.9$\,pp dTLB load miss rate).
-%% We conclude that this effect is a true inefficiency of the SoA layout as
-%% compared to AoS, impacting benchmarks with random accesses into containers that
-%% already successfully \texttt{DeepFlatten}.
 
 
 \FloatBarrier
