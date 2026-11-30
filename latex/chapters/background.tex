@@ -219,6 +219,7 @@ an immutable container of objects of type \texttt{$\tau$}, respectively.
     \texttt{block}       & $B$   & $\Coloneqq$ & $\texttt{block}\; l\texttt{(}x_1 \mathbin{\texttt{:}} \tau_1\texttt{,}\;\dots\texttt{,}\;x_n \mathbin{\texttt{:}} \tau_n\texttt{)} \mathbin{\texttt{:}} s_1 \dots s_k \; tr$ \\
     \texttt{statement}   & $s$   & $\Coloneqq$ & $\texttt{(}x \mathbin{\texttt{:}} \tau \mid \texttt{\_}\texttt{)} \mathrel{\texttt{=}} e$ \\[0.4em]
     \texttt{exp}         & $e$   & $\Coloneqq$ & $v$ \\
+                         &       & $\mid$      & $\texttt{prim}\; p\texttt{(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
                          &       & $\mid$      & $\texttt{prim}\; p\texttt{[}\tau_1\texttt{,}\;\dots\texttt{,}\;\tau_m\texttt{](}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
                          &       & $\mid$      & $\texttt{tuple(}v_1\texttt{,}\;\dots\texttt{,}\;v_n\texttt{)}$ \\
                          &       & $\mid$      & $\texttt{select(}v\texttt{,}\;i\texttt{)}$ \\
