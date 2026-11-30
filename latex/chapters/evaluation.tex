@@ -2314,7 +2314,7 @@ block bb_body(acc: int, i: int):
   # order: falls through with no jump
   goto bb_next(acc_next, i_next)
 
-block bb_next(acc: int, i: int):
+block bb_next(acc2: int, i2: int):
   ...
 
 block bb_other():
@@ -2336,7 +2336,7 @@ block bb_body(acc: int, i: int):
 block bb_other():
   ...
 
-block bb_next(acc: int, i: int):
+block bb_next(acc2: int, i2: int):
   ...
 \end{minted}
   \end{subfigure}

@@ -212,7 +212,8 @@ an immutable container of objects of type \texttt{$\tau$}, respectively.
     \texttt{label}       & $l$   &             & \\
     \texttt{function}    & $f$   &             & \\
     \texttt{datatype}    & $T$   &             & \\
-    \texttt{constructor} & $C$   &             & \\[0.6em]
+    \texttt{constructor} & $C$   &             & \\
+    \texttt{index}       & $i$   & $\in$       & $\mathbb{N}$ \\[0.6em]
     \texttt{program}     & $P$   & $\Coloneqq$ & $D^* \; s^* \; F^*$ \\
     \texttt{datatype-def}& $D$   & $\Coloneqq$ & $\texttt{datatype}\; T \mathrel{\texttt{=}} C_1\;[\texttt{of}\;\vec{\tau}_1] \mathrel{\texttt{|}} \dots \mathrel{\texttt{|}} C_n\;[\texttt{of}\;\vec{\tau}_n]$ \\
     \texttt{function-def}& $F$   & $\Coloneqq$ & $\texttt{def}\; f\texttt{(}x_1 \mathbin{\texttt{:}} \tau_1\texttt{,}\;\dots\texttt{,}\;x_n \mathbin{\texttt{:}} \tau_n\texttt{)} \mathrel{\texttt{->}} \tau'_1\texttt{,}\;\dots\texttt{,}\;\tau'_k \mathbin{\texttt{:}} B_1 \dots B_m$ \\
@@ -234,7 +235,7 @@ an immutable container of objects of type \texttt{$\tau$}, respectively.
     \texttt{type}        & $\tau$& $\Coloneqq$ & $\texttt{int} \mid \texttt{real} \mid \texttt{bool} \mid \texttt{unit} \mid T \mid \texttt{(}\tau\texttt{)}$ \\
                          &       & $\mid$      & $\tau_1 \mathbin{\texttt{*}} \dots \mathbin{\texttt{*}} \tau_n\;\;(n \ge 2) \mid \tau\;\texttt{array} \mid \tau\;\texttt{vector} \mid \tau\;\texttt{ref}$
   \end{tabular}
-  \caption{Abstract syntax of the \texttt{SSA} intermediate representation.}
+  \caption[Abstract syntax of the \texttt{SSA} intermediate representation.]{Abstract syntax of the \texttt{SSA} intermediate representation. Overarrows denote comma-separated sequences (e.g., $\vec{\tau} = \tau_1\texttt{,}\;\dots\texttt{,}\;\tau_k$ and $\vec{v} = v_1\texttt{,}\;\dots\texttt{,}\;v_k$); brackets $[\dots]$ in \texttt{datatype-def} indicate optional payloads.}
   \label{fig:ssa_grammar}
 \end{figure}
 
@@ -277,14 +278,13 @@ an immutable container of objects of type \texttt{$\tau$}, respectively.
 %% \end{itemize}
 \FloatBarrier
 \subsection{\texttt{SSA} \texorpdfstring{$\Rightarrow$}{->} C}\label{sec:background_ssa_c}
-The core problems that we need to fix in order to translate
-\footnote{As noted in
+Translating\footnote{As noted in
 \cref{fig:mlton-ir-pipeline}, MLton's actual lowering from \texttt{SSA} to C
 proceeds gradually through a number of different IRs, each of which
-incrementally move closer to C-like structure and semantics. Within this
-section, we treat the lowering as if it was a single monolithic step for the
+incrementally moves closer to C-like structure and semantics. Within this
+section, we treat the lowering as if it were a single monolithic step for the
 sake of brevity, since our work focuses primarily on \texttt{SSA} and C.}
-from \texttt{SSA} to C are:
+from \texttt{SSA} to C requires solving two core problems:
 \begin{itemize}
 \item \texttt{SSA} control flow constructs (\texttt{goto}-with-arguments,
   \texttt{call}-with-return) map poorly to C

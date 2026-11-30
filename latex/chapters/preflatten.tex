@@ -282,7 +282,7 @@ def f(...) -> ...:
 def g_flat_env1(t: a * b) -> ...:
   block bb0():
     e: Env = con Env1(t)
-    case e of Env1(t) => goto bb1(t) | ...
+    case e of Env1(t1) => goto bb1(t1) | ...
 
   # ...other blocks...
 \end{minted}
@@ -382,10 +382,10 @@ def g_flat_env1(t: a * b) -> ...:
 
   block bb0():
     case e of
-      Env1(t) => goto bb1(t)
+      Env1(t0) => goto bb1(t0)
     | Env2(...) => goto bb2(...)
 
-  block bb1(t: a * b):
+  block bb1(t1: a * b):
     # ...handle Env1...
 
   block bb2(...):
@@ -404,7 +404,7 @@ def g_flat_env1(t: a * b) -> ...:
   block bb0():
     goto bb1(t)
 
-  block bb1(t: a * b):
+  block bb1(t1: a * b):
     # ...handle Env1...
 
   # bb2 later eliminated if unreachable
@@ -439,9 +439,9 @@ def g_flat_env1(t: a * b) -> ...:
   block bb0():
     goto bb1(t)
 
-  block bb1(t: a * b):
-    x0: a = select(t, 0)
-    x1: b = select(t, 1)
+  block bb1(t1: a * b):
+    x0: a = select(t1, 0)
+    x1: b = select(t1, 1)
     # ...uses of x0, x1...
 \end{minted}
   \end{subfigure}\hfill
@@ -462,9 +462,9 @@ def g_flat_env1(x0: a, x1: b) -> ...:
   block bb0():
     goto bb1(x0, x1)
 
-  block bb1(x0: a, x1: b):
+  block bb1(y0: a, y1: b):
     # Tuple selects eliminated by Flatten
-    # ...uses of x0, x1...
+    # ...uses of y0, y1...
 \end{minted}
   \end{subfigure}
   \caption{\texttt{ConApp}-\texttt{CallFlatten} creates new opportunities for \texttt{Flatten}.}
