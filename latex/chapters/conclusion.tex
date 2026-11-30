@@ -1,3 +1,40 @@
+\section{Conclusion \& Future Work}
+In this work, we have explored new tradeoffs in the space of memory layouts for
+Standard ML objects: in \texttt{PreFlatten}, we proposed two new strategies to
+eliminate heap allocations at function call sites (via the \texttt{tuple}- and
+\texttt{ConApp}-flattening transformations); in \texttt{ShallowFlatten}, we
+enabled two familiar techniques for optimizing container accesses (AoS and SoA
+layouts) by inserting new coercion steps while fully leveraging pre-existing
+compiler optimzation passes (like \texttt{Flatten}). For \texttt{PreFlatten}, we
+find that downstream interactions with \texttt{Chunkify} drive much larger
+performance changes than the pass itself; for \texttt{ShallowFlatten}, we
+deliver large performance wins at low core counts that are obscured by GC
+effects under heavy system load. Furthermore, we have identified that the
+default \texttt{-O1} configuration of MLton and MPL's C backend yields noisy,
+unreliable performance measurements, and that future work on the C backend
+requires \texttt{-O2} or higher.
 
-\hl{TODO}
+These findings suggest a variety of interesting future work. First, there
+appears to be significant potential benefit to either improving
+the \texttt{Chunkify} heuristic, or perhaps eliminating it entirely by
+transitioning to a new backend (e.g. native code generation). Second, the large
+performance wins of \texttt{ShallowFlatten} \texttt{sync\_gc} relative to the
+default configuration under high load suggest that future projects to improve on
+the scaleability of MPL's garbage collector can unlock substantial performance
+wins. Finally, there are a number of obvious potential follow-on projects for
+the sake of unlocking robust performance gains via \texttt{ShallowFlatten}:
+removing the AoS restriction to homogeneous types (perhaps
+moving \texttt{Flatten} from \texttt{SSA} to a later phase, perhaps
+expanding \texttt{SSA}); resolving the murky semantics around physical identity
+discussed in \cref{TODO: which section?}, or leveraging the SoA layout in order
+to enable new SIMD extensions for MLton and MPL.
+
+This investigation demonstrates that Standard ML's choice to leave memory layout
+decision in the hands of the compiler offers significant potential upside -- but
+that full-system performance effects can make it difficult for the compiler to
+unlock those wins in all cases.
+
+%% in \cref{TODO: which section?}, remo
+%% \hl{TODO: let's rename ShallowFlatten to CallFlatten and insert an explanation somewhere}
+
 
