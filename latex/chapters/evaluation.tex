@@ -320,7 +320,7 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; detailed results in \cref{fig:appendix:tuple_parallel_bench_mpl,fig:appendix:tuple_parallel_bench_mpl_summary})}
     \label{fig:tuple_default_overview_mpl}
   \end{subfigure}
-  \caption[Default \texttt{tuple}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{tuple}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[Default \texttt{tuple}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{tuple}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations.}
   \label{fig:tuple_default_overview}
 \end{figure}
 
@@ -628,7 +628,7 @@ to pass data across chunk boundaries.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_standouts_only.pdf}
-  \caption[Relative run-time changes for \texttt{bfs} and \texttt{delaunay} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{bfs} and \texttt{delaunay} (MPL) under three configurations: default (\texttt{tuple}-vs-\texttt{tuple}), \texttt{baseline\_fixup}, and \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Relative run-time changes for \texttt{bfs} and \texttt{delaunay} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{bfs} and \texttt{delaunay} (MPL) under three configurations: default (\texttt{tuple}-vs-\texttt{tuple}), \texttt{baseline\_fixup}, and \texttt{-chunkify one}.}
   \label{fig:tuple_standouts_only}
 \end{figure}
 
@@ -646,7 +646,7 @@ to pass data across chunk boundaries.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_exp_geomeans.pdf}
-  \caption[Geometric mean run-time changes across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{tuple} configuration, \texttt{baseline\_fixup}, and \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Geometric mean run-time changes across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{tuple} configuration, \texttt{baseline\_fixup}, and \texttt{-chunkify one}.}
   \label{fig:tuple_exp_geomeans}
 \end{figure}
 
@@ -723,7 +723,7 @@ across a wider selection of benchmark workloads.
     \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; detailed results in \cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl,fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary})}
     \label{fig:tuple_chunkify_one_overview_mpl}
   \end{subfigure}
-  \caption[\texttt{tuple}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{tuple}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[\texttt{tuple}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{tuple}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations.}
   \label{fig:tuple_chunkify_one_overview}
 \end{figure}
 
@@ -783,7 +783,7 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix:con_parallel_bench_mpl,fig:appendix:con_parallel_bench_mpl_summary})}
     \label{fig:con_default_overview_mpl}
   \end{subfigure}
-  \caption[Default \texttt{ConApp}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{ConApp}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[Default \texttt{ConApp}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{ConApp}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations.}
   \label{fig:con_default_overview}
 \end{figure}
 
@@ -873,7 +873,7 @@ chunkification.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_controls_mlton_run_vert.pdf}
-  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{CallFlatten} (MLton / \texttt{mlton} suite)]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{CallFlatten} on the MLton benchmark suite under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{CallFlatten} (MLton / \texttt{mlton} suite)]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{CallFlatten} on the MLton benchmark suite under MLton, comparing the default configuration against \texttt{-chunkify one}.}
   \label{fig:mlton_compare_chunkify_one}
 \end{figure}
 
@@ -894,7 +894,7 @@ for this configuration, unlike the \texttt{tuple} case.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_controls_pbench_mlton_run_vert.pdf}
-  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{CallFlatten} (MLton / \texttt{parallel-ml-bench})]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{CallFlatten} on \texttt{parallel-ml-bench} under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{CallFlatten} (MLton / \texttt{parallel-ml-bench})]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{CallFlatten} on \texttt{parallel-ml-bench} under MLton, comparing the default configuration against \texttt{-chunkify one}.}
   \label{fig:con_parallel_bench_mlton_chunkify}
 \end{figure}
 
@@ -908,7 +908,7 @@ effect disappears, as we can see in \cref{fig:con_chunkify_one_outliers}:
 \texttt{suffix-array} is roughly neutral under \texttt{ConApp} flattening once
 we control for chunkification. By contrast, the large high-core swings on
 \texttt{linearrec} persist under \texttt{-chunkify one}
-(\cref{fig:con_chunkify_one_outliers}b), with the mean spiking to $+59\%$ at
+(\cref{fig:con_chunkify_one_outliers}~(b)), with the mean spiking to $+59\%$ at
 128 cores (and its 95\% confidence interval spanning over 200 percentage points)
 before flipping to $-21\%$ at 160 cores. Because every 95\% confidence interval
 still straddles $0\%$ and the point estimates alternate sign across high core
@@ -920,7 +920,7 @@ following section.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_outliers.pdf}
-  \caption[Relative run-time changes for \texttt{suffix-array} and \texttt{linearrec} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{suffix-array} and \texttt{linearrec} (MPL) under the default \texttt{ConApp}-\texttt{CallFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Relative run-time changes for \texttt{suffix-array} and \texttt{linearrec} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{suffix-array} and \texttt{linearrec} (MPL) under the default \texttt{ConApp}-\texttt{CallFlatten} configuration versus \texttt{-chunkify one}.}
   \label{fig:con_chunkify_one_outliers}
 \end{figure}
 
@@ -933,7 +933,7 @@ quality of the chunkify heuristic, rather than \texttt{CallFlatten} itself.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_exp_geomean.pdf}
-  \caption[Geometric mean run-time changes for \texttt{ConApp}-\texttt{CallFlatten} across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{ConApp}-\texttt{CallFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Geometric mean run-time changes for \texttt{ConApp}-\texttt{CallFlatten} across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{ConApp}-\texttt{CallFlatten} configuration versus \texttt{-chunkify one}.}
   \label{fig:con_chunkify_one_compare_geomean}
 \end{figure}
 
@@ -978,7 +978,7 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix:con_chunkify_one_parallel_bench_mpl,fig:appendix:con_chunkify_one_parallel_bench_mpl_summary})}
     \label{fig:con_chunkify_one_overview_mpl}
   \end{subfigure}
-  \caption[\texttt{ConApp}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{ConApp}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[\texttt{ConApp}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{ConApp}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations.}
   \label{fig:con_chunkify_one_overview}
 \end{figure}
 
@@ -1047,7 +1047,7 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix:aos_parallel_bench_mpl,fig:appendix:aos_parallel_bench_mpl_summary})}
     \label{fig:aos_default_overview_mpl}
   \end{subfigure}
-  \caption[Default AoS-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations]{Default AoS-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[Default AoS-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations]{Default AoS-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations.}
   \label{fig:aos_default_overview}
 \end{figure}
 
@@ -1791,7 +1791,7 @@ benchmarks in the suite, as we will discuss further in the following section.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_sync_gc_focus.pdf}
-  \caption[Default AoS-\texttt{ShallowFlatten} vs.\ \texttt{sync\_gc} for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL)]{Comparison of relative run-time changes across core counts for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL) under default AoS-\texttt{ShallowFlatten} versus \texttt{sync\_gc} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Default AoS-\texttt{ShallowFlatten} vs.\ \texttt{sync\_gc} for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL)]{Comparison of relative run-time changes across core counts for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL) under default AoS-\texttt{ShallowFlatten} versus \texttt{sync\_gc}.}
   \label{fig:aos_sync_gc_focus}
 \end{figure}
 
@@ -1808,7 +1808,7 @@ geomean impact and ``deep dive benchmark'' impact, at all core counts. See
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_chunkify_one_focus.pdf}
-  \caption[Default AoS-\texttt{ShallowFlatten} vs.\ \texttt{-chunkify one} for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL)]{Comparison of relative run-time changes across core counts for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL) under default AoS-\texttt{ShallowFlatten} versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression; full results in \cref{sec:detailed_aos_chunkify_one}).}
+  \caption[Default AoS-\texttt{ShallowFlatten} vs.\ \texttt{-chunkify one} for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL)]{Comparison of relative run-time changes across core counts for geometric mean, \texttt{quickhull}, and \texttt{linearrec} (MPL) under default AoS-\texttt{ShallowFlatten} versus \texttt{-chunkify one} (full results in \cref{sec:detailed_aos_chunkify_one}).}
   \label{fig:aos_chunkify_one_focus}
 \end{figure}
 
@@ -1833,7 +1833,7 @@ per-benchmark performance and binary size data, respectively).
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_sync_gc_mpl_run_dots.pdf}
-  \caption[AoS-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{AoS-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} for MPL on \texttt{parallel-ml-bench} (11/34 impacted; $< 0\%$ is faster; detailed results in \cref{fig:appendix:aos_sync_gc_parallel_bench_mpl,fig:appendix:aos_sync_gc_parallel_bench_mpl_summary}).}
+  \caption[AoS-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{AoS-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} for MPL on \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix:aos_sync_gc_parallel_bench_mpl,fig:appendix:aos_sync_gc_parallel_bench_mpl_summary}).}
   \label{fig:aos_sync_gc_overview}
 \end{figure}
 
@@ -1899,7 +1899,7 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix:soa_parallel_bench_mpl,fig:appendix:soa_parallel_bench_mpl_summary})}
     \label{fig:soa_default_overview_mpl}
   \end{subfigure}
-  \caption[Default SoA-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations]{Default SoA-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[Default SoA-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations]{Default SoA-\texttt{ShallowFlatten} run-time results across all three compiler/suite configurations.}
   \label{fig:soa_default_overview}
 \end{figure}
 
@@ -1920,7 +1920,7 @@ measured configurations.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_vs_aos_geomean.pdf}
-  \caption[Geometric mean run-time comparison for AoS vs.\ SoA-\texttt{ShallowFlatten} (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts for AoS versus SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} for the MPL compiler ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Geometric mean run-time comparison for AoS vs.\ SoA-\texttt{ShallowFlatten} (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts for AoS versus SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:soa_vs_aos_mpl_geomean}
 \end{figure}
 
@@ -1949,7 +1949,7 @@ performance under \texttt{ShallowFlatten}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/mlton_aos_vs_soa_parallel_bench.pdf}
-  \caption[AoS vs.\ SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} (MLton)]{Comparison of relative run-time changes for AoS versus SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} under MLton ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[AoS vs.\ SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} (MLton)]{Comparison of relative run-time changes for AoS versus SoA-\texttt{ShallowFlatten} on \texttt{parallel-ml-bench} under MLton.}
   \label{fig:soa_mlton_aos_vs_soa}
 \end{figure}
 
@@ -2124,7 +2124,7 @@ per-benchmark performance and binary size data, respectively).
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_sync_gc_mpl_run_dots.pdf}
-  \caption[SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} for MPL on \texttt{parallel-ml-bench} (11/34 impacted; $< 0\%$ is faster; detailed results in \cref{fig:appendix:soa_sync_gc_parallel_bench_mpl,fig:appendix:soa_sync_gc_parallel_bench_mpl_summary}).}
+  \caption[SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} for MPL on \texttt{parallel-ml-bench} (11/34 impacted; detailed results in \cref{fig:appendix:soa_sync_gc_parallel_bench_mpl,fig:appendix:soa_sync_gc_parallel_bench_mpl_summary}).}
   \label{fig:soa_sync_gc_overview}
 \end{figure}
 
@@ -2214,13 +2214,13 @@ impacts to instructions-per-cycle rather than direct overhead from code bloat.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/o1_instability_sweep.pdf}
-  \caption{Relative CPU cycle count (versus median across $N$) as a function of entry \texttt{NOP} padding $N \in \{0, 4, \dots, 60\}$ across the four GCC configurations, with flattening passes disabled. Benchmarks are ordered by descending \texttt{O1} max-to-min cycle spread.}
+  \caption[Relative CPU cycle count across entry \texttt{NOP} padding offsets]{Relative CPU cycle count (versus median across $N$) as a function of entry \texttt{NOP} padding $N \in \{0, 4, \dots, 60\}$ across the four GCC configurations, with flattening passes disabled. Benchmarks are ordered by descending \texttt{O1} max-to-min cycle spread.}
   \label{fig:measure_o1_cycles}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
-  \caption{Max-to-min CPU cycle spread ($\frac{\max}{\min} - 1$) across entry \texttt{NOP} padding offsets $N \in \{0, 4, \dots, 60\}$ for each GCC configuration.}
+  \caption[Max-to-min CPU cycle spread across entry \texttt{NOP} padding offsets]{Max-to-min CPU cycle spread ($\frac{\max}{\min} - 1$) across entry \texttt{NOP} padding offsets $N \in \{0, 4, \dots, 60\}$ for each GCC configuration.}
   \label{tab:compare_o1_cycles}
   \begin{tabular}{lrrrr}
     \toprule
@@ -2240,7 +2240,7 @@ impacts to instructions-per-cycle rather than direct overhead from code bloat.
 
 \begin{table}[htbp]
   \centering
-  \caption{Max-to-min retired instruction count spread ($\frac{\max}{\min} - 1$) across entry \texttt{NOP} padding offsets $N \in \{0, 4, \dots, 60\}$ for each GCC configuration.}
+  \caption[Max-to-min retired instruction spread across entry \texttt{NOP} padding offsets]{Max-to-min retired instruction count spread ($\frac{\max}{\min} - 1$) across entry \texttt{NOP} padding offsets $N \in \{0, 4, \dots, 60\}$ for each GCC configuration.}
   \label{tab:compare_o1_insts}
   \begin{tabular}{lrrrr}
     \toprule
@@ -2340,7 +2340,7 @@ block bb_next(acc: int, i: int):
   ...
 \end{minted}
   \end{subfigure}
-  \caption{Illustration of the unconditional-jump fallthrough optimization in \texttt{SSA}-style block order. When \texttt{bb\_next} immediately follows \texttt{bb\_body} in textual order (\subref{fig:fallthrough_opt_adjacent}), the compiler can elide the unconditional jump and fall through directly; permuting an unrelated block in between (\subref{fig:fallthrough_opt_permuted}) prevents fallthrough under \texttt{-O1} (which preserves textual block order), requiring an extra jump instruction on each execution.}
+  \caption[Unconditional-jump fallthrough optimization in \texttt{SSA}-style block order]{Illustration of the unconditional-jump fallthrough optimization in \texttt{SSA}-style block order. When \texttt{bb\_next} immediately follows \texttt{bb\_body} in textual order (\subref{fig:fallthrough_opt_adjacent}), the compiler can elide the unconditional jump and fall through directly; permuting an unrelated block in between (\subref{fig:fallthrough_opt_permuted}) prevents fallthrough under \texttt{-O1} (which preserves textual block order), requiring an extra jump instruction on each execution.}
   \label{fig:fallthrough_opt_example}
 \end{figure}
 
@@ -2376,13 +2376,13 @@ configuration throughout this document.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/o1_codegen_permute_sweep.pdf}
-  \caption{Relative CPU cycle count (versus median across seeds) as a function of entry-block permutation seed ($0$ is the default MLton order; $1, \dots, 15$ are random permutations) across the four GCC configurations, with flattening passes disabled. Benchmarks are shown in the same order as \cref{fig:measure_o1_cycles}.}
+  \caption[Relative CPU cycle count across entry-block permutation seeds]{Relative CPU cycle count (versus median across seeds) as a function of entry-block permutation seed ($0$ is the default MLton order; $1, \dots, 15$ are random permutations) across the four GCC configurations, with flattening passes disabled. Benchmarks are shown in the same order as \cref{fig:measure_o1_cycles}.}
   \label{fig:measure_shuffled_cycles}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
-  \caption{Max-to-min CPU cycle spread ($\frac{\max}{\min} - 1$) across entry-block permutation seeds $0, \dots, 15$ for each GCC configuration.}
+  \caption[Max-to-min CPU cycle spread across entry-block permutation seeds]{Max-to-min CPU cycle spread ($\frac{\max}{\min} - 1$) across entry-block permutation seeds $0, \dots, 15$ for each GCC configuration.}
   \label{tab:compare_shuffled_cycles}
   \begin{tabular}{lrrrr}
     \toprule
@@ -2402,7 +2402,7 @@ configuration throughout this document.
 
 \begin{table}[htbp]
   \centering
-  \caption{Max-to-min retired instruction count spread ($\frac{\max}{\min} - 1$) across entry-block permutation seeds $0, \dots, 15$ for each GCC configuration.}
+  \caption[Max-to-min retired instruction spread across entry-block permutation seeds]{Max-to-min retired instruction count spread ($\frac{\max}{\min} - 1$) across entry-block permutation seeds $0, \dots, 15$ for each GCC configuration.}
   \label{tab:compare_shuffled_insts}
   \begin{tabular}{lrrrr}
     \toprule

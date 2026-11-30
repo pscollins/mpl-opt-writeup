@@ -797,7 +797,7 @@ heuristics. The cost heuristics evaluated in this project are:
 \end{itemize}
 
 These heuristics are motivated by the MLton calling convention described
-in \cref{sec:background_sml_ssa}: non-tail calls (if preserved until C code
+in \cref{sec:background_ssa_c}: non-tail calls (if preserved until C code
 generation) pass data through explicit stack operations, so
 flattening \texttt{tuple} arguments to a non-tail call corresponds to a true
 copy rather than simply leaving data resident in registers across a call
