@@ -113,8 +113,12 @@ run each benchmark in fixed-iteration mode, so that \texttt{task-clock}
 measurements (aggregate CPU time across all threads) are directly comparable
 between the baseline and the test. Finally, in order to avoid artifacts
 resulting from multiplexing limited CPU performance counters across too many
-metrics, we collect each benchmark configuration's data in three runs: one for
-???, one for ???, and one for ???. Consequently
+metrics, we collect each benchmark configuration's data in three runs. Using row
+names from e.g. \cref{tab:uarch_delaunay}, the first run captures the
+``Execution Overview'' and ``Topdown L1 (\%)'' sections; the second two capture
+the first and last two rows of ``Miss Rates (\%),'' respectively.
+
+%% ???, one for ???, and one for ???. Consequently, for noisy benchmarks
 
 %% In order
 %% to avoid measuring initialization or warmup work, measurements were collected
