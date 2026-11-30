@@ -1734,7 +1734,7 @@ def f(a: int, b: int) -> ...:
   block bb_start():
     x: int * int = tuple(a, b)
     # Unflattenable primitive use of x
-    _: unit = prim ... (x)
+    _ = prim ... (x)
     call bb_cont g(x)
 
 def g(p: int * int) -> ...:
@@ -1750,7 +1750,7 @@ def f(a: int, b: int) -> ...:
   block bb_start():
     # Unflattened `x` left behind for `prim`
     x: int * int = tuple(a, b)
-    _: unit = prim ...(x)
+    _ = prim ...(x)
     call bb_cont g(a, b)
 
 def g(p_0: int, p_1: int) -> ...:
