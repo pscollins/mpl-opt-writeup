@@ -776,10 +776,10 @@ flattening \texttt{tuple} arguments to a non-tail call corresponds to a true
 copy rather than simply leaving data resident in registers across a call
 boundary. Tail calls, by contrast, are more likely to pass data in registers.
 For the \texttt{ConApp} case, no such tradeoff exists: prior to
-the \texttt{Flatten} pass, all \texttt{datatype} constructors are unary with a
-tuple payload, and so flattening a \texttt{ConApp} yields a single tuple
-argument that is no more expensive to pass than the original \texttt{datatype}
-object.
+the \texttt{Flatten} pass, all \texttt{datatype} non-nullary constructors are
+unary (with either a scalar payload or a tuple payload), and so flattening
+a \texttt{ConApp} yields a single argument that is no more expensive to pass
+than the original \texttt{datatype} object.
 
 %% because \texttt{ConApp}
 %% \texttt{CallFlatten} runs before \texttt{Flatten},
@@ -796,8 +796,8 @@ in \cref{fig:tuple_flattening_impl} -- specifically:
 \begin{itemize}
 
 \item
-First, we apply our analysis $\Sigma$ to the program in order
-to arrive at a flattening decision $\sigma$ (described above),
+First, we apply our analysis $\Sigma$ to the program and calculate a flattening
+decision $\sigma$ (described above),
 \cref{fig:preflatten_analysis}.
 
 \item For each caller \texttt{callN} of a function \texttt{f} whose
@@ -822,7 +822,7 @@ elide the access to the temporary \texttt{tuple} or \texttt{datatype} object
 allocation itself: \texttt{Flatten} passes the arguments to the \texttt{tuple}
 as a flat sequence of variables, while $\texttt{Flatten}_C$ passes
 the \texttt{ConApp} arguments directly (which, prior to \texttt{Flatten} is
-always a \texttt{tuple}, perhaps nullary).
+at most a single argument).
 \cref{fig:preflatten_fix_call}.
 
 
