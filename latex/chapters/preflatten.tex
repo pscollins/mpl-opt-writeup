@@ -6,40 +6,14 @@ to eliminate the corresponding allocations entirely. It is intended to be a more
 mixture of flattenable and unflattenable callsites by duplicating function
 definitions.
 
-%% In order to achieve this goal in the case
-%% where not all callers of the function are immediately preceeded by an
-%% allocation, the pass duplicates the called function as necessary 
-
-%% %% The \texttt{CallFlatten} transformation aims to extend the \texttt{Flatten} 
-
-%% %% The core \
-
-%% The core \texttt{CallFlatten} transformation is to duplicate function bodies so
-%% that callers can avoid unnecessary pack/unpack sequences, eliding
-%% either \texttt{tuple} constructors or \texttt{ConApp} calls. It is intended to
-%% be a generalization of the existing \texttt{Flatten} pass in order to handle the
-%% case where the lattice-based analysis chooses not to flatten based on a mixture
-%% of flattenable and un-flattenable callers.
-
 \section{Motivation}
 The basic intuition is: whenever a \texttt{tuple} allocation feeds directly into
 a function call, we can eliminate the \texttt{tuple} from the function signature
 by moving the allocation from the caller to the callee (depicted
-in \cref{fig:pre_flatten_example}). So long as the arguments to the flattened
-function can pass in registers, this should be no more expensive than the
-original call; we have simply delayed copying the tuple members from registers
-into memory.
-
-%% we must load the contents of the tuple into registers when
-
-%% So long as the tuple is small enough that
-%% the arguments to the flattened function call arguments can still fit in
-%% registers (ignoring chunk boundaries), the fla
-
-%% The basic intiution is that we can use a simple peephole optimization to ``push
-%% together'' tuple pack/unpack operations separated by function call boundaries
-%% (as depicted in \cref{fig:pre_flatten_example}), and then rely on existing
-%% optimizations to elide the temporary tuple.
+in \cref{fig:pre_flatten_example}; with examples in this section slighly
+simplified for brevity). So long as the arguments to the flattened function can
+pass in registers, this should be no more expensive than the original call; we
+have simply delayed copying the tuple members from registers into memory.
 
 \begin{figure}[htbp]
   \centering
@@ -296,9 +270,9 @@ def g_flat_env1(t: a * b) -> ...:
 In particular, the transformation described above enables the following
 optimizations in subsequent passes:
 \begin{itemize}
-\item \texttt{Simplify}: when a \texttt{tuple} ``pack'' operation is pushed
+\item \texttt{Shrink}: when a \texttt{tuple} ``pack'' operation is pushed
 all the way down into the same function as a corresponding ``unpack''
-operation, \texttt{Simplify} performs ``projection elimination'' to elide the
+operation, \texttt{Shrink} performs ``projection elimination'' to elide the
 access to the intermediate tuple (\cref{fig:simplify_proj_elim}), perhaps
 eliminating it entirely in case it is now dead.
 
@@ -318,9 +292,9 @@ In the experiments described in \cref{sec:results}, we run
 the \texttt{ConApp}-flattening configuration before \texttt{Flatten} and
 the \texttt{tuple}-flattening configuration afterwards, and hence the third
 point only applies for the \texttt{ConApp} transformation. The motivation for
-this choice is that \texttt{tuple}-flattening transformation can introduce
+this choice is that the \texttt{tuple}-flattening transformation can introduce
 unnecessary code bloat in the case where regular \texttt{Flatten} would have
-already succeeded, whereas the \texttt{ConApp}-flattening can only create new
+already succeeded, whereas the \texttt{ConApp}-flattening transformation can only create new
 opportunities to successfully \texttt{Flatten}.
 
 %% the \texttt{ConApp}-flattening transformation can only
@@ -332,7 +306,7 @@ opportunities to successfully \texttt{Flatten}.
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Before \texttt{Simplify} (After \texttt{CallFlatten})}
+    \caption{Before \texttt{Shrink} (After \texttt{CallFlatten})}
     \label{fig:simplify_proj_elim_before}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -349,7 +323,7 @@ def g_flat(x0_flat: int, x1_flat: int) -> int:
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{After \texttt{Simplify}}
+    \caption{After \texttt{Shrink}}
     \label{fig:simplify_proj_elim_after}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -363,7 +337,7 @@ def g_flat(x0_flat: int, x1_flat: int) -> int:
 \end{minted}
   \end{subfigure}
   
-  \caption{\texttt{Simplify} eliminates ``pushed-together'' pack/unpack sequences for \texttt{tuple}.}
+  \caption{\texttt{Shrink} eliminates ``pushed-together'' pack/unpack sequences for \texttt{tuple}.}
 
   \label{fig:simplify_proj_elim}
 \end{figure}
@@ -413,7 +387,7 @@ def g_flat_env1(t: a * b) -> ...:
 \end{minted}
   \end{subfigure}
 
-  \caption{\texttt{Simplify} eliminates ``pushed-together'' pack/unpack
+  \caption{\texttt{KnownCase} eliminates ``pushed-together'' pack/unpack
   sequences for \texttt{datatype}.}
 
   \label{fig:simplify_known_case}
