@@ -20,23 +20,24 @@ is known statically.
 
 \citet{higher-order-flattening} introduce a theoretical framework to solve the
 problem of tuple flattening in the context of a higher-order language, i.e.
-solving the SML-NJ-lineage (CPS IR) equivalent of MLton's \citet{flat-paper}. We
+solving the higher-order equivalent of MLton's \texttt{Flatten} pass \citep{flat-paper}. We
 avoid the complexity that \citet{higher-order-flattening} address by
 implementing our optimizations in MLton's first-order \texttt{SSA} IR.
 
-\citet{manticore-arity-paper} solve the problem of tuple flattening for
-a CPS IR (as addressed by \citet{higher-order-flattening}) in the context of a
-parallel dialect of SML. We, again, differ by targeting a first-order SSA IR.
-We also differ in that their flattening heuristic is maximally conservative
-(i.e. it never introduces unnecessary pack/unpack operations), whereas we
-explore tradeoffs that favor more aggressive flattening.
+\citet{manticore-arity-paper} solve the problem of tuple flattening for a
+higher-order, CPS IR (building on \citet{higher-order-flattening}) in the
+context of an parallel dialect of SML. We, again, differ by targeting a
+first-order SSA IR. We also differ in that their flattening heuristic is
+maximally conservative (i.e. it never introduces unnecessary pack/unpack
+operations), whereas we explore tradeoffs that favor more aggressive flattening.
 
-Recent work by \citet{closure-sharing-paper} examines the opposite optimization
-strategy to our \texttt{ConApp}-\texttt{CallFlatten} optimization -- introducing
-new layers of indirection in closure representations as a performance
-optimization. Like \citet{manticore-arity-paper}, their analysis differs
-substantially from anything in MLton, working in the context of an SML-NJ-style
-(CPS-middle-end) compiler.
+Recent work by \citet{closure-sharing-paper} uses higher-order flow analysis to
+optimize closure representations in SML/NJ, both by ``spreading'' closure
+variables into argument registers (akin to our
+\texttt{ConApp}-\texttt{CallFlatten}) and, conversely, by ``sharing''
+heap-allocated environment tuples across closures to avoid copying. Like
+\citet{manticore-arity-paper}, their analysis operates on an SML/NJ-style CPS
+middle-end IR rather than MLton's defunctionalized \texttt{SSA} IR.
 
 \citet{compiling-with-types} addresses the problem of tuple flattening
 for SML in the context of separate compilation, where the concrete type of a
