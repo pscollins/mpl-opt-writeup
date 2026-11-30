@@ -933,8 +933,8 @@ before flipping to $-21\%$ at 160 cores. Because every 95\% confidence interval
 still straddles $0\%$ and the point estimates alternate sign across high core
 counts, these swings point to severe runtime variance rather than a consistent
 effect of \texttt{ConApp}-\texttt{CallFlatten} or \texttt{Chunkify}; we
-investigate and control for this high-core variance on \texttt{linearrec} in the
-following section.
+investigate and control for this high-core variance on \texttt{linearrec} in
+\cref{subsec:quickhull_vs_linearrec}.
 
 \begin{figure}[htbp]
   \centering
@@ -1003,8 +1003,9 @@ respectively).
 
 In this data, we see a similar picture to \texttt{tuple}-\texttt{CallFlatten}
 under \texttt{-chunkify one}: MLton exhibits a small loss on the MLton
-benchmarks and a moderate win on \texttt{parallel-ml-bench}, while MPL shows a
-small win at low core counts and extreme noise at high core counts.
+benchmarks and a moderate win on \texttt{parallel-\allowbreak ml-\allowbreak bench},
+while MPL shows a small win at low core counts and extreme noise at high core
+counts.
 
 We also note that, while \texttt{logic} still displays an enormous 676\%
 increase in binary size (up from 565\%), we do not see clear evidence of
@@ -1073,7 +1074,7 @@ respectively).
 Summarizing, we see that: array flattening is under-represented in the MLton
 benchmark suite, covered only by \texttt{flat-array} -- that benchmark is nearly
 neutral, likely indicating that the existing \texttt{DeepFlatten} pass
-successfully optimizes-away the array on the baseline. On
+successfully optimizes away the array on the baseline. On
 \texttt{parallel-ml-bench}, MLton shows a strong single-core win ($-11.4\%$
 geomean, apart from a single noisy regression on \texttt{linefit-opt}), while
 MPL shows consistent wins at low core counts ($-12.5\%$ geomean at 1 core) that
@@ -1108,7 +1109,7 @@ points; \texttt{linearrec} calculates a first-order linear recurrence. For
 divide-and-conquer algorithm (like quicksort, but partitioning elements based
 on a 2D geometry calculation); \texttt{linearrec} uses a work-efficient
 parallel prefix scan algorithm (popularized by \citet{prefix-scan-paper} with
-subsequent improvements in \citet{blocked-prefix-scan}) to calculate $n$ output points in $O(n)$ work and an
+subsequent improvements by \citet{blocked-prefix-scan}) to calculate $n$ output points in $O(n)$ work and an
 $O(\log n)$ critical path. See \cref{fig:quickhull_before} and
 \cref{fig:linearrec_before} for a loose representation of each algorithm.
 
@@ -1212,11 +1213,7 @@ accesses into the \texttt{points} array, since we have eliminated one layer of
 indirection inside of the inner loop of 2D geometry calculations (we directly
 obtain our 2D point value via strided loads from \texttt{points} at index
 \texttt{i}, rather than requiring an additional pointer-chase to load the tuple
-members). We also note that for this benchmark, the interaction between
-\texttt{ShallowFlatten} and the garbage collector is minimal: the transformed
-container \texttt{points} is allocated once at startup and then reused across
-each benchmark iteration -- only 1-D containers are allocated and destroyed
-during the benchmarked region of execution.
+members).
 
 %% \hl{TODO: fill in}
 
@@ -1340,9 +1337,8 @@ fun linearRec points =
 \end{figure}
 
 Like for \texttt{quickhull}, we expect a savings in memory bandwidth driven by
-eliminating pointer chases -- unlike \texttt{quickhull}, we note that for
-\texttt{linearrec}, \texttt{ShallowFlatten}'s rewrite has a potential
-interaction with the garbage collector: the temporary \texttt{blockSums} and
+eliminating pointer chases -- moreover, for \texttt{linearrec},
+\texttt{ShallowFlatten}'s rewrite has a potential interaction with the garbage collector: the temporary \texttt{blockSums} and
 \texttt{blockPrefixes} arrays (along with their boxed tuple elements in the
 baseline) are allocated and destroyed in every iteration inside the benchmarked
 region.
