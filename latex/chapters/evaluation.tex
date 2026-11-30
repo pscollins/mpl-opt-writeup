@@ -1080,7 +1080,7 @@ MPL on \texttt{parallel-ml-bench}:
 \end{itemize}
 
 \FloatBarrier
-\subsubsection{\texttt{quickhull} vs \texttt{linearrec} (MPL)}
+\subsubsection{\texttt{quickhull} vs \texttt{linearrec} (MPL)}\label{subsec:quickhull_vs_linearrec}
 The \texttt{quickhull} benchmark calculates the convex hull of a 2D set of
 points; \texttt{linearrec} calculates a first-order linear recurrence. For
 \texttt{quickhull}, work is distributed across threads as part of a
@@ -1929,7 +1929,7 @@ We choose the following benchmarks for further investigation below, both for
 MLton on \texttt{parallel-ml-bench}:
 
 \begin{itemize}
-\item \texttt{linearrec}, which shows a conistent win under both AoS and SoA
+\item \texttt{linearrec}, which shows a consistent win under both AoS and SoA
 \item \texttt{delaunay}, which demonstrates a small win (??\%) under AoS but a
   large loss (??\%) under SoA.
 \end{itemize}
@@ -1937,9 +1937,9 @@ MLton on \texttt{parallel-ml-bench}:
 
 See \cref{fig:soa_mlton_aos_vs_soa} for a side-by-side comparison of AoS vs SoA
 performance under MLton on \texttt{parallel-ml-bench}. We choose to focus here
-on MLton rather than MPL simply for completeness, since \cref{sec:TODO WHICH?}
-already includes ``deep dives'' into MPL performance under
-\texttt{ShallowFlatten}.
+on MLton rather than MPL simply for completeness, since
+\cref{subsec:quickhull_vs_linearrec} already includes ``deep dives'' into MPL
+performance under \texttt{ShallowFlatten}.
 
 %% To motivate the chice of MLton over MPL for this analysis, see \cref{fig:soa_mlton_aos_vs
 %%   MAKE A MERGED FIGURE} for a side by side comparison of
@@ -1954,15 +1954,15 @@ already includes ``deep dives'' into MPL performance under
 
 %% \FloatBarrier
 \subsubsection{\texttt{linearrec} vs.\ \texttt{delaunay} (MLton)}
-Next, we investigate microarchitectural casues for the diverging AoS-vs-SoA
+Next, we investigate microarchitectural causes for the diverging AoS-vs-SoA
 behavior observed for \texttt{linearrec} (matches between AoS and SoA) vs
 \texttt{delaunay} (win for AoS, loss for SoA).
 
 \paragraph{Microarchitectural effects: \texttt{linearrec}}
-See \cref{tab:soa_uarch_linearrec} for topdown-style analysis of
+See \cref{tab:uarch_soa_linearrec} for topdown-style analysis of
 \texttt{linearrec}, showing the relative impact of AoS and SoA side-by-side. For
 both AoS and SoA, the data paints a picture that is reminiscent of
-\cref{sec:TODO WHICH?}, but much more straightforward.
+\cref{subsec:quickhull_vs_linearrec}, but much more straightforward.
 
 \begin{table}[htbp]
   \centering
@@ -1996,27 +1996,26 @@ both AoS and SoA, the data paints a picture that is reminiscent of
 \end{table}
 
 Beginning from the AoS side, we see exactly the results that we expect: array
-flattening eliminates pointer-chase instructions (driving a large reduction in
-total instructions executed -- $-50\%$)) and improving locality (driving a -10.4
-pp decrease in LLC load misses, resulting in a 2 pp decrease in backend-bound
-cycles), and driving an overall increase in IPC (+8.5\%). This is easier to
-interpret than the contradictory decrease in IPC observed in \cref{tab:TODO
-  WHICH SECTION} -- we note that the basline IPC for MLton (1.77) is much lower
-than for MPL (3.20) and conclude that for MLton, we spend a much smaller
-fraction of benchmark cycles inside the language runtime and GC. \hl{TODO:
-  runtime feels ambiguous}
+flattening eliminates pointer-chase instructions (a large reduction in total
+instructions executed -- $-50.5\%$) and improves locality (a $10.4$\,pp decrease
+in LLC load misses, resulting in a $2.0$\,pp decrease in backend-bound cycles),
+driving an overall increase in IPC ($+8.5\%$). This is easier to interpret than
+the contradictory decrease in IPC observed in \cref{tab:uarch_linearrec} -- we
+note that the baseline IPC for MLton (1.77) is much lower than for MPL (3.20)
+and conclude that for MLton, we spend a much smaller fraction of benchmark
+cycles inside the language runtime and GC.
 
 The SoA data presents a similar picture, with a slightly smaller increase to
-total instructions (-45.2\% vs -50.5\%) but larger improvements to IPC (+25.3\%
-vs +8.47\%) despite smaller wins in LLC load misses (-7.4 pp vs -10.4 pp)
-accompanied by a larger win in backend bound cycles (-7.3 pp vs -2.0pp). We
-suggest the following interpretation: on the SoA side, \texttt{Flatten} has
-failed to eliminate the outermost wrapper \texttt{tuple} of the array;
-consequently we see more fast, easy instructions that hit in the cache while
-reading through the wrapper tuple (and therefore a higher IPC) -- despite
-slightly worse locality in the innermost array operations due to reads to
-far-apart parallel arrays pushing data out of the cache hierachy (and hence a
-worse LLC load miss rate).
+total instructions ($-45.2\%$ vs.\ $-50.5\%$) but larger improvements to IPC
+($+25.3\%$ vs.\ $+8.5\%$) despite smaller wins in LLC load misses ($-7.4$\,pp
+vs.\ $-10.4$\,pp), accompanied by a larger win in backend-bound cycles
+($-7.3$\,pp vs.\ $-2.0$\,pp). We suggest the following interpretation: on the
+SoA side, \texttt{Flatten} has failed to eliminate the outermost wrapper
+\texttt{tuple} of the array; consequently we see more fast, easy instructions
+that hit in the cache while reading through the wrapper tuple (and therefore a
+higher IPC) -- despite slightly worse locality in the innermost array operations
+due to reads to far-apart parallel arrays pushing data out of the cache
+hierarchy (and hence a worse LLC load miss rate).
 
 
 %% %% interpret this as follows: SoA has slighly worse locality in the inner
