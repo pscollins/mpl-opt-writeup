@@ -43,15 +43,15 @@ passed separately from the ``tag.''
 These specialized definitions interact with MLton's downstream \texttt{Chunkify}
 pass (which partitions the generated C code across multiple C functions for the
 sake of compile time), perturbing chunk boundaries by virtue of increased binary
-size. We find that in practice, this effect is large enough to nullify any
-potential wins from \texttt{CallFlatten}: most benchmark configurations show a
-loss (on the order of a 1\% geomean latency increase across all impacted
-benchmarks, generally driven by a handful of large outlier regressions). After
-controlling for the effect of the \texttt{Chunkify} heuristic (by forcing all
-generated code into a single chunk), the \texttt{CallFlatten} optimizations are
-neutral-to-positive, demonstrating a geomean latency reduction on the order of
-1-2\% across most impacted benchmarks. This suggests that the \texttt{Chunkify}
-heuristic may be over-tuned to the existing benchmark suite.
+size. We find that in practice, this effect is large enough to nullify most
+potential wins from \texttt{CallFlatten}: benchmark configurations show geomean
+latency changes in the range $[-2.7\%, +4.2\%]$, with large outlier regressions
+of up to $+48.2\%$. After controlling for the effect of the \texttt{Chunkify}
+heuristic (by forcing all generated code into a single chunk), the largest
+regressions are resolved, and \texttt{CallFlatten} is broadly neutral (geomean
+changes in the range $[-1.0\%, +1.0\%]$ except for a single $-2.9\%$
+configuration). This suggests that the \texttt{Chunkify} heuristic may be
+over-tuned to the existing benchmark suite.
 
 %% \hl{TODO: fix start}
 
