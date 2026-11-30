@@ -193,7 +193,7 @@ Various work at Jane Street for unboxed types in OCaml aims to materialize the
 same wins that we demonstrate here through the AoS transformation, as discussed
 by e.g. \citet{layout-poly-paper}. However, the primary technical challenge that
 they seek to overcome -- selecting the appropriate function specialization for a
-potentially-unboxed type -- does not apply to MPL: since MLton does whole-program
+potentially unboxed type -- does not apply to MPL: since MLton does whole-program
 compilation, we always know at compile time which specializations are necessary
 to emit.
 
@@ -208,21 +208,20 @@ time, as explored by \citet{mpl-sched-paper}.
 \texttt{DeepFlatten} pass on performance: the authors there disable
 \texttt{DeepFlatten} in order to avoid complexity related to traversing
 flattened arrays over tuples of non-homogeneous types, in the context of a new
-languge runtime with real-time garbage collection. Our approach differs in that
-we support leaving containers unflattened when necessary, so that our AoS-flavor
-transformation can work around the same problem by simply restricting to
-homogeneous tuple types.
+language runtime with real-time garbage collection. Our approach avoids this
+runtime complexity by emitting only standard homogeneous arrays in \texttt{SSA},
+restricting our AoS-flavor transformation to homogeneous tuple types.
 
-\citet{virgil-paper} explores an even more-aggressive tradeoff than the
-flattening optimizations discussed here, choosing to flatten-away all tuple data
+\citet{virgil-paper} explores an even more aggressive tradeoff than the
+flattening optimizations discussed here, choosing to flatten away all tuple data
 structures in their compilation pipeline: for variables and arguments this is
 equivalent to plain \texttt{Flatten}; for arrays they choose between SoA and AoS
 ``[d]epending on the compilation target.'' In line with our observations above,
 they remark that extreme flattening can be harmful for large tuples.
 
 \citet{automating-adhoc-paper} propose a generic mechanism (in the context of
-the Scala compiler) to allow programmers to regions of code with representation
-decisions (e.g. all arays within a particular region use an SoA representation,
+the Scala compiler) to allow programmers to annotate regions of code with representation
+decisions (e.g. all arrays within a particular region use an SoA representation,
 or all 32-bit complex numbers use a packed 64-bit representation). Their
 approach is similar to ours in that their transformation inserts ``coercion''
 operations at the boundary of such regions in order to ensure the correct
