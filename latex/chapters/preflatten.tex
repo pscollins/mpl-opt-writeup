@@ -776,7 +776,7 @@ flattening \texttt{tuple} arguments to a non-tail call corresponds to a true
 copy rather than simply leaving data resident in registers across a call
 boundary. Tail calls, by contrast, are more likely to pass data in registers.
 For the \texttt{ConApp} case, no such tradeoff exists: prior to
-the \texttt{Flatten} pass, all \texttt{datatype} non-nullary constructors are
+the \texttt{Flatten} pass, all non-nullary \texttt{datatype} constructors are
 unary (with either a scalar payload or a tuple payload), and so flattening
 a \texttt{ConApp} yields a single argument that is no more expensive to pass
 than the original \texttt{datatype} object.
@@ -821,7 +821,7 @@ elide the access to the temporary \texttt{tuple} or \texttt{datatype} object
 (respectively), relying on subsequent dead-code elimination to remove the
 allocation itself: \texttt{Flatten} passes the arguments to the \texttt{tuple}
 as a flat sequence of variables, while $\texttt{Flatten}_C$ passes
-the \texttt{ConApp} arguments directly (which, prior to \texttt{Flatten} is
+the \texttt{ConApp} arguments directly (which, prior to \texttt{Flatten}, is
 at most a single argument).
 \cref{fig:preflatten_fix_call}.
 
