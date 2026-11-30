@@ -2461,21 +2461,23 @@ choice of random seed (with seed 0 corresponding to the default ordering), and
 \cref{tab:compare_shuffled_cycles} shows the same best-to-worst percentage
 increase in this metric as in \cref{tab:compare_o1_cycles}. Under \texttt{O1},
 we see broadly the same results as for the \texttt{-fpatchable-function-entry}
-experiments -- large performance swings (here, 41.5\% vs 56\% above). For the
-measured benchmarks, we see that \texttt{O1\_align} largely resolves the measured
-regressons, reducing the worst-observed case to 7.7\%. Unlike the
-\texttt{-fpatchable-function-entry} experiments, these regressions are not
-completely resolved at higher optimization levels, with \texttt{O2} and
-\texttt{O3} still showing worst-case swings of 5\% and 7.5\%, respectively.
+experiments -- large performance swings (here, 41.6\% vs 56\% above). For the
+measured benchmarks, we see that \texttt{O1\_align} largely resolves the
+measured regressions, reducing the worst-observed case to 7.7\% (on
+\texttt{checksum}, alongside a 7.3\% spike on \texttt{dense-matmul} at seed~7).
+Unlike the \texttt{-fpatchable-function-entry} experiments, these regressions
+are not completely resolved at higher optimization levels, with \texttt{O2} and
+\texttt{O3} still showing worst-case swings of 5\% and 7.5\%, respectively
+(while reducing \texttt{dense-matmul} to $\le 3.0\%$).
 \cref{tab:compare_shuffled_insts} shows the best-to-worst swings for executed
 instructions (as in \cref{tab:compare_o1_insts}) -- here, we see near-0 swings
 across most benchmarks in most configurations (suggesting code alignment
 effects), except for \texttt{checksum}, which exhibits swings of 9\% at
-\texttt{O1} that is eliminated at \texttt{O2} and above (suggesting a missed
-fallthrough optimization).
+\texttt{O1} and \texttt{O1\_align} that are eliminated at \texttt{O2} and above
+(suggesting a missed fallthrough optimization).
 
 This confirms that trivial compiler changes can drive large performance swings
-(on the order of 2x) under the default C toolchain settings due to incidental
+(up to $\sim$1.5x) under the default C toolchain settings due to incidental
 code alignment effects, and justifies our use of \texttt{O3} as the benchmark
 configuration throughout this document.
 
