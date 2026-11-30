@@ -26,11 +26,13 @@ default configuration at high core counts suggest that future projects to
 improve on the scalability of MPL's garbage collector can unlock substantial
 gains. Finally, there are several natural follow-on extensions to
 \texttt{ShallowFlatten}: removing the AoS restriction to homogeneous types
-(perhaps moving \texttt{Flatten} from \texttt{SSA} to a later phase, perhaps
-expanding \texttt{SSA}); resolving the murky semantics around physical identity
-discussed in \cref{sec:shallowflatten_limitations}; developing a heuristic to
-adaptively select between AoS and SoA; and leveraging the SoA layout in order to
-enable new SIMD extensions for MLton and MPL.
+(perhaps moving \texttt{Flatten} from \texttt{SSA} to a later phase so
+that \texttt{ShallowFlatten} can use the same IR machinery
+as \texttt{DeepFlatten}, perhaps expanding \texttt{SSA}); resolving the murky
+semantics around physical identity discussed
+in \cref{sec:shallowflatten_limitations}; developing a heuristic to adaptively
+select between AoS and SoA; and leveraging the SoA layout in order to enable new
+SIMD extensions for MLton and MPL.
 
 This investigation demonstrates that Standard ML's choice to leave memory layout
 decisions in the hands of the compiler offers significant potential upside --
