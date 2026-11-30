@@ -1493,12 +1493,13 @@ slow trials that pull up the overall execution time, rather than losses on the
 ``fast'' trials.
 
 It seems likely that this is an effect from the garbage collector: as described
-by \citet{mpl-orig}, running the MPL garbage collector has the effect of pausing
-one of the worker threads, and hence for workloads with a uniform balance of
-work between worker threads (like \texttt{linearrec}, whose innermost loop is
-identical across processors), we should expect the GC pause to land on the
-critical path -- since all units of work take nearly the same time, there is no
-option to hide latency.
+by \citet{mpl-orig}, running the MPL garbage collector pauses a single worker
+thread. In a balanced fork-join workload with many more leaf tasks than
+processors (20,000 tasks for 160 processors for \texttt{linearrec}), a pause
+inside a leaf block can often be hidden by work-stealing, as other workers
+simply steal the remaining leaves; by contrast, a pause landing on a high-level
+interior node (before its subtree has been forked, or at a join barrier) sits
+directly on the critical path, starving other workers of tasks to steal.
 
 For \texttt{linearrec} in particular, we argue that the benchmark workload is
 structured such that improving performance in the generated code makes long,
