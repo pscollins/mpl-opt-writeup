@@ -298,6 +298,18 @@ def draw_clipped_hbar_panel(
         y = y_positions[idx]
         v = vals[idx]
         if not np.isfinite(v):
+            x_na = float(np.clip(0.0, xlim_lo + 0.08 * span, xlim_hi - 0.08 * span))
+            ax.text(
+                x_na,
+                y,
+                r"\textit{N/A}",
+                va="center",
+                ha="center",
+                fontsize=max(5.5, annotate_fontsize - 0.6),
+                color="0.40",
+                bbox=dict(boxstyle="round,pad=0.06", facecolor="white", edgecolor="none", alpha=0.92),
+                zorder=10,
+            )
             continue
         lo = los[idx]
         hi = his[idx]
@@ -1781,6 +1793,21 @@ def plot_runtime_compare_vert(
                 label=lbl,
                 zorder=3,
             )
+
+            for idx in range(n_b):
+                if not np.isfinite(vals[idx]):
+                    ax.text(
+                        x_coords[idx],
+                        0.0 + 0.025 * span,
+                        r"\textit{N/A}",
+                        rotation=90,
+                        va="bottom",
+                        ha="center",
+                        fontsize=5.8,
+                        color="0.35",
+                        bbox=dict(boxstyle="round,pad=0.05", facecolor="white", edgecolor="none", alpha=0.88),
+                        zorder=10,
+                    )
 
             if has_err:
                 cap_w = min(0.16, bar_w * 0.55)

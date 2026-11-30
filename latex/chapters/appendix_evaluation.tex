@@ -1,6 +1,8 @@
-This contains detailed per-benchmark performance results (as well as
+This appendix contains detailed per-benchmark performance results (as well as
 compile-time and binary size measurements) omitted from \cref{ch:evaluation} for
-brevity.
+brevity. Across all figures in this appendix, negative relative changes
+($<0\%$) represent improvements (lower run time, compile time, or binary size),
+and positive changes ($>0\%$) represent regressions.
 
 \section{\texttt{tuple}-\texttt{CallFlatten}} \label{sec:detailed_tuple_flatten}
 
@@ -9,28 +11,28 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_mlton_shared.pdf}
-  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten} on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten} on the MLton benchmark suite.}
   \label{fig:appendix_tuple_mlton}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_parallel_bench_mlton_shared.pdf}
-  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite (MLton).}
   \label{fig:appendix_tuple_parallel_bench}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark \texttt{tuple}-\texttt{CallFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark \texttt{tuple}-\texttt{CallFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:tuple_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_parallel_bench_mpl_summary.pdf}
-  \caption[\texttt{tuple}-\texttt{CallFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (tuple constructors) on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[\texttt{tuple}-\texttt{CallFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (tuple constructors) on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:tuple_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
@@ -40,28 +42,28 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_mlton_shared.pdf}
-  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one} on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one} on the MLton benchmark suite.}
   \label{fig:appendix_tuple_chunkify_one_mlton}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mlton_shared.pdf}
-  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{tuple}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite (MLton).}
   \label{fig:appendix_tuple_chunkify_one_parallel_bench}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark \texttt{tuple}-\texttt{CallFlatten} trellis under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark \texttt{tuple}-\texttt{CallFlatten} trellis under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:tuple_chunkify_one_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_chunkify_one_parallel_bench_mpl_summary.pdf}
-  \caption[\texttt{tuple}-\texttt{CallFlatten} summary under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (tuple constructors) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[\texttt{tuple}-\texttt{CallFlatten} summary under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (tuple constructors) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
@@ -73,28 +75,28 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_mlton_shared.pdf}
-  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the MLton benchmark suite.}
   \label{fig:appendix_con_mlton}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_parallel_bench_mlton_shared.pdf}
-  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite (MLton).}
   \label{fig:appendix_con_parallel_bench}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark \texttt{ConApp}-\texttt{CallFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark \texttt{ConApp}-\texttt{CallFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:con_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_parallel_bench_mpl_summary.pdf}
-  \caption[\texttt{ConApp}-\texttt{CallFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (\texttt{ConApp}) on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[\texttt{ConApp}-\texttt{CallFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (\texttt{ConApp}) on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:con_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
@@ -104,28 +106,28 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_mlton_shared.pdf}
-  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the MLton benchmark suite.}
   \label{fig:appendix_con_chunkify_one_mlton}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_parallel_bench_mlton_shared.pdf}
-  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed \texttt{ConApp}-\texttt{CallFlatten} results under \texttt{-chunkify one} (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite (MLton).}
   \label{fig:appendix_con_chunkify_one_parallel_bench}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark \texttt{ConApp}-\texttt{CallFlatten} trellis under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark \texttt{ConApp}-\texttt{CallFlatten} trellis under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{CallFlatten} under \texttt{-chunkify one}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:con_chunkify_one_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_parallel_bench_mpl_summary.pdf}
-  \caption[\texttt{ConApp}-\texttt{CallFlatten} summary under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (\texttt{ConApp}) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[\texttt{ConApp}-\texttt{CallFlatten} summary under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{CallFlatten} (\texttt{ConApp}) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:con_chunkify_one_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
@@ -137,28 +139,28 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_mlton_shared.pdf}
-  \caption[Detailed AoS-\texttt{ShallowFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed AoS-\texttt{ShallowFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on the MLton benchmark suite.}
   \label{fig:appendix_aos_mlton}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_parallel_bench_mlton_shared.pdf}
-  \caption[Detailed AoS-\texttt{ShallowFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed AoS-\texttt{ShallowFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on the \texttt{parallel-ml-bench} benchmark suite (MLton).}
   \label{fig:appendix_aos_parallel_bench}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark AoS-\texttt{ShallowFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark AoS-\texttt{ShallowFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:aos_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_parallel_bench_mpl_summary.pdf}
-  \caption[AoS-\texttt{ShallowFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[AoS-\texttt{ShallowFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (AoS) on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:aos_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
@@ -168,34 +170,34 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_sync_gc_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark AoS-\texttt{ShallowFlatten} trellis under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{sync\_gc} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark AoS-\texttt{ShallowFlatten} trellis under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{sync\_gc} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:aos_sync_gc_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_sync_gc_parallel_bench_mpl_summary.pdf}
-  \caption[AoS-\texttt{ShallowFlatten} summary under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{sync\_gc} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[AoS-\texttt{ShallowFlatten} summary under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{sync\_gc} on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:aos_sync_gc_parallel_bench_mpl_summary}
 \end{figure}
-\FloatBarrier
+\clearpage
 
 \subsection{\texttt{-chunkify one} Configuration} \label{sec:detailed_aos_chunkify_one}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_chunkify_one_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark AoS-\texttt{ShallowFlatten} trellis under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{-chunkify one} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark AoS-\texttt{ShallowFlatten} trellis under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{-chunkify one} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:aos_chunkify_one_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/aos_chunkify_one_parallel_bench_mpl_summary.pdf}
-  \caption[AoS-\texttt{ShallowFlatten} summary under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[AoS-\texttt{ShallowFlatten} summary under \texttt{-chunkify one} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (AoS) under \texttt{-chunkify one} on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:aos_chunkify_one_parallel_bench_mpl_summary}
 \end{figure}
-\FloatBarrier
+\clearpage
 
 \section{SoA-\texttt{ShallowFlatten}} \label{sec:detailed_soa_flatten}
 
@@ -204,28 +206,28 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_mlton_shared.pdf}
-  \caption[Detailed SoA-\texttt{ShallowFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the MLton benchmark suite. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed SoA-\texttt{ShallowFlatten} results (MLton / \texttt{mlton} suite)]{Detailed relative performance (run time, compile time, and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the MLton benchmark suite.}
   \label{fig:appendix_soa_mlton}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_parallel_bench_mlton_shared.pdf}
-  \caption[Detailed SoA-\texttt{ShallowFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the \texttt{parallel-ml-bench} benchmark suite (MLton). $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Detailed SoA-\texttt{ShallowFlatten} results (MLton / \texttt{parallel-ml-bench})]{Detailed relative performance (run time and binary size) for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the \texttt{parallel-ml-bench} benchmark suite (MLton).}
   \label{fig:appendix_soa_parallel_bench}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark SoA-\texttt{ShallowFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark SoA-\texttt{ShallowFlatten} run-time trellis (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:soa_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_parallel_bench_mpl_summary.pdf}
-  \caption[SoA-\texttt{ShallowFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[SoA-\texttt{ShallowFlatten} geomean run time and binary size (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (SoA) on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:soa_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
@@ -235,14 +237,14 @@ brevity.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_sync_gc_parallel_bench_run_mpl_vs_mpl_trellis.pdf}
-  \caption[Per-benchmark SoA-\texttt{ShallowFlatten} trellis under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (SoA) under \texttt{sync\_gc} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[Per-benchmark SoA-\texttt{ShallowFlatten} trellis under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Relative run-time performance for with- vs.\ without-\texttt{ShallowFlatten} (SoA) under \texttt{sync\_gc} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.}
   \label{fig:appendix:soa_sync_gc_parallel_bench_mpl}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/soa_sync_gc_parallel_bench_mpl_summary.pdf}
-  \caption[SoA-\texttt{ShallowFlatten} summary under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (SoA) under \texttt{sync\_gc} on \texttt{parallel-ml-bench} for the MPL compiler. $<0\%$ represents an improvement, $>0\%$ represents a regression.}
+  \caption[SoA-\texttt{ShallowFlatten} summary under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{Geomean run-time performance across core counts and binary size comparison for with- vs.\ without-\texttt{ShallowFlatten} (SoA) under \texttt{sync\_gc} on \texttt{parallel-ml-bench} for the MPL compiler.}
   \label{fig:appendix:soa_sync_gc_parallel_bench_mpl_summary}
 \end{figure}
 \FloatBarrier
