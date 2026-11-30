@@ -1608,7 +1608,7 @@ this case, the callers must pass data through the MLton stack -- requiring
 memory operations that are linear in the number of function arguments.
 
 We give here a brief overview of the lattice analysis of the \texttt{Flatten}
-pass, which works as follows: first, it constructs a graph whose nodes
+pass, which proceeds as follows: first, it constructs a graph whose nodes
 correspond to ``data elements'' in the program (SSA values, function/block
 formal parameters, function \texttt{return} values, or \texttt{datatype}
 constructor arguments), and whose edges encode flattening constraints. A
@@ -1984,17 +1984,17 @@ is:
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=1.8mm,rulecolor=\color{black!20}]{cpp}
 struct Point {
-  float x;
-  float y;
+  int x;
+  int y;
 };
 
-float GetDistance(
+int GetDistanceSq(
     const vector<Point*>& lhs,
     const vector<Point*>& rhs) {
-  float sum = 0.0;
+  int sum = 0;
   for (int i = 0; i < lhs.size(); ++i) {
-    const float x = lhs[i]->x - rhs[i]->x;
-    const float y = lhs[i]->y - rhs[i]->y;
+    const int x = lhs[i]->x - rhs[i]->x;
+    const int y = lhs[i]->y - rhs[i]->y;
     sum += x * x + y * y;
   }
   return sum;
@@ -2099,8 +2099,8 @@ float GetDistance(
 
 Given that most modern CPU architectures have 64B cachelines and 8B pointers,
 combining the two estimates above, we observe that we pay a total of 72B for
-each 8B \texttt{Point} object (one 8B pointer plus one 64B cacheline), wasting a
-whopping $\approx 89\%$ of the memory bandwidth that we expend on each input.
+each 8B \texttt{Point} object (one 8B pointer plus one 64B cacheline), wasting
+$\approx 89\%$ of the memory bandwidth that we expend on each input.
 
 Aside from the bandwidth cost, there is also a latency cost: the load of the
 pointer data (e.g. \texttt{lhs[i]->x}) cannot be pipelined with the load of the
@@ -2135,13 +2135,13 @@ their parent container (see \cref{fig:flatten_generated_c}).
     \label{fig:flat_distance_code}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=1.8mm,rulecolor=\color{black!20}]{cpp}
-float GetDistanceFlat(
+int GetDistanceSqFlat(
     const vector<Point>& lhs,
     const vector<Point>& rhs) {
-  float sum = 0.0;
+  int sum = 0;
   for (int i = 0; i < lhs.size(); ++i) {
-    const float x = lhs[i].x - rhs[i].x;
-    const float y = lhs[i].y - rhs[i].y;
+    const int x = lhs[i].x - rhs[i].x;
+    const int y = lhs[i].y - rhs[i].y;
     sum += x * x + y * y;
   }
   return sum;
@@ -2253,7 +2253,7 @@ container's elements as \texttt{tuple} objects rather than accessing their
 fields (for example, copying \texttt{tuple} objects between two containers, or
 capturing a \texttt{tuple} in a closure environment) ``poisons'' an entire
 connected component of the dataflow graph, preventing flattening. This is a
-maximally conservative strategy, and as we will see below, it seems to miss on
+maximally conservative strategy, and as we will see below, it seems to miss
 substantial performance opportunities in practice.
 
 %% This is the most-conservative
