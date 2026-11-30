@@ -841,11 +841,11 @@ at most a single argument).
 Finally, if no new specializations were emitted ($\mathcal{N} = \emptyset$), or
 if we have reached a user-configurable iteration limit, the transformation
 terminates (at which point we assign fresh variable and block names in
-newly-created functions in order to restore the SSA property).
-Otherwise, it is recursively applied to the sub-program composed
-only of new function definitions (\cref{fig:preflatten_recurse}), enabling the
-flattening of recursive calls as illustrated in
-\cref{fig:good_flat_rec_func_ssa}.
+newly-created functions to restore the SSA property).
+Otherwise, it is recursively applied under the same decision $\sigma$ to the
+sub-program composed only of new function definitions
+(\cref{fig:preflatten_recurse}), enabling the flattening of recursive calls as
+illustrated in \cref{fig:good_flat_rec_func_ssa}.
 
 %% Finally, we extend $\sigma$ with the result of applying the analysis to each
 %% newly emitted flat function $\texttt{f}_{\vec{d}}$ to obtain a (perhaps larger)
@@ -864,9 +864,10 @@ flattening of recursive calls as illustrated in
 
 \Cref{fig:tuple_flattening_impl} makes this precise, writing
 $\flatsem{\cdot}$ for the action of the transformation on a program $P =
-F_1 \cdots F_m$ under a flattening decision $\sigma$ produced by the analysis
-$\Sigma$, writing single-return signatures $\mathrel -> \tau$ for simplicity
-(since return types are unchanged). For a function definition $F_j =
+D^*\; s^*\; \mathcal{F}$ (with $\mathcal{F} = F_1 \cdots F_m$) under a
+flattening decision $\sigma$ produced by the analysis $\Sigma$, writing
+single-return signatures $\mathrel{\texttt{->}} \tau$ for simplicity (since
+return types are unchanged). For a function definition $F_j =
 (\mathtt{def}\ f_j(x_1{:}\tau_1, \dots, x_n{:}\tau_n) \mathrel{\texttt{->}} \tau
 : B_0 \cdots B_k)$ of arity $n$, a decision vector $\vec{d} = [d_1, \dots, d_n]$
 assigns each formal parameter either \texttt{Preserve} or \texttt{Flatten}
@@ -883,7 +884,7 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
   \setlength{\belowdisplayskip}{1pt}
   \setlength{\jot}{1pt}
   \begin{subfigure}{\textwidth}
-    \caption{Computing the flattening decision $\sigma$ for $P = F_1 \cdots F_m$}
+    \caption{Computing the flattening decision $\sigma$ for $P = D^*\; s^*\; F_1 \cdots F_m$}
     \label{fig:preflatten_analysis}
     \[
     \begin{aligned}
@@ -894,8 +895,8 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
            \;\big|\; (\mathtt{call}\ L\ g(v_1, \dots, v_n)\ \texttt{\#\,callN}) \in F_j \,\big\} \\
       \delta(v)
         &= \begin{cases}
-             \texttt{Flatten}   & \text{if } L = \mathtt{tail} \text{ and } v : \tau \syneq \mathtt{tuple}(\dots) \text{ in } F_j \text{ (\texttt{tuple} analysis)} \\
-             \texttt{Flatten}_C & \text{if } v : T \syneq \mathtt{con}\ C(\dots) \text{ in } F_j \text{ (\texttt{ConApp} analysis)} \\
+             \texttt{Flatten}   & \text{if } L = \mathtt{tail} \text{ and } v : \tau \syneq \mathtt{tuple}(z_1, \dots, z_k)\;(k \ge 2) \text{ in } F_j \text{ or } s^* \text{ (\texttt{tuple} analysis)} \\
+             \texttt{Flatten}_C & \text{if } v : T \syneq \mathtt{con}\ C(\dots) \text{ in } F_j \text{ or } s^* \text{ (\texttt{ConApp} analysis)} \\
              \texttt{Preserve}  & \text{otherwise}
            \end{cases}
     \end{aligned}
@@ -953,15 +954,15 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
       \flatsem{tr} &= tr \quad \text{otherwise} \\
       \alpha(v, \texttt{Preserve}) &= v \\
       \alpha(v, \texttt{Flatten}) &= z_1, \dots, z_k
-        \quad \text{where } v : \tau \syneq \mathtt{tuple}(z_1, \dots, z_k) \text{ in the caller} \\
+        \quad \text{where } v : \tau \syneq \mathtt{tuple}(z_1, \dots, z_k) \text{ in the caller or } s^* \\
       \alpha(v, \texttt{Flatten}_C) &= z_1, \dots, z_k
-        \quad \text{where } v : T \syneq \mathtt{con}\ C(z_1, \dots, z_k) \text{ in the caller}
+        \quad \text{where } v : T \syneq \mathtt{con}\ C(z_1, \dots, z_k) \text{ in the caller or } s^*
     \end{aligned}
     \]
   \end{subfigure}
 
   \begin{subfigure}{\textwidth}
-    \caption{Recursively analyzing and transforming newly emitted specializations}
+    \caption{Recursively transforming newly emitted specializations}
     \label{fig:preflatten_recurse}
     \[
     \begin{aligned}
@@ -969,19 +970,19 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
         &= \big\{\, \sigma(f_j, \texttt{callN}) \;\big|\; \texttt{callN} \text{ is a call to } f_j \,\big\}
            \setminus \{ \texttt{Preserve}^{n_j} \} \\
       \mathcal{N}
-        &= \textstyle\bigcup_{j=1}^{m}
+        &= \textstyle\bigcup_{F_j \in \mathcal{F}}
              \left\{ \flatsem{F_j}^{\vec{d}} \;\middle|\; \vec{d} \in \mathcal{D}(F_j) \right\} \\
-      \sigma'
-        &= \sigma \cup \Sigma(\mathcal{N}) \\
-      \flatsem{P}
-        &= \textstyle\bigcup_{j=1}^{m} \left\{ \flatsem{F_j}^{\texttt{Preserve}^{n_j}} \right\}
+      \flatsem{\mathcal{F}}
+        &= \textstyle\bigcup_{F_j \in \mathcal{F}} \left\{ \flatsem{F_j}^{\texttt{Preserve}^{n_j}} \right\}
            \cup
            \begin{cases}
              \mathcal{N}
                & \text{if } \mathcal{N} = \emptyset \text{ or limit reached} \\
-             \sembrack{\mathcal{N}}_{\sigma'}
+             \flatsem{\mathcal{N}}
                & \text{otherwise}
-           \end{cases}
+           \end{cases} \\
+      \flatsem{D^*\; s^*\; \mathcal{F}}
+        &= D^*\; s^*\; \flatsem{\mathcal{F}}
     \end{aligned}
     \]
   \end{subfigure}
