@@ -52,7 +52,7 @@ include a small empirical demonstration at the end of this chapter,
 As we'll discuss in more detail below, directly examining the experiment data
 makes it clear that trial runtimes are not normally distributed: as can be seen
 examining \cref{fig:example_scatter_trials}, the measured runtimes often exhibit
-a bimodal distribution, presumably related to the effect of the GC. As argued in
+a bimodal distribution, presumably related to the effect of the GC. As argued by
 \citet{bootstrap-paper}, it is consequently incorrect to estimate uncertainty
 using the standard deviation to construct a symmetric confidence interval --
 instead, we (for the \texttt{parallel-ml-bench} suite) report 95\% confidence
@@ -101,9 +101,28 @@ measurements is to attempt to explain observed performance changes in terms of
 shifting microarchitectural bottlenecks: did we introduce extra memory traffic,
 such that the workload is backend-bound, did we introduce code bloat that caused
 the workload to become frontend-bound, etc. When present, this data was
-collected using the standard Linux \texttt{perf} tool, invoked using the
-\texttt{-D \$DELAY} flag using a manually selected \texttt{\$DELAY} value in
-order to exclude the (untimed) benchmark initialization phase.
+collected using the standard Linux \texttt{perf} tool (version 7.0.14).
+
+All \texttt{perf} measurements are carefully controlled for a number of effects.
+First, we exclude initialization, warmup, and teardown work by invoking the tool
+under \texttt{--control=fifo} mode, and using a Python script to toggle
+collection based on the benchmark binary's \texttt{stddout} output
+(\texttt{parallel-ml-bench} benchmarks use a standardized output format that
+signals the end of the warmup phase and the end of the test phase). Second, we
+run each benchmark in fixed-iteration mode, so that \texttt{task-clock}
+measurements (aggregate CPU time across all threads) are directly comparable
+between the baseline and the test. Finally, in order to avoid artifacts
+resulting from multiplexing limited CPU performance counters across too many
+metrics, we collect each benchmark configuration's data in three runs: one for
+???, one for ???, and one for ???. Consequently
+
+%% In order
+%% to avoid measuring initialization or warmup work, measurements were collected
+%% using \texttt{perf stat --delay=-1 --control=fifo}: a wrapper Python script
+%% triggered collection by parsing \texttt{stdout} 
+%% , invoked using the
+%% \texttt{-D \$DELAY} flag using a manually selected \texttt{\$DELAY} value in
+%% order to exclude the (untimed) benchmark initialization phase.
 
 Across both suites, the MLton benchmark suite contains 45 benchmarks and
 \texttt{parallel-\allowbreak ml-\allowbreak bench} contains 34 benchmarks.
