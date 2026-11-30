@@ -1950,6 +1950,9 @@ performance under MLton on \texttt{parallel-ml-bench}.
 
 %% \FloatBarrier
 \subsubsection{\texttt{linearrec} vs.\ \texttt{delaunay} (MLton)}
+Next, we investigate microarchitectural casues for the diverging AoS-vs-SoA
+behavior observed for \texttt{linearrec} (matches between AoS and SoA) vs
+\texttt{delaunay} (win for AoS, loss for SoA).
 
 \paragraph{Microarchitectural effects: \texttt{linearrec}}
 \hl{TODO: pull in existing linearrec AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_linearrec (both improve IPC, DRAM traffic, and backend-bound stalls; AoS has lower instruction count / lower IPC, SoA has slightly higher instruction count / higher IPC and lower L1D misses).}

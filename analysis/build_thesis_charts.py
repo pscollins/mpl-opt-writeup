@@ -1401,7 +1401,16 @@ def plot_thesis_compare_series_group(panel_specs, config: dict, out_filename: st
         _save_pdf(fig, out_dir, out_filename)
 
 
-def plot_thesis_compare_bars(series_specs, config: dict, values: str, out_filename: str, out_dir: str, suite=None, use_new_analysis_style=USE_NEW_ANALYSIS_STYLE):
+def plot_thesis_compare_bars(
+    series_specs,
+    config: dict,
+    values: str,
+    out_filename: str,
+    out_dir: str,
+    suite=None,
+    use_new_analysis_style=USE_NEW_ANALYSIS_STYLE,
+    sort_by_series_idx=None,
+):
     """Plot horizontal grouped bar chart at exact textwidth with top legend and outlier clipping."""
     computed_series = []
     for item in series_specs:
@@ -1416,7 +1425,12 @@ def plot_thesis_compare_bars(series_specs, config: dict, values: str, out_filena
     if not computed_series:
         return
 
-    all_benches = sorted({b for _, df_r, _ in computed_series for b in df_r["bench"]})
+    all_bench_set = {b for _, df_r, _ in computed_series for b in df_r["bench"]}
+    if sort_by_series_idx is not None and 0 <= sort_by_series_idx < len(computed_series):
+        sort_map = computed_series[sort_by_series_idx][1].set_index("bench")["relative_pct"].to_dict()
+        all_benches = sorted(all_bench_set, key=lambda b: (sort_map.get(b, np.inf), b))
+    else:
+        all_benches = sorted(all_bench_set)
     n_b = len(all_benches)
     n_m = len(computed_series)
     if n_b == 0:
@@ -2112,8 +2126,30 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
                 val_col = "test_results_secs"
             else:
                 continue
+            sort_by_series_idx = spec.get("sort_by_series_idx") if isinstance(spec, dict) else None
+            if sort_by_series_idx is None and name == "mlton_aos_vs_soa_parallel_bench":
+                # Match Figure 5.25b (soa_default_pbench_mlton_run_vert), sorted ascending by SoA runtime change
+                sort_by_series_idx = next(
+                    (
+                        idx
+                        for idx, s_item in enumerate(slist)
+                        if isinstance(s_item, dict)
+                        and (
+                            str(s_item.get("series_path", "")).endswith(".soa")
+                            or "soa" in str(s_item.get("series_name", "")).lower()
+                        )
+                    ),
+                    None,
+                )
             plot_thesis_compare_bars(
-                slist, config=config, values=val_col, out_filename=name, out_dir=out_dir, suite=suite, use_new_analysis_style=use_new_analysis_style
+                slist,
+                config=config,
+                values=val_col,
+                out_filename=name,
+                out_dir=out_dir,
+                suite=suite,
+                use_new_analysis_style=use_new_analysis_style,
+                sort_by_series_idx=sort_by_series_idx,
             )
 
             m_ctrl = re.match(r"^mlton_([a-z0-9]+)_chunkify_one_(mlton_bench|parallel_bench)$", name)
