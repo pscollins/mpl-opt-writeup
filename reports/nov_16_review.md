@@ -363,6 +363,6 @@ Across **all** `perf` tables in Chapter 5 (Tables 5.1–5.4 and 5.6–5.12), the
 | [`evaluation.tex:1502`](../latex/chapters/evaluation.tex#L1502) | ~~`exhbit`~~ | `exhibit` |
 | [`evaluation.tex:1515`](../latex/chapters/evaluation.tex#L1515) | ~~`algorith ... addreses`~~ | `algorithm ... addresses` |
 | [`evaluation.tex:1525`](../latex/chapters/evaluation.tex#L1525) | ~~`indcrease`~~ | `increase` |
-| [`related_work.tex:57`](../latex/chapters/related_work.tex#L57) | `analyis` | `analysis` |
+| [`related_work.tex:57`](../latex/chapters/related_work.tex#L57) | ~~`analyis`~~ | `analysis` |
 | [`related_work.tex:102`](../latex/chapters/related_work.tex#L102) | ``` ``scalar replacement of aggregates,'' (SROA) ``` | ``` ``scalar replacement of aggregates'' (SROA), ``` |
 | [`related_work.tex:173-174`](../latex/chapters/related_work.tex#L173-L174) | `allow programmers to regions of code ... arays` | `allow programmers to annotate regions of code ... arrays` |

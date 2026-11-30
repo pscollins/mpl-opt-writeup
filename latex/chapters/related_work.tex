@@ -4,7 +4,7 @@ The \texttt{tuple}-\texttt{CallFlatten} transformation introduced in this work
 builds directly on the original \texttt{Flatten} transformation of
 \citet{flat-paper}, but extends it to handle additional cases where the callers cannot be
 ``unified'' to a single flat/non-flat representation and pursues a simpler,
- trictly local analysis. See
+strictly local analysis. See
 \cref{sec:preflatten_comparison_flatten} for a detailed discussion.
 
 \citet{mlton-closure-paper} introduced the MLton defunctionalization pass,
@@ -54,7 +54,7 @@ context of an IR that is both higher-order and non-strict. Their solution is to
 rewrite a function with tuple arguments into a ``wrapper/worker'' pair, where
 the ``wrapper'' is an unpack sequence followed by a call to the ``worker'', and
 the ``worker'' is a re-pack sequence followed by the original function body.
-Their rewrite is conditional on a strictness analyis, which must prove that
+Their rewrite is conditional on a strictness analysis, which must prove that
 evaluating the tuple's producing thunk does not cause the program to diverge.
 The net effect of inlining the ``wrapper'' at a callsite preceded by a pack
 operation is identical to our \texttt{tuple}-\texttt{CallFlatten}; our approach
