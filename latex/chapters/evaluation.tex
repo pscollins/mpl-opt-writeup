@@ -1618,16 +1618,18 @@ illustration.
 \end{figure}
 
 Consider a benchmark iteration impacted by a GC pause, and suppose for
-simplicity that the GC pause is uniformly likely to arrive at any instant within
-the iteration -- it follows that the probability that a GC pause ``lands'' on a
+simplicity that a worker thread is uniformly likely to trigger a GC on any
+active cycle -- it follows that the probability that a GC pause ``lands'' on a
 particular node in the recurrence tree is proportional to the number of cycles
 that we spend executing that node. Furthermore, we note that 1) the action of
 the \texttt{ShallowFlatten} pass is to improve the multiplicative constant
-factor attached to the work done at the leaf nodes, and 2) the parallelism lost
-to a GC pause grows exponentially with the height of the node that it lands on
-(proportional to the size of its subtree) -- taking a GC pause at the root of
-the tree blocks all 160 threads (idling 159 others); taking a GC pause at a leaf
-node blocks only a single thread (idling 0 others).
+factor attached to the work done at the leaf nodes, and 2) on $P$ worker
+threads, the parallelism exposed to a GC pause grows exponentially with the
+height of the node that it lands on (since a depth-$d$ node sits above a
+$1/2^d$ fraction of the tree's work, exhausting the remaining work-stealing
+backlog faster the higher the pause occurs) -- as a simplified model, we
+approximate a pause at depth $d$ as idling $P/2^d - 1$ additional threads (all
+$P - 1$ others at the root, down to $0$ at a leaf).
 
 Consequently, any constant-factor improvement in the execution time of leaf
 nodes (like the one driven by \texttt{ShallowFlatten}) leads to a proportional
@@ -1679,7 +1681,7 @@ $9.3\times$ increase in expected idle threads.
     cellhi/.style={font=\footnotesize\bfseries, text=ThesisRed!85!black, align=center}
   ]
     % Column headers
-    \node[hdr] at (4.15, 0.80) {Illustrative 8-Leaf Tree\\[-2pt]\scriptsize\mdseries(work units per node)};
+    \node[hdr] at (4.15, 0.80) {8-Leaf Tree\\[-2pt]\scriptsize\mdseries(work units per node)};
     \node[hdr] at (9.75, 0.80) {Idle Threads\\[-2pt]\scriptsize\mdseries(lost parallelism)};
     \node[hdr] at (12.00, 0.80) {Baseline\\[-2pt]\scriptsize\mdseries(leaf $= 100$)};
     \node[hdr] at (14.45, 0.80) {$10\times$ Faster\\[-2pt]\scriptsize\mdseries(leaf $= 10$)};
@@ -1757,7 +1759,7 @@ $9.3\times$ increase in expected idle threads.
     \node[cell] at (12.00, -5.47) {$\dfrac{3P - 7}{807}$};
     \node[cellhi] at (14.45, -5.47) {$\dfrac{3P - 7}{87}$ \normalfont\scriptsize($9.3\times\uparrow$)};
   \end{tikzpicture}
-  \caption[Effect of leaf speedup on per-layer GC pause probabilities and wasted parallelism]{Illustrative work, GC-pause probability, and expected lost parallelism (idle threads) on a 4-level (8-leaf) binary fork-join tree where each interior node costs $1$ unit and each leaf costs $100$ units in the baseline versus $10$ units after a $10\times$ leaf speedup (total work $W$: $807 \to 87$). Because a pause on a leaf idles $0$ additional threads while a pause on an interior node at depth $d$ idles $P/2^d - 1$ additional threads, the numerator of $\mathbb{E}[\text{idle threads}]$ depends only on interior nodes ($3P - 7$), so shrinking $W$ from $807$ to $87$ increases both $P(\text{interior})$ and $\mathbb{E}[\text{idle threads}]$ by the exact same factor ($9.3\times$, approaching $10\times$ as leaf work dominates).}
+  \caption[Effect of leaf speedup on per-layer GC pause probabilities and wasted parallelism]{GC-pause probabilities and expected idle threads for an example 4-level \texttt{linearrec} instance. A $10\times$ reduction in leaf cost implies a $9.3\times$ increase in $\mathbb{E}[\text{idle threads}]$.}
   \label{fig:work_prob_tree}
 \end{figure}
 
@@ -1789,11 +1791,11 @@ the benchmark, but still provides useful signal on the isolated impact from
 within the timed region).
 
 See \cref{fig:aos_sync_gc_focus} for the results in this configuration on this
-section's ``deep dive'' benchmarks: as we see, the effect of worse relative
+section's ``deep dive'' benchmarks: as we see, the observed drop in relative
 performance at high core counts is completely eliminated; both
-\texttt{quickhull} and \texttt{linearrec} show performance improvements that
-increase monotonically with core count. This effect holds for the other
-benchmarks in the suite, as we will discuss further in the following section.
+\texttt{quickhull} and \texttt{linearrec} show wins that increase nearly
+monotonically with core count. This effect holds for the other benchmarks in the
+suite, as we will discuss further in the following section.
 
 %% To control for GC pause placement, \cref{fig:aos_sync_gc_focus} compares the
 %% default configuration against \texttt{sync\_gc} (full results in
