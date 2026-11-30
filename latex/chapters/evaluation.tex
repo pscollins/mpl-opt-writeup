@@ -1997,13 +1997,14 @@ both AoS and SoA, the data paints a picture that is reminiscent of
 
 Beginning from the AoS side, we see exactly the results that we expect: array
 flattening eliminates pointer-chase instructions (a large reduction in total
-instructions executed -- $-50.5\%$) and improves locality (a $10.4$\,pp decrease
-in LLC load misses, resulting in a $2.0$\,pp decrease in backend-bound cycles),
-driving an overall increase in IPC ($+8.5\%$). This is easier to interpret than
-the contradictory decrease in IPC observed in \cref{tab:uarch_linearrec} -- we
-note that the baseline IPC for MLton (1.77) is much lower than for MPL (3.20)
-and conclude that for MLton, we spend a much smaller fraction of benchmark
-cycles inside the language runtime and GC.
+instructions executed -- $-50.5\%$) and improves locality ($-10.4$\,pp LLC load
+misses, resulting in $-2.0$\,pp backend-bound cycles), driving an overall
+increase in IPC ($+8.5\%$). This is easier to interpret than the contradictory
+decrease in IPC observed in \cref{tab:uarch_linearrec} -- we note that the
+baseline IPC for MLton (1.77) is much lower than for MPL (3.20) and conclude
+that for MLton, we spend a much smaller fraction of benchmark cycles inside the
+language runtime and GC: MLton lacks MPL's multi-core secheduler, and hence the
+baseline measurements more clearly capture the core algorithm's memory accesses.
 
 The SoA data presents a similar picture, with a slightly smaller increase to
 total instructions ($-45.2\%$ vs.\ $-50.5\%$) but larger improvements to IPC
