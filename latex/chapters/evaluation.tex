@@ -1326,13 +1326,15 @@ fun prefixScan (arr : real array) =
   end
 
 fun linearRec points =
-  let val scanned = prefixScan points
+  let
+    val scanned = prefixScan points
+    val n = Array.length scanned div 2
   in tabulate (n, fn i =>
        Array.sub (scanned, i * 2 + 1))
   end
 \end{minted}
   \end{subfigure}
-  \caption[Simplified SML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}]{Simplified Standard ML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}, exposing the monomorphized body of the blocked parallel \texttt{prefixScan}. Both the startup \texttt{points} array and the runtime-allocated intermediate arrays (\texttt{blockSums} and \texttt{blockPrefixes}) are flattened from \texttt{(real * real) array} to \texttt{real array}, replacing boxed tuple loads and stores with strided scalar accesses whose temporary tuples are elided by downstream passes.}
+  \caption[Simplified SML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}]{Simplified Standard ML representation of \texttt{linearrec} before and after AoS-\texttt{ShallowFlatten}. Both \texttt{points} and the intermediate \texttt{prefixScan} arrays (\texttt{blockSums}, \texttt{blockPrefixes}) are flattened from \texttt{(real * real) array} to \texttt{real array} with strided scalar accesses.}
   \label{fig:linearrec_before_after}
 \end{figure}
 
@@ -1343,10 +1345,10 @@ eliminating pointer chases -- moreover, for \texttt{linearrec},
 baseline) are allocated and destroyed in every iteration inside the benchmarked
 region.
 
-
+\FloatBarrier
 \paragraph{Microarchitectural effects: \texttt{quickhull}}
 As in \cref{subsec:delaunay_vs_bfs}, we now investigate \texttt{perf} topdown
-metrics for \texttt{quickhull} in order to confirm/deny that
+metrics for \texttt{quickhull} so as to confirm (or deny) that
 \texttt{ShallowFlatten} has the intended effect: see \cref{tab:uarch_quickhull}
 for data.
 
@@ -1362,32 +1364,32 @@ for data.
     \textbf{Metric} & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ & \textbf{Base} & \textbf{Test} & $\bm{\Delta}$ \\
     \midrule
     \multicolumn{7}{@{}l}{\textit{Execution Overview}} \\
-    \quad Task Clock (s)       &  49.53 &  36.65 & $-26.00\%$ & 213.50 & 120.36 & $-43.63\%$ \\
-    \quad Instructions ($10^9$)& 233.33 & 175.11 & $-24.95\%$ & 304.11 & 238.45 & $-21.59\%$ \\
-    \quad IPC                  &   1.59 &   1.61 & $+1.26\%$  &   0.50 &   0.70 & $+40.00\%$ \\
+    \quad Task Clock (s)       &  50.60 &  37.73 & $-25.45\%$ &  213.37 &  114.69 & $-46.25\%$ \\
+    \quad Instructions ($10^9$)& 232.31 & 175.11 & $-24.62\%$ &  309.71 &  240.56 & $-22.33\%$ \\
+    \quad IPC                  &   1.53 &   1.55 & $+1.10\%$  &    0.49 &    0.71 & $+45.74\%$ \\
     \midrule
     \multicolumn{7}{@{}l}{\textit{Miss Rates (\%)}} \\
-    \quad Branch Miss          &    1.7 &    2.2 & $+0.5$\,pp  &    1.4 &    1.7 & $+0.3$\,pp  \\
-    \quad L1 D-Cache Miss      &    3.5 &    2.2 & $-1.3$\,pp  &    4.7 &    3.2 & $-1.5$\,pp  \\
-    \quad LLC Load Miss        &   63.5 &   48.4 & $-15.1$\,pp &   68.7 &   60.2 & $-8.5$\,pp  \\
-    \quad dTLB Load Miss       &    0.1 &    0.1 & $0.0$\,pp   &    0.1 &    0.1 & $0.0$\,pp   \\
+    \quad Branch Miss          &    1.7 &    2.2 & $+0.5$\,pp  &     1.4 &     1.7 & $+0.3$\,pp \\
+    \quad L1 D-Cache Miss      &    3.5 &    2.2 & $-1.3$\,pp  &     4.6 &     3.2 & $-1.4$\,pp \\
+    \quad LLC Load Miss        &   62.3 &   46.3 & $-16.0$\,pp &    69.7 &    61.0 & $-8.7$\,pp \\
+    \quad dTLB Load Miss       &    0.1 &    0.1 & $0.0$\,pp   &     0.1 &     0.1 & $0.0$\,pp \\
     \midrule
     \multicolumn{7}{@{}l}{\textit{Topdown L1 (\%)}} \\
-    \quad Retiring             &   30.0 &   28.7 & $-1.3$\,pp  &   19.6 &   27.2 & $+7.6$\,pp  \\
-    \quad Bad Speculation      &   17.2 &   22.5 & $+5.3$\,pp  &    5.6 &    9.9 & $+4.3$\,pp  \\
-    \quad Frontend Bound       &    7.0 &    8.8 & $+1.8$\,pp  &    7.5 &   10.5 & $+3.0$\,pp  \\
-    \quad Backend Bound        &   45.8 &   39.9 & $-5.9$\,pp  &   67.3 &   52.4 & $-14.9$\,pp \\
+    \quad Retiring             &   28.9 &   28.4 & $-0.5$\,pp  &    19.1 &    27.3 & $+8.2$\,pp \\
+    \quad Bad Speculation      &   17.3 &   22.4 & $+5.1$\,pp  &     5.5 &     9.8 & $+4.3$\,pp \\
+    \quad Frontend Bound       &    6.9 &    8.7 & $+1.8$\,pp  &     7.4 &    10.5 & $+3.1$\,pp \\
+    \quad Backend Bound        &   46.9 &   40.6 & $-6.3$\,pp  &    68.0 &    52.4 & $-15.6$\,pp \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 Broadly speaking, this is exactly what we would expect: better locality shows up
-as a large decrease in LLC misses ($-15.1$\,pp at 1 core, $-8.5$\,pp at 160 cores),
-driving large reductions in backend bound cycles ($-5.9$\,pp at 1 core, $-14.9$\,pp at
+as a large decrease in LLC misses ($-16.0$\,pp at 1 core, $-8.7$\,pp at 160 cores),
+driving large reductions in backend bound cycles ($-6.3$\,pp at 1 core, $-15.6$\,pp at
 160 cores) and consequently higher IPC, with stronger effects at higher core
-counts ($+1.3\%$ IPC at 1 core, $+40\%$ IPC at 160 cores) as system memory bandwidth
-saturates. We also see a decrease in total instructions retired (25\% at 1 core,
-21.6\% at 160 cores) reflecting saved pointer chases and successful elimination
+counts ($+1.1\%$ IPC at 1 core, $+45.7\%$ IPC at 160 cores) as system memory bandwidth
+saturates. We also see a decrease in total instructions retired (24.6\% at 1 core,
+22.3\% at 160 cores) reflecting saved pointer chases and successful elimination
 of temporary tuples.
 
 \paragraph{Microarchitectural effects: \texttt{linearrec}}
