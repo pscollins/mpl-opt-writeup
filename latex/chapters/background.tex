@@ -92,10 +92,10 @@ optimizations).
 
 Since MLton is a whole-program compiler, it is difficult to extract small
 snippets of its IRs for demonstration purposes: the trivial SML program in
-\cref{fig:fact_sml} expands to a whopping 1 MB of text in the first SSA pass.
-Instead, we will work here with a loose, Python-inspired pseudocode (whose
-structure mirrors the real SSA IR), and assert that the \texttt{fact} function is
-lowered to \texttt{SSA} as the snippet in \cref{fig:fact_ssa}.
+\cref{fig:fact_sml} expands to over 1 MB of text in the first SSA pass. Instead,
+we will work here with a loose, Python-inspired pseudocode (whose structure
+mirrors the real SSA IR), and assert that the \texttt{fact} function is lowered
+to \texttt{SSA} as the snippet in \cref{fig:fact_ssa}.
 
 \begin{figure}[htbp]
   \centering
