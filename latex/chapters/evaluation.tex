@@ -1813,7 +1813,7 @@ geomean impact and ``deep dive benchmark'' impact, at all core counts. See
 %% Putting a barrier here to make sure the chunkify one charts don't end up next
 %% to the MPL-sync_gc charts
 \FloatBarrier
-\subsection{Results under \texttt{sync\_gc}}
+\subsection{Results under \texttt{sync\_gc}}\label{sec:aos_sync_gc}
 Based on the ``deep dive'' data from above, we argue that controlling for
 GC-pause placement by measuring under \texttt{sync\_gc} provides a cleaner
 evaluation of the algorithmic and memory-layout impact of
@@ -2107,7 +2107,19 @@ multi-element tuples that already \texttt{DeepFlatten}.
 
 \FloatBarrier
 \subsection{Results under \texttt{sync\_gc}}
-\hl{TODO: briefly point to fig:soa\_sync\_gc\_overview (detailed data in sec:detailed\_soa\_sync\_gc) and note that, as with AoS, controlling for GC pause placement yields consistent scaling wins across core counts (-8.3\% at 1 core up to -48.4\% at 128 cores).}
+In the absence of any evidence for ``confounding effects'' in the MLton
+\texttt{ShallowFlatten} data from above, we complete this section with
+\texttt{sync\_gc} data for the SoA configuration, to match \cref{sec:aos_sync_gc}.
+
+The full set of \texttt{parallel-ml-bench} workloads measured under
+\texttt{sync\_gc} for MPL is shown in \cref{fig:soa_sync_gc_overview}, with
+detailed data in \cref{sec:detailed_soa_sync_gc}
+(\cref{fig:appendix:soa_sync_gc_parallel_bench_mpl} /
+\cref{fig:appendix:soa_sync_gc_parallel_bench_mpl_summary} for detailed
+per-benchmark performance and binary size data, respectively).
+
+
+%% \hl{TODO: briefly point to fig:soa\_sync\_gc\_overview (detailed data in sec:detailed\_soa\_sync\_gc) and note that, as with AoS, controlling for GC pause placement yields consistent scaling wins across core counts (-8.3\% at 1 core up to -48.4\% at 128 cores).}
 
 \begin{figure}[htbp]
   \centering
@@ -2115,6 +2127,16 @@ multi-element tuples that already \texttt{DeepFlatten}.
   \caption[SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} (MPL / \texttt{parallel-ml-bench})]{SoA-\texttt{ShallowFlatten} run-time results under \texttt{sync\_gc} for MPL on \texttt{parallel-ml-bench} (11/34 impacted; $< 0\%$ is faster; detailed results in \cref{fig:appendix:soa_sync_gc_parallel_bench_mpl,fig:appendix:soa_sync_gc_parallel_bench_mpl_summary}).}
   \label{fig:soa_sync_gc_overview}
 \end{figure}
+
+These results are essentially the same as the AoS case, demonstrating strong
+suite-wide geomean wins for a single core (??\% for SoA vs ??\% for AoS) that
+increase monotonically towards higher core counts (??\% for SoA vs ??\% AoS).
+Detailed benchmark data in \cref{TODO which} shows similar trends within each
+benchmark between AoS an SoA data -- apart from AoS wins on \texttt{delaunay}
+(??\% at 1 core) that do not reproduce on SoA (??\? at 1 core), likely driven by
+a similar mechanism as the regression observed in \cref{tab:TODO WHAT TABLE}.
+
+%% \hl{TODO: briefly point to fig:soa\_sync\_gc\_overview (detailed data in sec:detailed\_soa\_sync\_gc) and note that, as with AoS, controlling for GC pause placement yields consistent scaling wins across core counts (-8.3\% at 1 core up to -48.4\% at 128 cores).}
 
 \FloatBarrier
 \pagebreak
