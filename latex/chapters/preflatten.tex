@@ -997,7 +997,7 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
 \section{Comparison with \texttt{Flatten}}
 \label{sec:preflatten_comparison_flatten}
 In this section, we contrast the action of \texttt{CallFlatten}
-and \texttt{Flatten}, in order to highlight the cases where their flattening
+and \texttt{Flatten}, so as to highlight the cases where their flattening
 decisions differ. Recall from \cref{sec:basic_flatten} that \texttt{Flatten} is
 a global, lattice-based analysis: by contrast,
 \texttt{CallFlatten} simply reasons about callsites
@@ -1071,7 +1071,7 @@ def f(a: int, b: int) -> ...:
   block bb_start():
     x: int * int = tuple(a, b)
     # Unflattenable primitive use of x
-    _: unit = prim ...(x)
+    _ = prim ...(x)
     call tail g(x)
 
 def g(p: int * int) -> ...:
@@ -1087,7 +1087,7 @@ def f(a: int, b: int) -> ...:
   block bb_start():
     # Unflattened `x` left behind for `prim`
     x: int * int = tuple(a, b)
-    _: unit = prim ...(x)
+    _ = prim ...(x)
     call tail g_flat(a, b)
 
 def g_flat(p_0: int, p_1: int) -> ...:
