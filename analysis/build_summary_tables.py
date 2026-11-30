@@ -729,8 +729,8 @@ def render_impacted_csv(rows: Sequence[ImpactedRow]) -> str:
         [
             "Compiler",
             "Suite",
-            "PreFlatten (tuple)",
-            "PreFlatten (con)",
+            "CallFlatten (tuple)",
+            "CallFlatten (con)",
             "ShallowFlatten (aos)",
             "ShallowFlatten (soa)",
         ]
@@ -751,7 +751,7 @@ def render_impacted_csv(rows: Sequence[ImpactedRow]) -> str:
 
 def render_impacted_markdown(rows: Sequence[ImpactedRow]) -> str:
     lines = [
-        "| Compiler / Suite | `PreFlatten` (`tuple`) | `PreFlatten` (`con`) | `ShallowFlatten` (`aos`) | `ShallowFlatten` (`soa`) |",
+        "| Compiler / Suite | `CallFlatten` (`tuple`) | `CallFlatten` (`con`) | `ShallowFlatten` (`aos`) | `ShallowFlatten` (`soa`) |",
         "| :--- | :---: | :---: | :---: | :---: |",
     ]
     for r in rows:
@@ -776,7 +776,7 @@ def render_impacted_latex(rows: Sequence[ImpactedRow]) -> str:
         "  \\begin{tabular}{@{}lcccc@{}}",
         "    \\toprule",
         (
-            "    & \\multicolumn{2}{c}{\\textbf{\\texttt{PreFlatten}}}"
+            "    & \\multicolumn{2}{c}{\\textbf{\\texttt{CallFlatten}}}"
             " & \\multicolumn{2}{c}{\\textbf{\\texttt{ShallowFlatten}}} \\\\"
         ),
         "    \\cmidrule(lr){2-3} \\cmidrule(lr){4-5}",
@@ -988,8 +988,8 @@ def render_latex(
 PERF_TABLE_BUILDERS: Dict[str, Tuple[Callable[..., List[RunSummary]], str, str, str]] = {
     "preflatten": (
         build_preflatten_rows,
-        "Summary of \\texttt{PreFlatten} run-time results",
-        "Summary of \\texttt{PreFlatten} run-time results ($(\\text{test}/\\text{base} - 1) \\times 100\\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\\}$ cores.",
+        "Summary of \\texttt{CallFlatten} run-time results",
+        "Summary of \\texttt{CallFlatten} run-time results ($(\\text{test}/\\text{base} - 1) \\times 100\\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\\}$ cores.",
         "tab:pre_flatten_summary",
     ),
     "shallowflatten": (

@@ -628,7 +628,7 @@ _ = prim Array_update[int](
 While inserting pack/unpack operations allows us to preserve pre-existing names
 and types in code that consumes container elements, the types of the containers
 themselves must be rewritten in order to reflect the new layouts. Like
-\texttt{PreFlatten} (and unlike \texttt{DeepFlatten}), \texttt{ShallowFlatten}
+\texttt{CallFlatten} (and unlike \texttt{DeepFlatten}), \texttt{ShallowFlatten}
 aims to be a simple, purely-local transformation (rather than a complicated
 global lattice analysis). Consequently, it is necessary for the pass to
 eliminate every single appearance of a flattenable container type -- even those

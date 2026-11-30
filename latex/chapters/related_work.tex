@@ -1,15 +1,15 @@
 \section{Flattening Function Arguments}
 
-The \texttt{tuple}-\texttt{PreFlatten} transformation introduced in this work
+The \texttt{tuple}-\texttt{CallFlatten} transformation introduced in this work
 builds directly on the original \texttt{Flatten} transformation of
 \citet{flat-paper}, but extends it to handle additional cases where the callers cannot be
 ``unified'' to a single flat/non-flat representation and pursues a simpler,
-strictly-local analysis. See
+ trictly local analysis. See
 \cref{sec:preflatten_comparison_flatten} for a detailed discussion.
 
 \citet{mlton-closure-paper} introduced the MLton defunctionalization pass,
 whose \texttt{datatype} objects we seek to eliminate through
-our \texttt{ConApp}-\texttt{PreFlatten} transformation. The choice to
+our \texttt{ConApp}-\texttt{CallFlatten} transformation. The choice to
 defunctionalize and lower to SSA-form IR in the middle-end is one of the
 defining features of the MLton family of SML compilers -- implementations of the
 SML-NJ lineage, by contrast, preserve higher-order functions and lower to a
@@ -19,7 +19,7 @@ caller: our contribution is to eliminate this overhead in cases where the callee
 is known statically.
 
 \citet{higher-order-flattening} introduce a theoretical framework to solve the
-problem of the \texttt{tuple}-\texttt{PreFlatten} transformation in the context
+problem of the \texttt{tuple}-\texttt{CallFlatten} transformation in the context
 of a higher-order language, i.e. solving the SML-NJ-lineage (CPS IR) equivalent
 of MLton's \citet{flat-paper}. We avoid the complexity that
 \citet{higher-order-flattening} address by implementing our optimizations in
@@ -30,10 +30,10 @@ a CPS IR (as addressed by \citet{higher-order-flattening}) in the context of a
 parallel dialect of SML. We, again, differ by targeting a first-order SSA IR.
 We also differ in that their flattening heuristic is maximally conservative
 (i.e. it never introduces unnecessary pack/unpack operations), whereas we
-explore tradeoffs that favor more-aggressive flattening.
+explore tradeoffs that favor more aggressive flattening.
 
 Recent work by \citet{closure-sharing-paper} examines the opposite optimization
-strategy to our \texttt{ConApp}-\texttt{PreFlatten} optimization -- introducing
+strategy to our \texttt{ConApp}-\texttt{CallFlatten} optimization -- introducing
 new layers of indirection in closure representations as a performance
 optimization. Like \citet{manticore-arity-paper}, their analysis differs
 substantially from anything in MLton, working in the context of an SML-NJ-style
@@ -46,7 +46,7 @@ solution is to unconditionally interpret a tuple argument of member count $n <
 k$ (for some limit $k$ selected for profitability) as a function call with $n$
 values in registers, emitting code that inspects the argument type at runtime in
 order to handle the case where the concrete type is unknown.
-Our \texttt{tuple}-\texttt{PreFlatten} transformation differs by targeting a
+Our \texttt{tuple}-\texttt{CallFlatten} transformation differs by targeting a
 monomorphic IR, and by employing a more limited flattening heuristic.
 
 \citet{haskell-fc-unbox} introduce a strategy for tuple flattening in the
@@ -57,16 +57,17 @@ the ``worker'' is a re-pack sequence followed by the original function body.
 Their rewrite is conditional on a strictness analyis, which must prove that
 evaluating the tuple's producing thunk does not cause the program to diverge.
 The net effect of inlining the ``wrapper'' at a callsite preceded by a pack
-operation is identical to our \texttt{tuple}-\texttt{PreFlatten}; our approach
+operation is identical to our \texttt{tuple}-\texttt{CallFlatten}; our approach
 differs in that we \textit{only} flatten at callsites containing pack
 operations, avoiding overhead for unflattenable callers (at the potential cost
-of code size).
+of code size: we may emit multiple specializations, but the rewrite of
+\citet{haskell-fc-unbox} is all-or-nothing).
 
 \citet{haskell-callspec} presents a strategy for emitting specializations of
 functions when certain ``call patterns'' appear in the source program. In
 essence, a ``call pattern'' is a per-argument pattern-match for callsites where
 the tag of a \texttt{datatype} object is known statically; it is therefore
-closely related to the \texttt{ConApp}-\texttt{PreFlatten} transformation presented
+closely related to the \texttt{ConApp}-\texttt{CallFlatten} transformation presented
 here. Since \citet{haskell-callspec} targets GHC, like \citet{haskell-fc-unbox},
 its optimizations are implemented for a lazy, higher-order polymorphic language
 -- consequently, they choose different cost heuristics (e.g. only specializing
@@ -108,14 +109,14 @@ compiler must prove that no references to the aggregate escape the current
 function, since (like our tuple flattening), the transformation cannot preserve
 \hl{pointers to the original object}. Due to separate compilation and fixed ABI
 constraints, \texttt{clang} and \texttt{gcc} do not, in general, have the
-freedom to change function signatures in the style of our \texttt{PreFlatten}.
+freedom to change function signatures in the style of our \texttt{CallFlatten}.
 \hl{TODO: NEED REFERENCE FOR THE SECOND PART}
 
 SROA is also a common optimization technique in higher-level, JIT-compiled
 languages, such as Java. \citet{partial-escape-thesis} provides a detailed
 introduction to the general optimization for Java, and additionally introduces a
 new ``partial escape analysis'' that solves a similar problem to our
-mixed-caller \texttt{PreFlatten} transformation. In the Java case, the benefits
+mixed-caller \texttt{CallFlatten} transformation. In the Java case, the benefits
 of SROA are more-similar to the MLton case than the \texttt{clang} case -- Java
 aggregate objects are heap allocated, and hence replacement with scalars
 eliminates an allocation. The soundness analysis in the Java case is identical

@@ -8,7 +8,7 @@ degree of freedom to choose representations so as to maximize performance. As a
 general rule, on modern CPU architectures, the overarching goal of such choices
 is to eliminate indirections and improve locality.
 
-This paper explores two novel flattening optimizations: \texttt{PreFlatten},
+This paper explores two novel flattening optimizations: \texttt{CallFlatten},
 which seeks to unbox aggregates passed across function calls,
 and \texttt{ShallowFlatten}, which seeks to unbox aggregates stored in
 containers. We implement thes optimizations in both the MLton compiler and its
@@ -16,14 +16,14 @@ parallel variant, MaPLe (MPL), and measure their impact across two
 benchmark suites: MLton's (sequential) benchmarks, and
 MPL's \texttt{parallel-ml-bench}.
 
-Under ``fair'' conditions, we find that \texttt{PreFlatten} is broadly
+Under ``fair'' conditions, we find that \texttt{CallFlatten} is broadly
 neutral-to-negative (a geomean 2.7\% win to a 4.2\% loss across different
 benchmark configurations) and \texttt{ShallowFlatten} is a moderate win (no
 impacted sequential bencnhmarks; geomean wins of 13\% to 3\% on parallel
 benchmarks). After controlling for known compiler and runtime artifacts
-(for \texttt{PreFlatten}: placement of ``chunk'' boundaries in the generated
+(for \texttt{CallFlatten}: placement of ``chunk'' boundaries in the generated
 code; for \texttt{ShallowFlatten}: timing of GC pauses), the regressions
-on \texttt{PreFlatten} are resolved (geomean 2.9\% win to 1.0\% loss),
+on \texttt{CallFlatten} are resolved (geomean 2.9\% win to 1.0\% loss),
 and \texttt{ShallowFlatten} performance strongly improves (geomean wins of up to
 50\%). \hl{TODO: better way to summarize chunks?}
 

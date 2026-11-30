@@ -161,11 +161,11 @@
       "source_series_type": "suffix-array",
       "source_series": [
         {
-          "series_name": "Default `ConApp`-`PreFlatten`",
+          "series_name": "Default `ConApp`-`CallFlatten`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con"
         },
         {
-          "series_name": "`ConApp`-`PreFlatten`, with `-chunkify one`",
+          "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con_chunkify_one"
         }
       ]
@@ -174,11 +174,11 @@
       "source_series_type": "linearrec",
       "source_series": [
         {
-          "series_name": "Default `ConApp`-`PreFlatten`",
+          "series_name": "Default `ConApp`-`CallFlatten`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con"
         },
         {
-          "series_name": "`ConApp`-`PreFlatten`, with `-chunkify one`",
+          "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
           "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con_chunkify_one"
         }
       ]
@@ -187,11 +187,11 @@
         "source_series_type": "geomean",
         "source_series": [
             {
-                "series_name": "Default `ConApp`-`PreFlatten`",
+                "series_name": "Default `ConApp`-`CallFlatten`",
                 "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con"
             },
             {
-                "series_name": "`ConApp`-`PreFlatten`, with `-chunkify one`",
+                "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
                 "series_path": "parallel_bench_benchmarks_mpl_vs_mpl.con_chunkify_one"
             }
         ]
@@ -388,11 +388,11 @@
         "suite": "parallel_bench",
         "source_series": [
             {
-                "series_name": "Default `ConApp`-`PreFlatten`",
+                "series_name": "Default `ConApp`-`CallFlatten`",
                 "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.con"
             },
             {
-                "series_name": "`ConApp`-`PreFlatten`, with `-chunkify one`",
+                "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
                 "series_path": "parallel_bench_benchmarks_mlton_vs_mlton.con_chunkify_one"
             }
         ]
@@ -401,11 +401,11 @@
       "suite": "mlton",
       "source_series": [
         {
-          "series_name": "Default `ConApp`-`PreFlatten`",
+          "series_name": "Default `ConApp`-`CallFlatten`",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.con"
         },
         {
-          "series_name": "`ConApp`-`PreFlatten`, with `-chunkify one`",
+          "series_name": "`ConApp`-`CallFlatten`, with `-chunkify one`",
           "series_path": "mlton_benchmarks_mlton_vs_mlton.con_chunkify_one"
         }
       ]

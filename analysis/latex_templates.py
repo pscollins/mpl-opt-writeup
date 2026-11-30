@@ -50,22 +50,22 @@ SECTION_TITLES = {
 }
 
 MLTON_CAPTIONS = {
-    'tuple': r'Relative performance for with- vs without-\texttt{PreFlatten} on the MLton benchmark suite.',
-    'con': r'Relative performance for with- vs without-\texttt{PreFlatten}, applied to \texttt{ConApp} on the MLton benchmark suite.',
+    'tuple': r'Relative performance for with- vs without-\texttt{CallFlatten} on the MLton benchmark suite.',
+    'con': r'Relative performance for with- vs without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the MLton benchmark suite.',
     'aos': r'Relative performance for with- vs without-\texttt{ShallowFlatten}, using the AoS transformation on the MLton benchmark suite.',
     'soa': r'Relative performance for with- vs without-\texttt{ShallowFlatten}, using the SoA transformation on the MLton benchmark suite.',
 }
 
 PARALLEL_MLTON_CAPTIONS = {
-    'tuple': r'Relative performance for with- vs without-\texttt{PreFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite.',
-    'con': r'Relative performance for with- vs without-\texttt{PreFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite.',
+    'tuple': r'Relative performance for with- vs without-\texttt{CallFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite.',
+    'con': r'Relative performance for with- vs without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite.',
     'aos': r'Relative performance for with- vs without-\texttt{ShallowFlatten}, using the AoS transformation on the \texttt{parallel-ml-bench} benchmark suite.',
     'soa': r'Relative performance for with- vs without-\texttt{ShallowFlatten}, using the SoA transformation on the \texttt{parallel-ml-bench} benchmark suite.',
 }
 
 PARALLEL_MPL_CAPTIONS = {
-    'tuple': r'Relative performance for with- vs without-\texttt{PreFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.',
-    'con': r'Relative performance for with- vs without-\texttt{PreFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.',
+    'tuple': r'Relative performance for with- vs without-\texttt{CallFlatten}, applied to tuple constructors on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.',
+    'con': r'Relative performance for with- vs without-\texttt{CallFlatten}, applied to \texttt{ConApp} on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.',
     'aos': r'Relative performance for with- vs without-\texttt{ShallowFlatten}, using the AoS transformation on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.',
     'soa': r'Relative performance for with- vs without-\texttt{ShallowFlatten}, using the SoA transformation on the \texttt{parallel-ml-bench} benchmark suite, for the MPL compiler, at a variety of core counts.',
 }

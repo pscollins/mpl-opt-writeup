@@ -1,4 +1,4 @@
-The action of the \texttt{PreFlatten} transformation is to ``push
+The action of the \texttt{CallFlatten} transformation is to ``push
 down'' \texttt{tuple} and \texttt{datatype} constructor calls across function
 call boundaries, creating new opportunities for subsequent optimization passes
 to eliminate the corresponding allocations entirely. It is intended to be a more
@@ -10,18 +10,16 @@ definitions.
 %% where not all callers of the function are immediately preceeded by an
 %% allocation, the pass duplicates the called function as necessary 
 
-%% %% The \texttt{PreFlatten} transformation aims to extend the \texttt{Flatten} 
+%% %% The \texttt{CallFlatten} transformation aims to extend the \texttt{Flatten} 
 
 %% %% The core \
 
-%% The core \texttt{PreFlatten} transformation is to duplicate function bodies so
+%% The core \texttt{CallFlatten} transformation is to duplicate function bodies so
 %% that callers can avoid unnecessary pack/unpack sequences, eliding
 %% either \texttt{tuple} constructors or \texttt{ConApp} calls. It is intended to
 %% be a generalization of the existing \texttt{Flatten} pass in order to handle the
 %% case where the lattice-based analysis chooses not to flatten based on a mixture
 %% of flattenable and un-flattenable callers.
-
-\hl{TODO: LET'S RENAME IT TO CallFlatten?}
 
 \section{Motivation}
 The basic intuition is: whenever a \texttt{tuple} allocation feeds directly into
@@ -46,7 +44,7 @@ into memory.
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Before \texttt{PreFlatten}}
+    \caption{Before \texttt{CallFlatten}}
     \label{fig:pre_flatten_before}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -70,7 +68,7 @@ def g(t: a * b) -> ...:
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{After \texttt{PreFlatten}}
+    \caption{After \texttt{CallFlatten}}
     \label{fig:pre_flatten_after}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -93,7 +91,7 @@ def g_flat(x0_flat: a, x1_flat: b) -> ...:
   # ...other blocks...
 \end{minted}
   \end{subfigure}
-  \caption{Action of \texttt{PreFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{tuple} case).}
+  \caption{Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{tuple} case).}
   \label{fig:pre_flatten_example}
 \end{figure}
 
@@ -114,7 +112,7 @@ function, each specialized to a particular flattening decision at some caller
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Before \texttt{PreFlatten}}
+    \caption{Before \texttt{CallFlatten}}
     \label{fig:pre_flatten_dup_before}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -137,7 +135,7 @@ def g(t: a * b) -> ...:
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{After \texttt{PreFlatten}}
+    \caption{After \texttt{CallFlatten}}
     \label{fig:pre_flatten_dup_after}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -163,7 +161,7 @@ def g(t: a * b) -> ...:
   # ...as above...
 \end{minted}
   \end{subfigure}
-  \caption{\texttt{PreFlatten} duplicates \texttt{g} to satisfy mixed callers.}
+  \caption{\texttt{CallFlatten} duplicates \texttt{g} to satisfy mixed callers.}
   \label{fig:pre_flatten_example_dup}
 \end{figure}
 
@@ -181,7 +179,7 @@ def g(t: a * b) -> ...:
 %% this transformation is equivalent to the existing \texttt{Flatten} pass.
 %% However, since we want to phrase this optimization as a simple, purely-local
 %% transformation, we need a solution for the case when not all callers of
-%% \texttt{g} are \texttt{PreFlatten}-able: we resolve this problem by emitting a
+%% \texttt{g} are \texttt{CallFlatten}-able: we resolve this problem by emitting a
 %% fresh definition \texttt{g\_flat} and leaving the existing \texttt{g} in place
 %% for callers that require it, i.e. for something like:
 %% \begin{minted}{python}
@@ -242,7 +240,7 @@ the \texttt{Polyvariance} pass described in \cref{sec:background_polyvar}.
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Before \texttt{PreFlatten}}
+    \caption{Before \texttt{CallFlatten}}
     \label{fig:pre_flatten_con_before}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -267,7 +265,7 @@ def g(e: Env) -> ...:
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{After \texttt{PreFlatten}}
+    \caption{After \texttt{CallFlatten}}
     \label{fig:pre_flatten_con_after}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -289,7 +287,7 @@ def g_flat_env1(t: a * b) -> ...:
   # ...other blocks...
 \end{minted}
   \end{subfigure}
-  \caption{Action of \texttt{PreFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{ConApp} case).}
+  \caption{Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{ConApp} case).}
   \label{fig:pre_flatten_example_con}
 \end{figure}
 
@@ -309,7 +307,7 @@ the way down to the \texttt{case} statement that consumes it, \texttt{KnownCase}
 replaces the \texttt{case} statement with a static \texttt{jump}
 (\cref{fig:simplify_known_case}).
 
-\item \texttt{Flatten}: if \texttt{PreFlatten} runs before \texttt{Flatten}, then
+\item \texttt{Flatten}: if \texttt{CallFlatten} runs before \texttt{Flatten}, then
 it can create new opportunities for \texttt{Flatten} by creating larger
 subgraphs of the dataflow graph that are free from unflattenable constructs
 (such as \texttt{ConApp} statements -- \cref{fig:simplify_enable_flatten}).
@@ -334,7 +332,7 @@ opportunities to successfully \texttt{Flatten}.
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Before \texttt{Simplify} (After \texttt{PreFlatten})}
+    \caption{Before \texttt{Simplify} (After \texttt{CallFlatten})}
     \label{fig:simplify_proj_elim_before}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -373,7 +371,7 @@ def g_flat(x0_flat: int, x1_flat: int) -> int:
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Before \texttt{KnownCase} (After \texttt{PreFlatten})}
+    \caption{Before \texttt{KnownCase} (After \texttt{CallFlatten})}
     \label{fig:simplify_known_case_before}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -424,7 +422,7 @@ def g_flat_env1(t: a * b) -> ...:
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Before \texttt{Flatten} (After \texttt{PreFlatten})}
+    \caption{Before \texttt{Flatten} (After \texttt{CallFlatten})}
     \label{fig:simplify_enable_flatten_before}
     \vspace{1mm}
 \begin{minted}[fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{black!20}]{python}
@@ -469,7 +467,7 @@ def g_flat_env1(x0: a, x1: b) -> ...:
     # ...uses of x0, x1...
 \end{minted}
   \end{subfigure}
-  \caption{\texttt{datatype}-\texttt{PreFlatten} creates new opportunities for \texttt{Flatten}}
+  \caption{\texttt{datatype}-\texttt{CallFlatten} creates new opportunities for \texttt{Flatten}}
   \label{fig:simplify_enable_flatten}
 \end{figure}
 
@@ -483,8 +481,8 @@ which we will describe in the following section. After applying these
 heuristics, we observe that the code bloat is modest in nearly all benchmarks
 (\cref{fig:appendix_tuple_mlton,fig:appendix:tuple_parallel_bench_mpl_summary,fig:appendix_con_mlton,fig:appendix:con_parallel_bench_mpl_summary}),
 with geomean binary-size increases below $10\%$ across both \texttt{tuple}- and
-\texttt{ConApp}-\texttt{PreFlatten}, aside from a single pathological outlier
-(\texttt{logic} under \texttt{ConApp}-\texttt{PreFlatten}).
+\texttt{ConApp}-\texttt{CallFlatten}, aside from a single pathological outlier
+(\texttt{logic} under \texttt{ConApp}-\texttt{CallFlatten}).
 
 %% \hl{TODO: MORE CONCRETE EXAMPLE?}
 
@@ -545,7 +543,7 @@ def fib_pair(xs: int * int, n: int) -> int * int:
 \end{minted}
   \end{subfigure}
   \caption{A tail-recurisve Fibonacci implementation in SML, alongside its
-  \texttt{SSA} representation (without \texttt{PreFlatten})}
+  \texttt{SSA} representation (without \texttt{CallFlatten})}
   \label{fig:rec_func_sml_ssa}
 \end{figure}
 
@@ -601,7 +599,7 @@ def fib_pair_flat(x1: int, x2: int,
     call tail fib_pair(next_xs, next_n)
 \end{minted}
   \end{subfigure}
-  \caption{A naive, non-iterative implementation of \texttt{PreFlatten}
+  \caption{A naive, non-iterative implementation of \texttt{CallFlatten}
   misses flattening the recursive call.}
   \label{fig:bad_flat_rec_func_ssa}
 \end{figure}
@@ -657,7 +655,7 @@ def fib_pair_flat(x1: int, x2: int,
     call tail fib_pair_flat(x2, s, next_n)
 \end{minted}
   \end{subfigure}
-  \caption{A correct, iterative implementation of \texttt{PreFlatten}
+  \caption{A correct, iterative implementation of \texttt{CallFlatten}
   successfully flattens the recursive call.}
   \label{fig:good_flat_rec_func_ssa}
 \end{figure}
@@ -811,7 +809,7 @@ argument that is no-more-expensive to pass than the original \texttt{datatype}
 object.
 
 %% because \texttt{ConApp}
-%% \texttt{PreFlatten} runs before \texttt{Flatten},
+%% \texttt{CallFlatten} runs before \texttt{Flatten},
 
 
 %% each constructor carries at
@@ -1005,7 +1003,7 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
     \]
   \end{subfigure}
 
-  \caption{The action $\flatsem{\cdot}$ of the \texttt{PreFlatten} transformation
+  \caption{The action $\flatsem{\cdot}$ of the \texttt{CallFlatten} transformation
     on the \texttt{SSA} IR.}
   \label{fig:tuple_flattening_impl}
 \end{figure}
@@ -1014,19 +1012,19 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
 
 \section{Comparison with \texttt{Flatten}}
 \label{sec:preflatten_comparison_flatten}
-In this section, we contrast the action of \texttt{PreFlatten}
+In this section, we contrast the action of \texttt{CallFlatten}
 and \texttt{Flatten}, in order to highlight the cases where their flattening
 decisions differ. Recall from \cref{sec:basic_flatten} that \texttt{Flatten} is
 a global, lattice-based analysis: by contrast,
-\texttt{PreFlatten} simply reasons about callsites
+\texttt{CallFlatten} simply reasons about callsites
 that might benefit from flattening, matching on the purely-local pattern of
 ``\texttt{tuple} constructor call\texttt{;} function call,'' then duplicating
 the callee with the appropriate signature to ensure that all such sequences are
-flattened. Duplicating callees allows \texttt{PreFlatten} to handle cases that
+flattened. Duplicating callees allows \texttt{CallFlatten} to handle cases that
 are ``mixed'' in the sense of
 (\cref{fig:true_flat_mixed_callers_before}, \cref{fig:true_flat_mixed_callers_after})
 -- i.e. functions with a mixture of flattenable and unflattenable callers.
-\texttt{PreFlatten} also supports the cases that are ``mixed'' in the sense of
+\texttt{CallFlatten} also supports the cases that are ``mixed'' in the sense of
 (\cref{fig:true_flat_mixed_before}, \cref{fig:true_flat_mixed_after}), in the
 same way as \texttt{Flatten}, leaving behind the original, unflattened names.
 See \cref{fig:pre_flatten_mixed_case} for an example.
@@ -1039,7 +1037,7 @@ See \cref{fig:pre_flatten_mixed_case} for an example.
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Undirected return edge before \texttt{PreFlatten}}
+    \caption{Undirected return edge before \texttt{CallFlatten}}
     \label{fig:pre_flatten_undirected_before}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 def g(a: int, b: int) -> int * int:
@@ -1059,7 +1057,7 @@ def f(a: int, b: int) -> ...:
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Undirected return edge after \texttt{PreFlatten}}
+    \caption{Undirected return edge after \texttt{CallFlatten}}
     \label{fig:pre_flatten_undirected_after}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 def g(a: int, b: int) -> int * int:
@@ -1069,7 +1067,7 @@ def g(a: int, b: int) -> int * int:
 
 def f(a: int, b: int) -> ...:
   block bb0():
-    # Unchanged: PreFlatten only acts on arguments
+    # Unchanged: CallFlatten only acts on arguments
     call bb_cont g(a, b)
 
   block bb_cont(res: int * int):
@@ -1082,7 +1080,7 @@ def f(a: int, b: int) -> ...:
   \vspace{1mm}
 
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Mixed users before \texttt{PreFlatten}}
+    \caption{Mixed users before \texttt{CallFlatten}}
     \label{fig:pre_flatten_mixed_users_before}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 def f(a: int, b: int) -> ...:
@@ -1098,7 +1096,7 @@ def g(p: int * int) -> ...:
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Mixed users after \texttt{PreFlatten}}
+    \caption{Mixed users after \texttt{CallFlatten}}
     \label{fig:pre_flatten_mixed_users_after}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 def f(a: int, b: int) -> ...:
@@ -1122,7 +1120,7 @@ def g_flat(p_0: int, p_1: int) -> ...:
   \vspace{1mm}
 
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Mixed callers before \texttt{PreFlatten}}
+    \caption{Mixed callers before \texttt{CallFlatten}}
     \label{fig:pre_flatten_mixed_callers_before}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 def f(a: int, b: int) -> ...:
@@ -1144,7 +1142,7 @@ def g(p: int * int) -> ...:
 \end{minted}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}
-    \caption{Mixed callers after \texttt{PreFlatten}}
+    \caption{Mixed callers after \texttt{CallFlatten}}
     \label{fig:pre_flatten_mixed_callers_after}
 \begin{minted}[fontsize=\scriptsize,baselinestretch=0.88,frame=single,framesep=1.5mm,rulecolor=\color{black!20}]{python}
 def f(a: int, b: int) -> ...:
@@ -1171,7 +1169,7 @@ def g(p: int * int) -> ...:
     ...
 \end{minted}
   \end{subfigure}
-  \caption{\texttt{PreFlatten} applied to \cref{fig:true_flat_mixed_case} examples.
+  \caption{\texttt{CallFlatten} applied to \cref{fig:true_flat_mixed_case} examples.
 Top
 (\subref{fig:pre_flatten_undirected_before}, \subref{fig:pre_flatten_undirected_after}):
 no impact on \texttt{return} edges.
@@ -1192,7 +1190,7 @@ dataflow graph that is both tuple-valued and flattenable at each edge,
 traversing inside function/block bodies. The transformation then rewrites the
 type of each edge, leaving the structure of the dataflow graph unchanged.
 
-\item For \texttt{PreFlatten}, we look at only single edges (rather than full paths),
+\item For \texttt{CallFlatten}, we look at only single edges (rather than full paths),
 and the action of the pass is to duplicate nodes in the dataflow graph, introducing
 new, flat edges.
 
@@ -1310,7 +1308,7 @@ See \cref{fig:flatten_dataflow_comparison} for an illustration.
     \end{tikzpicture}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.32\textwidth}
-    \caption{After \texttt{PreFlatten}}
+    \caption{After \texttt{CallFlatten}}
     \label{fig:df_path_preflatten}
     \centering
     \begin{tikzpicture}[ baseline=(current bounding box.north) ]
@@ -1424,7 +1422,7 @@ See \cref{fig:flatten_dataflow_comparison} for an illustration.
     \end{tikzpicture}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.32\textwidth}
-    \caption{After \texttt{PreFlatten}}
+    \caption{After \texttt{CallFlatten}}
     \label{fig:df_mixed_preflatten}
     \centering
     \begin{tikzpicture}[ baseline=(current bounding box.north) ]
@@ -1543,7 +1541,7 @@ See \cref{fig:flatten_dataflow_comparison} for an illustration.
     \end{tikzpicture}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.32\textwidth}
-    \caption{After \texttt{PreFlatten}}
+    \caption{After \texttt{CallFlatten}}
     \label{fig:df_branch_preflatten}
     \centering
     \begin{tikzpicture}[ baseline=(current bounding box.north) ]
@@ -1589,7 +1587,7 @@ See \cref{fig:flatten_dataflow_comparison} for an illustration.
       node[right=2pt, font=\scriptsize\sffamily, text=black!80] {Flattened edge};
   \end{tikzpicture}
 
-  \caption{Action of \texttt{Flatten} and \texttt{PreFlatten} on the data-flow graph.}
+  \caption{Action of \texttt{Flatten} and \texttt{CallFlatten} on the data-flow graph.}
   \label{fig:flatten_dataflow_comparison}
 \end{figure}
 \FloatBarrier

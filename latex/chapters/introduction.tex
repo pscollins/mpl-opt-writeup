@@ -17,13 +17,13 @@ also used in MLton's parallel-friendly fork, MaPLe (MPL), introduced
 by \citet{mpl-orig}.
 
 In this document, we will explore two novel ``flattening'' strategies: the
-first, \texttt{PreFlatten} (building on top of the existing \texttt{Flatten}
+first, \texttt{CallFlatten} (building on top of the existing \texttt{Flatten}
 pass from \citet{flat-paper}), specializes functions in order to enable
 more-aggressive elimination of heap allocations at callsites. The second,
 \texttt{ShallowFlatten} (building on top of the existing \texttt{DeepFlatten}
 pass) transforms layouts of containers in order to eliminate pointers.
 
-Our \texttt{PreFlatten} pass implements two distinct concrete optimizations,
+Our \texttt{CallFlatten} pass implements two distinct concrete optimizations,
 which we benchmark and analyze separately. The high-level goal of the pass is to
 pull ``pack'' operations (i.e. object constructor calls, corresponding to
 potential heap allocations) across function call boundaries, enabling subsequent
@@ -59,11 +59,11 @@ These specialized definitions interact with MLton's downstream \texttt{Chunkify}
 pass (which partitions the generated C code across multiple C functions in order
 to control compile times), perturbing chunk boundaries by virtue of increased
 binary size. We find that in practice, this effect is large enough to nullify
-any potential wins from \texttt{PreFlatten}: most benchmark configurations show
+any potential wins from \texttt{CallFlatten}: most benchmark configurations show
 a loss (on the order of a 1\% geomean latency increase across all impacted
 benchmarks, generally driven by a handful of large outlier regressions). After
 controlling for the effect of the \texttt{Chunkify} heuristic (by forcing all
-generated code into a single chunk), the \texttt{PreFlatten} optimizations are
+generated code into a single chunk), the \texttt{CallFlatten} optimizations are
 neutral-to-positive, demonstrating a geomean latency reduction on the order of
 1-2\% across most impacted benchmarks. This suggests that the \texttt{Chunkify}
 heuristic may be over-tuned to the existing benchmark suite.
@@ -108,7 +108,7 @@ performance swings as large as 50\%. \hl{TODO: say more? move this to earlier?}
 \section{Contributions}
 
 \begin{itemize}
-\item The design and implementation of the \texttt{PreFlatten} pass for MLton and MPL,
+\item The design and implementation of the \texttt{CallFlatten} pass for MLton and MPL,
 which aims to eliminate indirections around function call boundaries.
 
 \item The design and implementation of the \texttt{ShallowFlatten} pass for MLton

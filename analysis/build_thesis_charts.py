@@ -2160,8 +2160,8 @@ def process_thesis_config(config: dict, thesis_out_dir: str = None, use_new_anal
                     if target_suite == "mlton_bench"
                     else f"{mode_key}_controls_pbench_mlton_run_vert"
                 )
-                mode_label = "`ConApp`-`PreFlatten`" if mode_key == "con" else "tuple-vs-tuple"
-                mode_label_cap = "`ConApp`-`PreFlatten`" if mode_key == "con" else "Tuple-vs-tuple"
+                mode_label = "`ConApp`-`CallFlatten`" if mode_key == "con" else "tuple-vs-tuple"
+                mode_label_cap = "`ConApp`-`CallFlatten`" if mode_key == "con" else "Tuple-vs-tuple"
                 compact_specs = []
                 for idx_s, s_item in enumerate(slist):
                     if not isinstance(s_item, dict):

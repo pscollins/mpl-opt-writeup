@@ -1,12 +1,12 @@
 In this work, we have explored new tradeoffs in the space of memory layouts for
-Standard ML objects: in \texttt{PreFlatten}, we proposed two new strategies to
+Standard ML objects: in \texttt{CallFlatten}, we proposed two new strategies to
 eliminate heap allocations at function call sites (via the \texttt{tuple}- and
 \texttt{ConApp}-flattening transformations); in \texttt{ShallowFlatten}, we
 enabled two familiar techniques for optimizing container accesses (AoS and SoA
 layouts) by inserting new coercion steps while fully leveraging pre-existing
 compiler optimization passes (like \texttt{Flatten}).
 
-For \texttt{PreFlatten}, we find that downstream interactions
+For \texttt{CallFlatten}, we find that downstream interactions
 with \texttt{Chunkify} drive much larger performance changes than the pass
 itself, and we demonstrate minor improvements after controlling for this effect;
 for \texttt{ShallowFlatten}, we deliver large performance wins at low core
@@ -38,6 +38,5 @@ but that full-system performance effects can make it difficult to realize those
 wins in all cases.
 
 %% in \cref{TODO: which section?}, remo
-\hl{TODO: let's rename PreFlatten to CallFlatten and insert an explanation somewhere}
 
 

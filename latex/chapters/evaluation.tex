@@ -109,7 +109,7 @@ Because we filter out bit-identical binaries, each section below reports only
 the subset of benchmarks modified by the pass under test (for example,
 \texttt{ShallowFlatten} modifies only \texttt{flat-array} ($1/45$) in the MLton
 suite versus $11/34$ benchmarks in \texttt{parallel-ml-bench}, while
-\texttt{ConApp}-\texttt{PreFlatten} modifies all $34/34$ benchmarks in
+\texttt{ConApp}-\texttt{CallFlatten} modifies all $34/34$ benchmarks in
 \texttt{parallel-ml-bench}).
 
 All of the benchmarks described below were run on a Chameleon Cloud
@@ -141,19 +141,19 @@ configurations. Here, we provide data for:
 
 The number of benchmarks impacted by each pass (i.e., producing a differing
 compiled binary) is summarized in \cref{tab:impacted_summary}. Run-time results
-for \texttt{PreFlatten} across all measured configurations are provided in
+for \texttt{CallFlatten} across all measured configurations are provided in
 \cref{tab:pre_flatten_summary}; results for \texttt{ShallowFlatten} are
 provided in \cref{tab:shallow_flatten_summary}.
 
 We can summarize the results at a high level as follows:
 \begin{itemize}
-\item \texttt{PreFlatten} drives large benchmark changes that disappear under
+\item \texttt{CallFlatten} drives large benchmark changes that disappear under
   \texttt{chunkify\_one}, suggesting a bad interaction between the
-  \texttt{Chunkify} heuristic and \texttt{PreFlatten}'s function duplication.
+  \texttt{Chunkify} heuristic and \texttt{CallFlatten}'s function duplication.
 
 \item After controlling for the effect of \texttt{Chunkify},
-  \texttt{tuple}-\texttt{PreFlatten} is basically neutral in geomean impact;
-  \texttt{con}-\texttt{PreFlatten} is a small win (on the order of 1\%).
+  \texttt{tuple}-\texttt{CallFlatten} is basically neutral in geomean impact;
+  \texttt{con}-\texttt{CallFlatten} is a small win (on the order of 1\%).
 
 \item In the default configuration, \texttt{ShallowFlatten} is close to a pure
   win at low core counts, but high core counts show losses accompanied by
@@ -173,7 +173,7 @@ We can summarize the results at a high level as follows:
   \label{tab:impacted_summary}
   \begin{tabular}{@{}lcccc@{}}
     \toprule
-    & \multicolumn{2}{c}{\textbf{\texttt{PreFlatten}}} & \multicolumn{2}{c}{\textbf{\texttt{ShallowFlatten}}} \\
+    & \multicolumn{2}{c}{\textbf{\texttt{CallFlatten}}} & \multicolumn{2}{c}{\textbf{\texttt{ShallowFlatten}}} \\
     \cmidrule(lr){2-3} \cmidrule(lr){4-5}
     \textbf{Compiler / Suite} & \texttt{tuple} & \texttt{con} & \texttt{aos} & \texttt{soa} \\
     \midrule
@@ -189,7 +189,7 @@ We can summarize the results at a high level as follows:
   \centering
   \small
   \setlength{\tabcolsep}{5pt}
-  \caption[Summary of \texttt{PreFlatten} run-time results]{Summary of \texttt{PreFlatten} run-time results ($(\text{test}/\text{base} - 1) \times 100\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\}$ cores. Brackets on Best and Worst show 95\% bootstrap confidence intervals (10,000 resamples); the \texttt{mlton} suite reports single aggregate timings without per-trial CIs.}
+  \caption[Summary of \texttt{CallFlatten} run-time results]{Summary of \texttt{CallFlatten} run-time results ($(\text{test}/\text{base} - 1) \times 100\%$; negative is faster). For MPL, Geomean shows the range from best to worst core count across $\{1, 2, 4, 8, 16, 32, 64, 80, 128, 160\}$ cores. Brackets on Best and Worst show 95\% bootstrap confidence intervals (10,000 resamples); the \texttt{mlton} suite reports single aggregate timings without per-trial CIs.}
   \label{tab:pre_flatten_summary}
   \begin{tabular}{@{}lllll@{}}
     \toprule
@@ -265,19 +265,19 @@ We can summarize the results at a high level as follows:
 %% \hl{TODO: should we get mlton sync gc? can we?}
 
 \FloatBarrier
-\section{\texttt{tuple}-\texttt{PreFlatten}}
+\section{\texttt{tuple}-\texttt{CallFlatten}}
 For the evaluation below, we use the following configuration:
 \begin{itemize}
 
-\item \texttt{PreFlatten} runs in the \texttt{tuple} configuration
+\item \texttt{CallFlatten} runs in the \texttt{tuple} configuration
 
-\item \texttt{PreFlatten} runs after \texttt{Flatten} (in order to avoid
+\item \texttt{CallFlatten} runs after \texttt{Flatten} (in order to avoid
   introducing duplication in the case where the \texttt{Flatten} global analysis
   can already fix all callers)
 
-\item \texttt{PreFlatten} only transforms tail calls
+\item \texttt{CallFlatten} only transforms tail calls
 
-\item \texttt{PreFlatten} runs 10 ``recursive steps'' (the iteration limit in
+\item \texttt{CallFlatten} runs 10 ``recursive steps'' (the iteration limit in
   \cref{fig:preflatten_recurse}).
 
 \end{itemize}
@@ -286,7 +286,7 @@ For the evaluation below, we use the following configuration:
 \subsection{Overview}
 
 See \cref{fig:tuple_default_overview} for a summary of the results of the
-\texttt{tuple}-\texttt{PreFlatten} transformation, with detailed results
+\texttt{tuple}-\texttt{CallFlatten} transformation, with detailed results
 available in \cref{sec:detailed_tuple_flatten} (\cref{fig:appendix_tuple_mlton}
 for MLton-compiler results on the MLton benchmark suite,
 \cref{fig:appendix_tuple_parallel_bench} for MLton-compiler results on the
@@ -320,7 +320,7 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; detailed results in \cref{fig:appendix:tuple_parallel_bench_mpl,fig:appendix:tuple_parallel_bench_mpl_summary})}
     \label{fig:tuple_default_overview_mpl}
   \end{subfigure}
-  \caption[Default \texttt{tuple}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{tuple}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[Default \texttt{tuple}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{tuple}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
   \label{fig:tuple_default_overview}
 \end{figure}
 
@@ -372,7 +372,7 @@ pool via compare-and-swap primitives.
 
 
 \paragraph{Observed IR changes: \texttt{delaunay}}\label{para:delaunay_change}
-For \texttt{delaunay}, \texttt{PreFlatten} flattens calls in three functions:
+For \texttt{delaunay}, \texttt{CallFlatten} flattens calls in three functions:
 \begin{enumerate}
 \item \texttt{flushArr}: an implementation detail of the \texttt{print}
   function (not responsible for significant benchmark time)
@@ -402,7 +402,7 @@ fun parfor grain (lo, hi) f =
 \end{minted}
   \end{minipage}
   \caption[Simplified SML implementation of MPL's \texttt{parfor} in \texttt{delaunay}]{Simplified Standard ML implementation of MPL's \texttt{parfor}
-    construct in \texttt{delaunay}. \texttt{PreFlatten} eliminates a pack
+    construct in \texttt{delaunay}. \texttt{CallFlatten} eliminates a pack
     sequence for the right-hand \texttt{(mid, hi)} recursive call.}
   \label{fig:compare_delaunay_parfor}
 \end{figure}
@@ -426,7 +426,7 @@ transformation.
 
 \paragraph{Observed IR changes: \texttt{bfs}}\label{para:bfs_change}
 
-For \texttt{bfs}, \texttt{PreFlatten} flattens calls in three functions:
+For \texttt{bfs}, \texttt{CallFlatten} flattens calls in three functions:
 
 \begin{enumerate}
 \item \texttt{parfor}: the same inline-the-right-hand-branch as in
@@ -459,7 +459,7 @@ due to extra jump table entries.
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Microarchitectural performance counters for \texttt{delaunay} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{delaunay} under \texttt{tuple}-\texttt{PreFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \caption[Microarchitectural performance counters for \texttt{delaunay} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{delaunay} under \texttt{tuple}-\texttt{CallFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
   \label{tab:uarch_delaunay}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -527,7 +527,7 @@ Applying the same topdown-style investigation to \texttt{bfs} as
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Microarchitectural performance counters for \texttt{bfs} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{bfs} under \texttt{tuple}-\texttt{PreFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
+  \caption[Microarchitectural performance counters for \texttt{bfs} (1 vs.\ 160 cores)]{Microarchitectural performance counter comparison for \texttt{bfs} under \texttt{tuple}-\texttt{CallFlatten} at 1 and 160 cores. $\Delta$ reports relative percentage change for execution overview metrics and absolute percentage-point (pp) change for miss rates and Topdown L1 metrics.}
   \label{tab:uarch_bfs}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -564,7 +564,7 @@ here is sufficient to outweigh a 2\% increase to total instructions.
 \paragraph{Downstream interactions: \texttt{delaunay}, \texttt{bfs}}
 In the absence of a clear explanation motivated by \texttt{perf} data, we
 continue the investigation by attempting to control for
-\texttt{PreFlatten}'s impact on downstream passes.
+\texttt{CallFlatten}'s impact on downstream passes.
 
 %% Another strategy we can use to understand how the pass impacted performance
 %% (trying to compensate for the lack of source-level profiling with MPL that we
@@ -573,7 +573,7 @@ continue the investigation by attempting to control for
 %% other downstream effects.
 
 Digging more deeply into the action of the pass, we can identify three distinct
-impacts of \texttt{PreFlatten} on the program:
+impacts of \texttt{CallFlatten} on the program:
 \begin{enumerate}
 \item The actual observed function duplication/\texttt{tuple}-flattening
   (described in ``\nameref{para:delaunay_change}'' and
@@ -655,17 +655,17 @@ Expanding to the rest of the dataset in \cref{fig:tuple_exp_geomeans} broadly
 confirms this observation: the default configuration and \texttt{baseline\_fixup}
 track closely in most measurements, with \texttt{-chunkify one} showing small
 wins across most core counts. This suggests that for MPL on
-\texttt{parallel-ml-bench}, \texttt{tuple}-\texttt{PreFlatten} has a small
+\texttt{parallel-ml-bench}, \texttt{tuple}-\texttt{CallFlatten} has a small
 positive effect after eliminating overhead from inter-chunk control flow.
 
 \subsection{Results under \texttt{-chunkify one}}
 Based on the investigation above -- i.e. that both the loss in \texttt{delaunay}
 and the win in \texttt{bfs} are spurious artifacts of changes to chunkification
-rather than \texttt{PreFlatten}'s attempted optimization -- we argue that the
+rather than \texttt{CallFlatten}'s attempted optimization -- we argue that the
 default-condition measurements of \cref{fig:tuple_default_overview} primarily
 capture the degree to which the \texttt{Chunkify} heuristic has been tuned to match
 MLton and MPL's benchmark workloads, rather than the efficacy of
-\texttt{tuple}-\texttt{PreFlatten}. \cref{fig:tuple_chunkify_one_overview}
+\texttt{tuple}-\texttt{CallFlatten}. \cref{fig:tuple_chunkify_one_overview}
 presents the full set of workloads measured under \texttt{-chunkify one}, with
 detailed data available in \cref{sec:detailed_tuple_chunkify_one}
 (\cref{fig:appendix_tuple_chunkify_one_mlton} contains MLton measurements on the
@@ -723,25 +723,25 @@ across a wider selection of benchmark workloads.
     \caption{MPL / \texttt{parallel-ml-bench} (21/34 impacted; detailed results in \cref{fig:appendix:tuple_chunkify_one_parallel_bench_mpl,fig:appendix:tuple_chunkify_one_parallel_bench_mpl_summary})}
     \label{fig:tuple_chunkify_one_overview_mpl}
   \end{subfigure}
-  \caption[\texttt{tuple}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{tuple}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[\texttt{tuple}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{tuple}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
   \label{fig:tuple_chunkify_one_overview}
 \end{figure}
 
 \FloatBarrier
-\section{\texttt{ConApp}-\texttt{PreFlatten}}
+\section{\texttt{ConApp}-\texttt{CallFlatten}}
 
 For the evaluation below, we use the following configuration:
 
 \begin{itemize}
-\item \texttt{PreFlatten} runs in the \texttt{ConApp} configuration
+\item \texttt{CallFlatten} runs in the \texttt{ConApp} configuration
 
-\item \texttt{PreFlatten} runs before \texttt{Flatten} (so that \texttt{Flatten}
+\item \texttt{CallFlatten} runs before \texttt{Flatten} (so that \texttt{Flatten}
   has the chance to optimize away the tuples that remain after eliding the
   variant-case tags)
 
-\item \texttt{PreFlatten} transforms both tail calls and non-tail calls
+\item \texttt{CallFlatten} transforms both tail calls and non-tail calls
 
-\item \texttt{PreFlatten} runs 10 ``recursive steps'' (the iteration limit in
+\item \texttt{CallFlatten} runs 10 ``recursive steps'' (the iteration limit in
   \cref{fig:preflatten_recurse}).
 
 \end{itemize}
@@ -749,7 +749,7 @@ For the evaluation below, we use the following configuration:
 \subsection{Overview}
 
 See \cref{fig:con_default_overview} for a summary of the results of the
-\texttt{ConApp}-\texttt{PreFlatten} transformation, with detailed results
+\texttt{ConApp}-\texttt{CallFlatten} transformation, with detailed results
 available in \cref{sec:detailed_con_flatten} (\cref{fig:appendix_con_mlton}
 for MLton-compiler results on the MLton benchmark suite,
 \cref{fig:appendix_con_parallel_bench} for MLton-compiler results on the
@@ -783,16 +783,16 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix:con_parallel_bench_mpl,fig:appendix:con_parallel_bench_mpl_summary})}
     \label{fig:con_default_overview_mpl}
   \end{subfigure}
-  \caption[Default \texttt{ConApp}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{ConApp}-\texttt{PreFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[Default \texttt{ConApp}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations]{Default \texttt{ConApp}-\texttt{CallFlatten} run-time results across all three compiler/suite configurations ($< 0\%$ is faster).}
   \label{fig:con_default_overview}
 \end{figure}
 
-Summarizing, \texttt{ConApp}-\texttt{PreFlatten} shows mixed data in the
-opposite direction from \texttt{tuple}-\texttt{PreFlatten} -- here, we have
+Summarizing, \texttt{ConApp}-\texttt{CallFlatten} shows mixed data in the
+opposite direction from \texttt{tuple}-\texttt{CallFlatten} -- here, we have
 geomean wins for MLton in both benchmark suites (driven in each case by a large
 win on the fastest 2--3 cases), and a consistent loss for MPL across all core
 counts (driven primarily by a large loss on \texttt{suffix-array}). Unlike
-\texttt{tuple}-\texttt{PreFlatten}, this transformation also has a significant
+\texttt{tuple}-\texttt{CallFlatten}, this transformation also has a significant
 impact on binary size/compile times in one case: on MLton, a massive 565\%
 increase in binary size leads to a 193\% increase in compile time for the
 \texttt{logic} benchmark, driving an overall geomean regression of 9.2\% in
@@ -801,7 +801,7 @@ increases of up to 37\% with a geomean increase of 8.5\% across impacted
 benchmarks.
 
 \subsection{Deep Dives}
-As for \texttt{tuple}-\texttt{PreFlatten}, we select three measurements out of
+As for \texttt{tuple}-\texttt{CallFlatten}, we select three measurements out of
 this data for further investigation:
 
 \begin{itemize}
@@ -841,7 +841,7 @@ fun loop (i: int): int =
 \end{figure}
 
 Examining the \texttt{SSA} program before and after
-\texttt{ConApp}-\texttt{PreFlatten} reveals two changes:
+\texttt{ConApp}-\texttt{CallFlatten} reveals two changes:
 
 \begin{itemize}
 \item During benchmark initialization (outside of the benchmarked region): an
@@ -856,7 +856,7 @@ that we observed?
 Like above, we can run in \texttt{-chunkify one} in order to control for the
 effect of chunkification, which is impacted by the introduction of any new
 functions: \cref{fig:mlton_compare_chunkify_one} shows the impact of
-\texttt{ConApp}-\texttt{PreFlatten} with and without \texttt{-chunkify one}. The
+\texttt{ConApp}-\texttt{CallFlatten} with and without \texttt{-chunkify one}. The
 large, implausible (on the basis of the observed IR transformation) wins for
 \texttt{wc-input1} disappear, flipping the overall geomean result from a small
 win ($-1\%$) to a small loss ($+0.4\%$). This indicates that, for MLton on the MLton
@@ -873,12 +873,12 @@ chunkification.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_controls_mlton_run_vert.pdf}
-  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{PreFlatten} (MLton / \texttt{mlton} suite)]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{PreFlatten} on the MLton benchmark suite under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{CallFlatten} (MLton / \texttt{mlton} suite)]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{CallFlatten} on the MLton benchmark suite under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
   \label{fig:mlton_compare_chunkify_one}
 \end{figure}
 
 For completeness, we also include side-by-side measurements for MLton in the
-\texttt{ConApp}-\texttt{PreFlatten} configuration on the
+\texttt{ConApp}-\texttt{CallFlatten} configuration on the
 \texttt{parallel-ml-bench} suite in
 \cref{fig:con_parallel_bench_mlton_chunkify}. As we can see, the largest wins in
 \texttt{linearrec} and \texttt{quickhull} persist: this suggests an
@@ -894,7 +894,7 @@ for this configuration, unlike the \texttt{tuple} case.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_controls_pbench_mlton_run_vert.pdf}
-  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{PreFlatten} (MLton / \texttt{parallel-ml-bench})]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{PreFlatten} on \texttt{parallel-ml-bench} under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Default vs.\ \texttt{-chunkify one} for \texttt{ConApp}-\texttt{CallFlatten} (MLton / \texttt{parallel-ml-bench})]{Comparison of relative run-time changes for \texttt{ConApp}-\texttt{CallFlatten} on \texttt{parallel-ml-bench} under MLton, comparing the default configuration against \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
   \label{fig:con_parallel_bench_mlton_chunkify}
 \end{figure}
 
@@ -913,34 +913,34 @@ we control for chunkification. By contrast, the large high-core swings on
 before flipping to $-21\%$ at 160 cores. Because every 95\% confidence interval
 still straddles $0\%$ and the point estimates alternate sign across high core
 counts, these swings point to severe runtime variance rather than a consistent
-effect of \texttt{ConApp}-\texttt{PreFlatten} or \texttt{Chunkify}; we
+effect of \texttt{ConApp}-\texttt{CallFlatten} or \texttt{Chunkify}; we
 investigate and control for this high-core variance on \texttt{linearrec} in the
 following section.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_chunkify_one_outliers.pdf}
-  \caption[Relative run-time changes for \texttt{suffix-array} and \texttt{linearrec} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{suffix-array} and \texttt{linearrec} (MPL) under the default \texttt{ConApp}-\texttt{PreFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Relative run-time changes for \texttt{suffix-array} and \texttt{linearrec} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{suffix-array} and \texttt{linearrec} (MPL) under the default \texttt{ConApp}-\texttt{CallFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
   \label{fig:con_chunkify_one_outliers}
 \end{figure}
 
 \cref{fig:con_chunkify_one_compare_geomean} compares the geomean impact for
-\texttt{ConApp}-\texttt{PreFlatten} across the full benchmark suite for MPL:
+\texttt{ConApp}-\texttt{CallFlatten} across the full benchmark suite for MPL:
 regressions at most core counts disappear, suggesting again that the primary
 measured effect in the default configuration for this benchmark suite is the
-quality of the chunkify heuristic, rather than \texttt{PreFlatten} itself.
+quality of the chunkify heuristic, rather than \texttt{CallFlatten} itself.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/con_exp_geomean.pdf}
-  \caption[Geometric mean run-time changes for \texttt{ConApp}-\texttt{PreFlatten} across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{ConApp}-\texttt{PreFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
+  \caption[Geometric mean run-time changes for \texttt{ConApp}-\texttt{CallFlatten} across control configurations (MPL / \texttt{parallel-ml-bench})]{Comparison of geometric mean relative run-time changes across core counts on \texttt{parallel-ml-bench} (MPL) for the default \texttt{ConApp}-\texttt{CallFlatten} configuration versus \texttt{-chunkify one} ($< 0\%$ represents an improvement, $> 0\%$ represents a regression).}
   \label{fig:con_chunkify_one_compare_geomean}
 \end{figure}
 
 \subsection{Results under \texttt{-chunkify one}}
 Based on the ``deep dive'' data from above, we once again argue that excluding
 the effect of chunkification by measuring under \texttt{-chunkify one} is a
-more-meaningful evaluation of the impact of \texttt{ConApp}-\texttt{PreFlatten}
+more-meaningful evaluation of the impact of \texttt{ConApp}-\texttt{CallFlatten}
 than the default configuration.
 
 \cref{fig:con_chunkify_one_overview} presents the full set of workloads measured
@@ -978,11 +978,11 @@ respectively).
     \caption{MPL / \texttt{parallel-ml-bench} (34/34 impacted; detailed results in \cref{fig:appendix:con_chunkify_one_parallel_bench_mpl,fig:appendix:con_chunkify_one_parallel_bench_mpl_summary})}
     \label{fig:con_chunkify_one_overview_mpl}
   \end{subfigure}
-  \caption[\texttt{ConApp}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{ConApp}-\texttt{PreFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
+  \caption[\texttt{ConApp}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations]{\texttt{ConApp}-\texttt{CallFlatten} run-time results under \texttt{-chunkify one} across all three compiler/suite configurations ($< 0\%$ is faster).}
   \label{fig:con_chunkify_one_overview}
 \end{figure}
 
-In this data, we see a similar picture to \texttt{tuple}-\texttt{PreFlatten}
+In this data, we see a similar picture to \texttt{tuple}-\texttt{CallFlatten}
 under \texttt{-chunkify one}: MLton exhibits a small loss on the MLton
 benchmarks and a moderate win on \texttt{parallel-ml-bench}, while MPL shows a
 small win at low core counts and extreme noise at high core counts.
@@ -1444,7 +1444,7 @@ related to the MPL runtime and garbage collector -- for example, more worker
 threads spinning during GC pauses.
 
 
-%% As for \texttt{PreFlatten}, we continue the investigation in the following
+%% As for \texttt{CallFlatten}, we continue the investigation in the following
 %% section by attempting to control for confounding effects.
 
 
@@ -2161,7 +2161,7 @@ For the experiments that follow, we pick a small sample of 8 benchmarks from
 across the MLton (\texttt{imp-for}, \texttt{wc-input1}, \texttt{fft},
 \texttt{matrix-multiply}, \texttt{checksum}) and \texttt{parallel-ml-bench}
 (\texttt{dense-matmul}, \texttt{msort}, \texttt{primes}) suites. All experiments
-below were run using MLton with \texttt{ShallowFlatten} and \texttt{PreFlatten}
+below were run using MLton with \texttt{ShallowFlatten} and \texttt{CallFlatten}
 disabled, pinned to physical core 0 via \texttt{taskset}, with performance data
 collected via \texttt{perf stat}. Our MLton compiler is configured as in
 \cref{sec:methodology} except for the choice of \texttt{-O1} rather than
