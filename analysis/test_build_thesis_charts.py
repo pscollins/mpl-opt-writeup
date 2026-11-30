@@ -12,6 +12,7 @@ from build_thesis_charts import (
     plot_parallel_bench_mlton_shared,
     plot_runtime_compare_vert,
     plot_runtime_vert,
+    plot_thesis_compare_bars,
     plot_thesis_mpl_summary,
     plot_thesis_trellis,
     plot_thesis_trial_histograms,
@@ -211,3 +212,50 @@ def test_option1_runtime_vert_and_mpl_dots(tmp_path):
     ]
     plot_runtime_compare_vert(specs, config=cfg, out_filename="tuple_controls_mlton_run_vert", out_dir=str(tmp_path), suite="mlton")
     assert (tmp_path / "tuple_controls_mlton_run_vert.pdf").stat().st_size > 0
+
+
+def test_plot_thesis_compare_bars_sort_by_series_idx(tmp_path, monkeypatch):
+    import matplotlib.pyplot as plt
+
+    captured_labels = []
+    orig_close = plt.close
+
+    def _spy_close(fig=None):
+        if fig is not None and fig.axes:
+            captured_labels.append([t.get_text() for t in fig.axes[0].get_yticklabels()])
+        return orig_close(fig)
+
+    monkeypatch.setattr(plt, "close", _spy_close)
+
+    aos_df = pd.DataFrame({
+        "bench": ["delaunay", "linearrec", "quickhull"],
+        "relative_pct": [-3.0, -64.0, -25.0],
+        "err_minus_pct": [1.0, 2.0, 1.5],
+        "err_plus_pct": [1.0, 2.0, 1.5],
+    })
+    soa_df = pd.DataFrame({
+        "bench": ["delaunay", "linearrec", "quickhull"],
+        "relative_pct": [27.0, -55.0, -34.0],
+        "err_minus_pct": [2.0, 3.0, 2.0],
+        "err_plus_pct": [2.0, 3.0, 2.0],
+    })
+    specs = [
+        {"series_name": "MLton AOS", "series_df": aos_df, "geomean_pct": -11.4},
+        {"series_name": "MLton SOA", "series_df": soa_df, "geomean_pct": -10.3},
+    ]
+
+    plot_thesis_compare_bars(
+        specs,
+        config={},
+        values="test_results_secs",
+        out_filename="compare_sorted",
+        out_dir=str(tmp_path),
+        suite="parallel_bench",
+        sort_by_series_idx=1,
+    )
+    assert (tmp_path / "compare_sorted.pdf").stat().st_size > 0
+    assert captured_labels[-1] == [
+        r"\texttt{linearrec}",
+        r"\texttt{quickhull}",
+        r"\texttt{delaunay}",
+    ]

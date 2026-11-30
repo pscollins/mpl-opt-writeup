@@ -1908,7 +1908,8 @@ the same as for AoS (-11.4 geomean) with the exception of a large, non-noisy
 ??\% regression on \texttt{delaunay}, which we investigate further below. For
 MPL, we see broadly the same results between AoS and SoA: wins at low core
 counts that shrink at high core counts (??\% / ??\% at 1 core / 160 cores) --
-see \cref{fig:soa_vs_aos_mpl_geomean} for a direct comparison. We also note
+see \cref{fig:soa_vs_aos_mpl_geomean} for a direct comparison.
+We also note
 based on \cref{sec:detailed_soa_flatten} that overall overall impact on binary
 size and compile times are minor -- less than 3.3\% in magnitude in all measured
 configuration.
@@ -1933,6 +1934,13 @@ MLton on \texttt{parallel-ml-bench}:
   large loss (??\%) under SoA.
 \end{itemize}
 
+
+See \cref{fig:soa_mlton_aos_vs_soa} for a side-by-side comparison of AoS vs SoA
+performance under MLton on \texttt{parallel-ml-bench}. We choose to focus here
+on MLton rather than MPL simply for completeness, since \cref{sec:TODO WHICH?}
+already includes ``deep dives'' into MPL performance under
+\texttt{ShallowFlatten}.
+
 %% To motivate the chice of MLton over MPL for this analysis, see \cref{fig:soa_mlton_aos_vs
 %%   MAKE A MERGED FIGURE} for a side by side comparison of
 
@@ -1944,10 +1952,6 @@ MLton on \texttt{parallel-ml-bench}:
 \end{figure}
 
 
-See \cref{fig:soa_mlton_aos_vs_soa} for a side-by-side comparison of AoS vs SoA
-performance under MLton on \texttt{parallel-ml-bench}.
-
-
 %% \FloatBarrier
 \subsubsection{\texttt{linearrec} vs.\ \texttt{delaunay} (MLton)}
 Next, we investigate microarchitectural casues for the diverging AoS-vs-SoA
@@ -1955,7 +1959,10 @@ behavior observed for \texttt{linearrec} (matches between AoS and SoA) vs
 \texttt{delaunay} (win for AoS, loss for SoA).
 
 \paragraph{Microarchitectural effects: \texttt{linearrec}}
-\hl{TODO: pull in existing linearrec AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_linearrec (both improve IPC, DRAM traffic, and backend-bound stalls; AoS has lower instruction count / lower IPC, SoA has slightly higher instruction count / higher IPC and lower L1D misses).}
+See \cref{tab:soa_uarch_linearrec} for topdown-style analysis of
+\texttt{linearrec}, showing the relative impact of AoS and SoA side-by-side. For
+both AoS and SoA, the data paints a picture that is reminiscent of
+\cref{sec:TODO WHICH?}, but much more straightforward.
 
 \begin{table}[htbp]
   \centering
@@ -1987,6 +1994,41 @@ behavior observed for \texttt{linearrec} (matches between AoS and SoA) vs
     \bottomrule
   \end{tabular}
 \end{table}
+
+Beginning from the AoS side, we see exactly the results that we expect: array
+flattening eliminates pointer-chase instructions (driving a large reduction in
+total instructions executed -- $-50\%$)) and improving locality (driving a -10.4
+pp decrease in LLC load misses, resulting in a 2 pp decrease in backend-bound
+cycles), and driving an overall increase in IPC (+8.5\%). This is easier to
+interpret than the contradictory decrease in IPC observed in \cref{tab:TODO
+  WHICH SECTION} -- we note that the basline IPC for MLton (1.77) is much lower
+than for MPL (3.20) and conclude that for MLton, we spend a much smaller
+fraction of benchmark cycles inside the language runtime and GC. \hl{TODO:
+  runtime feels ambiguous}
+
+The SoA data presents a similar picture, with a slightly smaller increase to
+total instructions (-45.2\% vs -50.5\%) but larger improvements to IPC (+25.3\%
+vs +8.47\%) despite smaller wins in LLC load misses (-7.4 pp vs -10.4 pp)
+accompanied by a larger win in backend bound cycles (-7.3 pp vs -2.0pp). We
+suggest the following interpretation: on the SoA side, \texttt{Flatten} has
+failed to eliminate the outermost wrapper \texttt{tuple} of the array;
+consequently we see more fast, easy instructions that hit in the cache while
+reading through the wrapper tuple (and therefore a higher IPC) -- despite
+slightly worse locality in the innermost array operations due to reads to
+far-apart parallel arrays pushing data out of the cache hierachy (and hence a
+worse LLC load miss rate).
+
+
+%% %% interpret this as follows: SoA has slighly worse locality in the inner
+%% %% array-accessing loops, with reads from far-apart parallel arrays pushing data
+%% %% out of the cache hierarchy (and hence a worse LLC load miss rate)
+
+
+
+%% %% On both sides, we see evidence of the same effects on \texttt{linearrec} that we
+%% %% observd for MPL in \cref{sec:TODO WHAT SECTION} -- 
+
+%% \hl{TODO: pull in existing linearrec AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_linearrec (both improve IPC, DRAM traffic, and backend-bound stalls; AoS has lower instruction count / lower IPC, SoA has slightly higher instruction count / higher IPC and lower L1D misses).}
 
 \paragraph{Microarchitectural effects: \texttt{delaunay}}
 \hl{TODO: pull in existing delaunay AoS vs. SoA microarchitectural discussion referencing tab:uarch\_soa\_delaunay (sharp IPC drop at fixed instruction count, +9.0 pp backend-bound jump vs. -1.6 pp under AoS, L1D +5.1 pp and dTLB +2.9 pp miss spikes, and separate-array locality explanation).}
