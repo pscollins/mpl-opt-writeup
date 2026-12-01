@@ -41,8 +41,8 @@ middle-end IR rather than MLton's defunctionalized \texttt{SSA} IR.
 
 \citet{compiling-with-types} addresses the problem of tuple flattening
 for SML in the context of separate compilation, where the concrete type of a
-(source-language) polymorphic function may be unknown at compile time. Their
-solution is to unconditionally interpret a tuple argument of member count $n <
+(source-language) polymorphic function may be unknown at compile time. This
+solution unconditionally interprets a tuple argument of member count $n <
 k$ (for some limit $k$ selected for profitability) as a function call with $n$
 values in registers, emitting code that inspects the argument type at runtime in
 order to handle the case where the concrete type is unknown.
@@ -97,7 +97,7 @@ boundaries.
 %% users according to the in-memory format).
 
 \citet{adt4hpc-paper}, likewise, aims to enable efficient access to ADT objects
-in the style of our \texttt{ConApp}-\texttt{CallFlatten}: their approach differs
+in the style of our \texttt{ConApp}-\texttt{CallFlatten}: that approach differs
 from ours by offering the programmer manual, explicit control over the in-memory
 representation of a particular type across the program, whereas we aim only to
 eliminate allocations of \texttt{datatype} objects around callsites, without
@@ -105,7 +105,7 @@ changing their representations elsewhere.
 
 \citet{double-steal-paper} makes another contribution in the same line as our
 \texttt{ConApp}-\texttt{CallFlatten}, aiming to eliminate pointers introduced by
-ADTs in the source language. Their contribution focuses on a novel, lossless
+ADTs in the source language. That contribution focuses on a novel, lossless
 in-memory representation for the ADT object (in the style of
 \citet{adt4hpc-paper}, though automatic rather than programmer-specified),
 whereas we leave allocated \texttt{datatype} objects unchanged, but attempt to
@@ -217,10 +217,11 @@ restricting our AoS-flavor transformation to homogeneous tuple types.
 
 \citet{virgil-paper} explores an even more aggressive tradeoff than the
 flattening optimizations discussed here, choosing to flatten away all tuple data
-structures in their compilation pipeline: for variables and arguments this is
-equivalent to plain \texttt{Flatten}; for arrays they choose between SoA and AoS
-``[d]epending on the compilation target.'' In line with our observations above,
-they remark that extreme flattening can be harmful for large tuples.
+structures in the Virgil compilation pipeline: for variables and arguments this
+is equivalent to plain \texttt{Flatten}; for arrays the compiler chooses between
+SoA and AoS ``[d]epending on the compilation target.'' In line with our
+observations above, the author remarks that extreme flattening can be harmful
+for large tuples.
 
 \citet{automating-adhoc-paper} propose a generic mechanism (in the context of
 the Scala compiler) to allow programmers to annotate regions of code with representation
@@ -244,8 +245,8 @@ to cases where no coercion pack/unpack sequences are required.
 SoA container layouts have a long history in the literature of data-parallel
 computing. In the context of functional, SML-like languages, this layout was
 first introduced by way of the NESL programming language \citep{nesl-paper}
-(which also proposed the \texttt{quickhull} and \texttt{linearrec} benchmarks
-that appear in this work), in which SoA is the canonical layout for
+(which popularized the \texttt{quickhull} and \texttt{linearrec} benchmarks
+used in this work), in which SoA is the canonical layout for
 container-of-tuple types. The Data Parallel Haskell project of
 \citet{data-parallel-haskell}, likewise, commits exclusively to SoA layouts for
 in-memory representations. Our approach differs from theirs by operating in the
@@ -254,11 +255,9 @@ context of a language whose default representation is array-of-pointers.
 In the broader computer architecture context, a major motivation for flat
 AoS/SoA layouts is to enable SIMD parallelism -- for example, the ``AoS/SoA''
 terminology was popularized by \citet{intel-simd-journal} in their tuning guide
-accompanying the introduction of Intel's SSE instruction set extension for the
-Pentium III processor. While this work
-does not leverage SIMD parallelism, we hope that the \texttt{ShallowFlatten}
-transformation can enable future investigation in this area for both MPL and
-MLton.
+for Intel's Pentium III SSE instruction set extension. While this work
+does not leverage SIMD parallelism, we hope that \texttt{ShallowFlatten}
+can enable future investigation in this area for both MPL and MLton.
 
 %% AoS and SoA layouts are 
 

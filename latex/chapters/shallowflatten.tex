@@ -91,7 +91,7 @@ std::vector<Point> array_of_structs;
     \end{tikzpicture}%
     }
   \end{subfigure}
-  \caption{Array-of-Structs (AoS) container definition and memory layout.}
+  \caption[Array-of-Structs (AoS) container definition and memory layout]{Array-of-Structs (AoS) container definition and memory layout.}
   \label{fig:cpp_aos_diagram}
 \end{figure}
 
@@ -146,7 +146,7 @@ PointSoA struct_of_arrays;
         node[midway, below=2pt, font=\tiny\color{textMuted}] {Contiguous SIMD-friendly buffers (eight 4-byte \texttt{int} slots shown)};
     \end{tikzpicture}
   \end{subfigure}
-  \caption{Structure-of-Arrays (SoA) container definition and memory layout.}
+  \caption[Structure-of-Arrays (SoA) container definition and memory layout]{Structure-of-Arrays (SoA) container definition and memory layout.}
   \label{fig:cpp_soa_diagram}
 \end{figure}
 
@@ -218,7 +218,7 @@ std::vector<Point*> array_of_pointers;
       }
     \end{tikzpicture}
   \end{subfigure}
-  \caption[Array-of-Pointers (AoP) container definition and memory layout.]{Array-of-Pointers (AoP) container definition and memory layout. The array contains pointers to individually allocated \texttt{Point} structs on the heap, requiring an indirection per element access.}
+  \caption[Array-of-Pointers (AoP) container definition and memory layout]{Array-of-Pointers (AoP) container definition and memory layout. The array contains pointers to individually allocated \texttt{Point} structs on the heap, requiring an indirection per element access.}
   \label{fig:aop_example}
 \end{figure}
 
@@ -392,7 +392,7 @@ _ = prim Array_update[int](
 \end{minted}
   \end{subfigure}
 
-  \caption[Pack and unpack sequences inserted by \texttt{ShallowFlatten} around container primitives.]{Pack and unpack sequences inserted by \texttt{ShallowFlatten} around
+  \caption[Pack and unpack sequences inserted by \texttt{ShallowFlatten} around container primitives]{Pack and unpack sequences inserted by \texttt{ShallowFlatten} around
   primitive operations on containers of tuples (illustrated for \texttt{int *
   int}). Index arithmetic is written in infix shorthand (rather
   than \texttt{prim} calls) for
@@ -452,7 +452,7 @@ t2: int * (int array * int array) =
 \end{minted}
   \end{subfigure}
 
-  \caption{\texttt{ShallowFlatten} must transform embedded flattenable types for
+  \caption[\texttt{ShallowFlatten} must transform embedded flattenable types for consistency across the program]{\texttt{ShallowFlatten} must transform embedded flattenable types for
            consistency across the program.}
 
   \label{fig:soa_flat_deep_example}
@@ -557,7 +557,7 @@ elem: (a * b) * c = tuple(e_ab, e_c)
     \end{subfigure}
     \end{minipage}
 
-    \caption{Flattening nested container types: multiple iterations are required
+    \caption[Flattening nested container types: multiple iterations are required for convergence]{Flattening nested container types: multiple iterations are required
   for convergence.}
 
   \label{fig:shallow_needs_repeated}
@@ -867,7 +867,7 @@ final result of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
          \end{cases}
   \end{aligned}
   \]
-  \caption[Top-level AST traversal and fixed-point closure for \texttt{ShallowFlatten}.]{Top-level AST traversal, recursive type descent, fixed-point closure $\sembrack{P}_\Phi^*$, and unflattenable statement rules for \texttt{ShallowFlatten} ($\kappa \in \{\mathtt{array}, \mathtt{vector}\}$, with $\sembrack{\vec{\tau}}_\Phi$ applied elementwise).}
+  \caption[Top-level AST traversal and fixed-point closure for \texttt{ShallowFlatten}]{Top-level AST traversal, recursive type descent, fixed-point closure $\sembrack{P}_\Phi^*$, and unflattenable statement rules for \texttt{ShallowFlatten} ($\kappa \in \{\mathtt{array}, \mathtt{vector}\}$, with $\sembrack{\vec{\tau}}_\Phi$ applied elementwise).}
   \label{fig:shallow_flat_toplevel}
 \end{figure}
 
@@ -892,7 +892,7 @@ See \cref{fig:shallow_flat_types} for a formalization.
       &= \tau\;\kappa
   \end{aligned}
   \]
-  \caption[Flavor-dependent type transformations for \texttt{ShallowFlatten}.]{Flavor-dependent type transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $\kappa \in \{\mathtt{array}, \mathtt{vector}\}$ and $n \ge 2$.}
+  \caption[Flavor-dependent type transformations for \texttt{ShallowFlatten}]{Flavor-dependent type transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $\kappa \in \{\mathtt{array}, \mathtt{vector}\}$ and $n \ge 2$.}
   \label{fig:shallow_flat_types}
 \end{figure}
 
@@ -962,7 +962,7 @@ See \cref{fig:shallow_flat_statements}.
       &= a' : \tau\;\kappa_K \syneq \mathtt{prim\ Array\_to}K[\tau](a)
   \end{aligned}
   \]
-  \caption[Flattenable \texttt{prim} statement transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$.]{Flavor-dependent flattenable \texttt{prim} statement transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $t = \tau_1 * \cdots * \tau_n$ ($w_t^{\Phi_{\texttt{SoA}}}(t) = n$) in $\Phi_{\texttt{SoA}}$ and $t = \tau * \cdots * \tau$ ($w_t^{\Phi_{\texttt{AoS}}}(t) = n$) in $\Phi_{\texttt{AoS}}$, container family $K \in \{\mathtt{Array}, \mathtt{Vector}\}$ ($\kappa_{\mathtt{Array}} = \mathtt{array}$, $\kappa_{\mathtt{Vector}} = \mathtt{vector}$), and fresh names $a_j, a'_j, x_j, m', i', i_j$.}
+  \caption[Flattenable \texttt{prim} statement transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$]{Flavor-dependent flattenable \texttt{prim} statement transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $t = \tau_1 * \cdots * \tau_n$ ($w_t^{\Phi_{\texttt{SoA}}}(t) = n$) in $\Phi_{\texttt{SoA}}$ and $t = \tau * \cdots * \tau$ ($w_t^{\Phi_{\texttt{AoS}}}(t) = n$) in $\Phi_{\texttt{AoS}}$, container family $K \in \{\mathtt{Array}, \mathtt{Vector}\}$ ($\kappa_{\mathtt{Array}} = \mathtt{array}$, $\kappa_{\mathtt{Vector}} = \mathtt{vector}$), and fresh names $a_j, a'_j, x_j, m', i', i_j$.}
   \label{fig:shallow_flat_statements}
 \end{figure}
 
@@ -1024,7 +1024,7 @@ val element' = Array.sub (arr, 1)
 \end{minted}
   \end{subfigure}
 
-  \caption{Illustrative examples for
+  \caption[Illustrative examples for when \texttt{ShallowFlatten} (may) preserve physical equality]{Illustrative examples for
   when \texttt{ShallowFlatten} (may) preserve physical
   equality.}
 
@@ -1227,7 +1227,7 @@ block join(eq: bool):
 \end{minted}
   \end{subfigure}
 
-  \caption{Interaction between SML \texttt{array} equality and
+  \caption[Interaction between SML \texttt{array} equality and SoA-\texttt{ShallowFlatten}]{Interaction between SML \texttt{array} equality and
   SoA-\texttt{ShallowFlatten}.}
   
   \label{fig:soa_eq_lower}

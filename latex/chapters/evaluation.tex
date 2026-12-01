@@ -168,9 +168,9 @@ We can summarize the results at a high level as follows:
   \texttt{chunkify\_one}, suggesting a bad interaction between the
   \texttt{Chunkify} heuristic and \texttt{CallFlatten}'s function duplication.
 
-\item After controlling for the effect of \texttt{Chunkify},
-  \texttt{tuple}-\texttt{CallFlatten} is basically neutral in geomean impact;
-  \texttt{ConApp}-\texttt{CallFlatten} is a small win (on the order of 1\%).
+\item After controlling for the effect of \texttt{Chunkify}, both
+  \texttt{tuple}- and \texttt{ConApp}-\texttt{CallFlatten} are broadly neutral
+  in geomean impact (within $\sim$1\% on almost all configurations).
 
 \item In the default configuration, \texttt{ShallowFlatten} is close to a pure
   win at low core counts, but high core counts show losses accompanied by
@@ -383,8 +383,8 @@ For \texttt{delaunay}, \texttt{CallFlatten} flattens calls in three functions:
 \begin{enumerate}
 \item \texttt{flushArr}: an implementation detail of the \texttt{print}
   function (not responsible for significant benchmark time)
-\item \texttt{makeTreeBounded}: one-time initialization logic, not included in
-  the benchmarked region
+\item \texttt{makeTreeBounded}: infrequent tree-rebuilding logic run only in
+  early rounds (not responsible for significant benchmark time)
 \item \texttt{parfor}: transforms one branch of MPL's parallel-\texttt{for}
   construct (depicted in \cref{fig:compare_delaunay_parfor}), emitting a
   \texttt{parfor\_flat} that avoids packing the temporary tuple \texttt{(mid,
@@ -421,8 +421,9 @@ probably expect to see:
   duplication adding some overhead due to instruction cache effects, the
   duplicated code is fairly small.
 
-\item More or less no impact on any other part of the benchmark (test setup and
-  \texttt{print} shouldn't have any impact on the per-trial runtime).
+\item More or less no impact on any other part of the benchmark (infrequent
+  tree rebuilds and \texttt{print} shouldn't have any meaningful impact on the
+  per-trial runtime).
 \end{enumerate}
 
 A savings materialized in \texttt{parfor} is consistent with what we see in the
@@ -439,7 +440,8 @@ For \texttt{bfs}, \texttt{CallFlatten} flattens calls in three functions:
 \item \texttt{parfor}: the same inline-the-right-hand-branch as in
   \texttt{delaunay} (\cref{fig:compare_delaunay_parfor})
 
-\item \texttt{parVisitMany}: identical to \texttt{parfor}, with an identical
+\item \texttt{parVisitMany}: analogous to \texttt{parfor} (recursively
+  splitting a pair of range tuples rather than one), with an identical
   flattening decision (\cref{fig:compare_delaunay_parfor}).
 
 \item \texttt{sumOfOutDegrees}: flattens a tuple corresponding to a closure
@@ -1288,7 +1290,7 @@ fun linearRec points =
   let
     val scanned = prefixScan points
     val n = Array.length scanned div 2
-  in tabulate (n, fn i =>
+  in Array.tabulate (n, fn i =>
        Array.sub (scanned, i * 2 + 1))
   end
 \end{minted}
@@ -1774,9 +1776,10 @@ transformation does not impact function boundaries, we should expect to see no
 effect here, and this data point would help to confirm that ``controlling for
 chunk boundary effects'' in the previous experiments did not have other,
 unintended effects. The results in \cref{fig:aos_chunkify_one_focus} confirm
-what we expect: \texttt{-chunkify one} is roughly neutral in both full-suite
-geomean impact and ``deep dive benchmark'' impact, at all core counts. See
-\cref{sec:detailed_aos_chunkify_one} for the full suite of measurements.
+what we expect: \texttt{-chunkify one} is roughly neutral in both
+impacted-benchmark geomean and ``deep dive benchmark'' impact, at all core
+counts. See \cref{sec:detailed_aos_chunkify_one} for the full suite of
+measurements.
 
 \begin{figure}[htbp]
   \centering
@@ -2094,9 +2097,9 @@ for SoA vs.\ $-49.3\%$ for AoS at 160 cores, with SoA peaking at $-48.4\%$ at
 128 cores). Detailed benchmark data in
 \cref{fig:appendix:aos_sync_gc_parallel_bench_mpl,fig:appendix:soa_sync_gc_parallel_bench_mpl}
 shows similar trends within each benchmark between AoS and SoA data -- apart
-from AoS wins on \texttt{delaunay} ($-20.2\%$ at 1 core) that do not reproduce
-on SoA ($+1.1\%$ at 1 core), likely driven by a similar mechanism as the
-regression observed in \cref{tab:uarch_soa_delaunay}.
+from AoS wins on \texttt{delaunay} at low core counts ($-20.2\%$ at 1 core) that
+do not reproduce on SoA ($+1.1\%$ at 1 core), likely driven by a similar
+mechanism as the regression observed in \cref{tab:uarch_soa_delaunay}.
 
 \FloatBarrier
 
@@ -2106,8 +2109,8 @@ instability observed under \texttt{-O1} (described in \cref{sec:methodology}) so
 as to motivate our choice of \texttt{-O3 -march=native} for the sections above.
 We proceed in two steps: first, we demonstrate that code alignment alone (which
 MLton's C backend does not control) can drive changes in observed CPU cycles by as
-much as 50\%; second, we demonstrate that simply permuting the linear program
-order of emitted C code can drive comparable (40\%) swings. The linear program order that we modify is not subject to any MLton cost
+much as 56\%; second, we demonstrate that simply permuting the linear program
+order of emitted C code can drive comparable (41.6\%) swings. The linear program order that we modify is not subject to any MLton cost
 heuristic -- it is simply a depth-first traversal of the program CFG starting
 from \texttt{main}. Taken together, these experiments demonstrate that
 benchmarks compiled under the default \texttt{-O1} GCC flag suffer from enough
@@ -2238,11 +2241,11 @@ discussion like exception handling that we have not covered in the rest of the
 document, since they were not relevant to our implemented optimizations).
 
 Next, the \texttt{Chunkify} pass assigns a chunk label to each \texttt{RSSA}
-function. Finally, the compiler walks through the linear ordering of
-\texttt{RSSA} functions, and appends each ``entry block'' into a ``per-chunk
-entry block list.'' Intra-chunk code generation proceeds by iterating over
-entries in the chunk's entry block list and visiting each subgraph of reachable
-non-entry blocks in DFS order.
+function. The compiler then walks through the linear ordering of
+\texttt{RSSA} functions and adds each ``entry block'' to a ``per-chunk
+entry block list.'' Finally, intra-chunk C code generation proceeds by iterating
+over entries in the chunk's entry block list and visiting each subgraph of
+reachable non-entry blocks in DFS order.
 
 In this experiment, we run through the process as normal, but randomly permute
 the entry block list within each chunk before the final code generation step.
@@ -2310,10 +2313,10 @@ we see broadly the same results as for the \texttt{-fpatchable-function-entry}
 experiments -- large performance swings (here, 41.6\% vs.\ 56\% above). For the
 measured benchmarks, we see that \texttt{O1\_align} largely resolves the
 measured regressions, reducing the worst-observed case to 7.7\% (on
-\texttt{checksum}, alongside a 7.3\% spike on \texttt{dense-matmul} at seed~7).
+\texttt{checksum}, alongside a 7.2\% spike on \texttt{dense-matmul} at seed~7).
 Unlike the \texttt{-fpatchable-function-entry} experiments, these regressions
 are not completely resolved at higher optimization levels, with \texttt{O2} and
-\texttt{O3} still showing worst-case swings of 5\% and 7.5\%, respectively
+\texttt{O3} still showing worst-case swings of 5.0\% and 7.4\%, respectively
 (while reducing \texttt{dense-matmul} to $\le 3.0\%$).
 \cref{tab:compare_shuffled_insts} shows the best-to-worst swings for executed
 instructions (as in \cref{tab:compare_o1_insts}) -- here, we see near-0 swings

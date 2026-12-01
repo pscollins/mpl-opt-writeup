@@ -65,7 +65,7 @@ def g_flat(x0_flat: a, x1_flat: b) -> ...:
   # ...other blocks...
 \end{minted}
   \end{subfigure}
-  \caption{Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{tuple} case).}
+  \caption[Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{tuple} case)]{Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{tuple} case).}
   \label{fig:pre_flatten_example}
 \end{figure}
 
@@ -135,7 +135,7 @@ def g(t: a * b) -> ...:
   # ...as above...
 \end{minted}
   \end{subfigure}
-  \caption{\texttt{CallFlatten} duplicates \texttt{g} to satisfy mixed callers.}
+  \caption[\texttt{CallFlatten} duplicates \texttt{g} to satisfy mixed callers]{\texttt{CallFlatten} duplicates \texttt{g} to satisfy mixed callers.}
   \label{fig:pre_flatten_example_dup}
 \end{figure}
 
@@ -261,7 +261,7 @@ def g_flat_env1(t: a * b) -> ...:
   # ...other blocks...
 \end{minted}
   \end{subfigure}
-  \caption{Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{ConApp} case).}
+  \caption[Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{ConApp} case)]{Action of \texttt{CallFlatten} on \texttt{f}'s call to \texttt{g} (\texttt{ConApp} case).}
   \label{fig:pre_flatten_example_con}
 \end{figure}
 
@@ -337,7 +337,7 @@ def g_flat(x0_flat: int, x1_flat: int) -> int:
 \end{minted}
   \end{subfigure}
   
-  \caption{\texttt{Shrink} eliminates ``pushed-together'' pack/unpack sequences for \texttt{tuple}.}
+  \caption[\texttt{Shrink} eliminates ``pushed-together'' pack/unpack sequences for \texttt{tuple}]{\texttt{Shrink} eliminates ``pushed-together'' pack/unpack sequences for \texttt{tuple}.}
 
   \label{fig:simplify_proj_elim}
 \end{figure}
@@ -387,7 +387,7 @@ def g_flat_env1(t: a * b) -> ...:
 \end{minted}
   \end{subfigure}
 
-  \caption{\texttt{KnownCase} eliminates ``pushed-together'' pack/unpack
+  \caption[\texttt{KnownCase} eliminates ``pushed-together'' pack/unpack sequences for \texttt{datatype}]{\texttt{KnownCase} eliminates ``pushed-together'' pack/unpack
   sequences for \texttt{datatype}.}
 
   \label{fig:simplify_known_case}
@@ -441,7 +441,7 @@ def g_flat_env1(x0: a, x1: b) -> ...:
     # ...uses of y0, y1...
 \end{minted}
   \end{subfigure}
-  \caption{\texttt{ConApp}-\texttt{CallFlatten} creates new opportunities for \texttt{Flatten}.}
+  \caption[\texttt{ConApp}-\texttt{CallFlatten} creates new opportunities for \texttt{Flatten}]{\texttt{ConApp}-\texttt{CallFlatten} creates new opportunities for \texttt{Flatten}.}
   \label{fig:simplify_enable_flatten}
 \end{figure}
 
@@ -516,7 +516,7 @@ def fib_pair(xs: int * int, n: int) -> int:
     call tail fib_pair(next_xs, next_n)
 \end{minted}
   \end{subfigure}
-  \caption{A tail-recursive Fibonacci implementation in SML, alongside its
+  \caption[A tail-recursive Fibonacci implementation in SML, alongside its \texttt{SSA} representation (without \texttt{CallFlatten})]{A tail-recursive Fibonacci implementation in SML, alongside its
   \texttt{SSA} representation (without \texttt{CallFlatten}).}
   \label{fig:rec_func_sml_ssa}
 \end{figure}
@@ -572,7 +572,7 @@ def fib_pair_flat(x1: int, x2: int,
     call tail fib_pair(next_xs, next_n)
 \end{minted}
   \end{subfigure}
-  \caption{A naive, non-iterative implementation of \texttt{CallFlatten}
+  \caption[A naive, non-iterative implementation of \texttt{CallFlatten} misses flattening the recursive call]{A naive, non-iterative implementation of \texttt{CallFlatten}
   misses flattening the recursive call.}
   \label{fig:bad_flat_rec_func_ssa}
 \end{figure}
@@ -627,7 +627,7 @@ def fib_pair_flat(x1: int, x2: int,
     call tail fib_pair_flat(x2, s, next_n)
 \end{minted}
   \end{subfigure}
-  \caption{A correct, iterative implementation of \texttt{CallFlatten}
+  \caption[A correct, iterative implementation of \texttt{CallFlatten} successfully flattens the recursive call]{A correct, iterative implementation of \texttt{CallFlatten}
   successfully flattens the recursive call.}
   \label{fig:good_flat_rec_func_ssa}
 \end{figure}
@@ -752,7 +752,7 @@ def f_con(v: ConType, y: c, z: d, ...) -> ...:
       \]
     \end{minipage}
   \end{subfigure}
-  \caption{Example $\sigma_i$ computed during the analysis phase for \texttt{tuple} / \texttt{ConApp}. }
+  \caption[Example $\sigma_i$ computed during the analysis phase for \texttt{tuple} / \texttt{ConApp}]{Example $\sigma_i$ computed during the analysis phase for \texttt{tuple} / \texttt{ConApp}. }
   \label{fig:example_sigma_init}
 \end{figure}
 
@@ -958,7 +958,7 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
     \]
   \end{subfigure}
 
-  \caption{The action $\flatsem{\cdot}$ of the \texttt{CallFlatten} transformation
+  \caption[The action $\flatsem{\cdot}$ of the \texttt{CallFlatten} transformation on the \texttt{SSA} IR]{The action $\flatsem{\cdot}$ of the \texttt{CallFlatten} transformation
     on the \texttt{SSA} IR.}
   \label{fig:tuple_flattening_impl}
 \end{figure}
@@ -1124,7 +1124,7 @@ def g(p: int * int) -> ...:
     ...
 \end{minted}
   \end{subfigure}
-  \caption[\texttt{CallFlatten} applied to the constraint-propagation examples.]{\texttt{CallFlatten} applied to \cref{fig:true_flat_mixed_case} examples.
+  \caption[\texttt{CallFlatten} applied to the constraint-propagation examples]{\texttt{CallFlatten} applied to \cref{fig:true_flat_mixed_case} examples.
 Top
 (\subref{fig:pre_flatten_undirected_before}, \subref{fig:pre_flatten_undirected_after}):
 no impact on \texttt{return} edges.
@@ -1542,7 +1542,7 @@ See \cref{fig:flatten_dataflow_comparison} for an illustration.
       node[right=2pt, font=\scriptsize\sffamily, text=black!80] {Flattened edge};
   \end{tikzpicture}
 
-  \caption{Action of \texttt{Flatten} and \texttt{CallFlatten} on the data-flow graph.}
+  \caption[Action of \texttt{Flatten} and \texttt{CallFlatten} on the data-flow graph]{Action of \texttt{Flatten} and \texttt{CallFlatten} on the data-flow graph.}
   \label{fig:flatten_dataflow_comparison}
 \end{figure}
 \FloatBarrier
