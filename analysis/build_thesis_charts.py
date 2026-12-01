@@ -735,6 +735,12 @@ def plot_thesis_trellis(df, type_name: str, out_dir: str, values="test_results_s
 
     unique_procs = sorted(results_df["procs"].unique())
     is_log = len(unique_procs) > 2 and all(p > 0 for p in unique_procs) and max(unique_procs) / min(unique_procs) >= 8
+    xtick_procs = list(unique_procs)
+    if ncols >= 5 and is_log:
+        if 64 in xtick_procs and 80 in xtick_procs:
+            xtick_procs.remove(80)
+        if 128 in xtick_procs and 160 in xtick_procs:
+            xtick_procs.remove(128)
 
     # Determine bottom-most occupied panel index in each column so every column gets x-tick labels once
     bottom_panel_in_col = {}
@@ -754,11 +760,11 @@ def plot_thesis_trellis(df, type_name: str, out_dir: str, values="test_results_s
             ax.axhline(0, color="0.4", linestyle="--", linewidth=0.65, alpha=0.8, zorder=2)
             if is_log:
                 ax.set_xscale("log", base=2)
-            ax.set_xticks(unique_procs)
+            ax.set_xticks(xtick_procs)
             ax.get_xaxis().set_major_formatter(ticker.ScalarFormatter())
             ax.set_ylim(ylim_lo, ylim_hi)
             ax.yaxis.set_major_formatter(ticker.PercentFormatter(decimals=0))
-            ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4))
+            ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, integer=True))
             show_x = panel_idx in bottom_indices
             ax.tick_params(axis="x", labelbottom=show_x, rotation=90, labelsize=xtick_fs, length=2.5, pad=1.5)
             ax.tick_params(axis="y", labelsize=tick_fs + 0.3, length=2.5, pad=1.5)
@@ -1367,7 +1373,12 @@ def _draw_compare_series_ax(ax, computed_series, use_new_analysis_style=USE_NEW_
     ax.set_xticks(all_procs)
     ax.get_xaxis().set_major_formatter(ticker.ScalarFormatter())
     ax.set_ylim(ylim_lo, ylim_hi)
-    ax.yaxis.set_major_formatter(ticker.PercentFormatter(decimals=1 if (ylim_hi - ylim_lo) < 6 else 0))
+    y_decimals = 1 if (ylim_hi - ylim_lo) < 6 else 0
+    ax.yaxis.set_major_formatter(ticker.PercentFormatter(decimals=y_decimals))
+    if y_decimals == 0:
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins="auto", integer=True))
+    else:
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins="auto", steps=[1, 2, 5, 10]))
     ax.set_xlabel("Core count", fontsize=8.0)
     ax.grid(True, linestyle=":", alpha=0.55)
 

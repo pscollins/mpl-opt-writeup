@@ -21,7 +21,6 @@
   title        = {Efficient and Scalable Parallel Functional Programming Through Disentanglement},
   school       = {Carnegie Mellon University},
   year         = {2022},
-  type         = {Doctoral dissertation},
   address      = {Pittsburgh, PA},
   month        = aug,
   note         = {CMU-CS-22-141}
@@ -63,7 +62,7 @@
 @ARTICLE{flat-paper,
   title     = "Flattening tuples in an {SSA} intermediate representation",
   author    = "Ziarek, Lukasz and Weeks, Stephen and Jagannathan, Suresh",
-  journal   = "High.-order Symb. Comput.",
+  journal   = "High.-Order Symb. Comput.",
   publisher = "{Springer Science and Business Media LLC}",
   volume    =  21,
   number    =  3,
@@ -150,7 +149,7 @@
                {Virgil III}",
   author    = "Titzer, Ben L",
   booktitle = "Proceedings of the 34th ACM SIGPLAN Conference on Programming
-               Language Design and Implementation",
+               Language Design and Implementation ({PLDI} '13)",
   publisher = "ACM",
   address   = "New York, NY, USA",
   pages     = "85--94",
@@ -261,101 +260,14 @@
   year      =  2010
 }
 
-@ARTICLE{mpl-sched-paper,
-  title     = "Automatic parallelism management",
-  author    = "Westrick, Sam and Fluet, Matthew and Rainey, Mike and Acar, Umut
-               A",
-  journal   = "Proc. ACM Program. Lang.",
-  publisher = "Association for Computing Machinery (ACM)",
-  volume    =  8,
-  number    = "POPL",
-  pages     = "1118--1149",
-  abstract  = "On any modern computer architecture today, parallelism comes with
-               a modest cost, born from the creation and management of threads
-               or tasks. Today, programmers battle this cost by manually
-               optimizing/tuning their codes to minimize the cost of parallelism
-               without harming its benefit, performance. This is a difficult
-               battle: programmers must reason about architectural constant
-               factors hidden behind layers of software abstractions, including
-               thread schedulers and memory managers, and their impact on
-               performance, also at scale. In languages that support
-               higher-order functions, the battle hardens: higher order
-               functions can make it difficult, if not impossible, to reason
-               about the cost and benefits of parallelism. Motivated by these
-               challenges and the numerous advantages of high-level languages,
-               we believe that it has become essential to manage parallelism
-               automatically so as to minimize its cost and maximize its
-               benefit. This is a challenging problem, even when considered on a
-               case-by-case, application-specific basis. But if a solution were
-               possible, then it could combine the many correctness benefits of
-               high-level languages with performance by managing parallelism
-               without the programmer effort needed to ensure performance. This
-               paper proposes techniques for such automatic management of
-               parallelism by combining static (compilation) and run-time
-               techniques. Specifically, we consider the Parallel ML language
-               with task parallelism, and describe a compiler pipeline that
-               embeds “potential parallelism” directly into the call-stack and
-               avoids the cost of task creation by default. We then pair this
-               compilation pipeline with a run-time system that dynamically
-               converts potential parallelism into actual parallel tasks.
-               Together, the compiler and run-time system guarantee that the
-               cost of parallelism remains low without losing its benefit. We
-               prove that our techniques have no asymptotic impact on the work
-               and span of parallel programs and thus preserve their asymptotic
-               properties. We implement the proposed techniques by extending the
-               MPL compiler for Parallel ML and show that it can eliminate the
-               burden of manual optimization while delivering good practical
-               performance.",
-  month     =  jan,
-  year      =  2024,
-  language  = "en"
-}
-
-@INPROCEEDINGS{futhark-flatten,
-  title     = "Incremental flattening for nested data parallelism",
-  author    = "Henriksen, Troels and Thorøe, Frederik and Elsman, Martin and
-               Oancea, Cosmin",
-  booktitle = "Proceedings of the 24th Symposium on Principles and Practice of
-               Parallel Programming",
-  publisher = "ACM",
-  address   = "New York, NY, USA",
-  pages     = "53--67",
-  abstract  = "Compilation techniques for nested-parallel applications that can
-               adapt to hardware and dataset characteristics are vital for
-               unlocking the power of modern hardware. This paper proposes such
-               a technique, which builds on flattening and is applied in the
-               context of a functional data-parallel language. Our solution uses
-               the degree of utilized parallelism as the driver for generating a
-               multitude of code versions, which together cover all possible
-               mappings of the application's regular nested parallelism to the
-               levels of parallelism supported by the hardware. These code
-               versions are then combined into one program by guarding them with
-               predicates, whose threshold values are automatically tuned to
-               hardware and dataset characteristics. Our unsupervised
-               method---of statically clustering datasets to code versions---is
-               different from autotuning work that typically searches for the
-               combination of code transformations producing a single version,
-               best suited for a specific dataset or on average for all
-               datasets. We demonstrate---by fully integrating our technique in
-               the repertoire of a compiler for the Futhark programming
-               language---significant performance gains on two GPUs for three
-               real-world applications, from the financial domain, and for six
-               Rodinia benchmarks.",
-  month     =  feb,
-  year      =  2019
-}
-
 @InProceedings{bbv-paper,
   author =	{Melan\c{c}on, Olivier and Feeley, Marc and Serrano, Manuel},
   title =	{{Static Basic Block Versioning}},
   booktitle =	{38th European Conference on Object-Oriented Programming (ECOOP 2024)},
   pages =	{28:1--28:27},
   series =	{Leibniz International Proceedings in Informatics (LIPIcs)},
-  ISBN =	{978-3-95977-341-6},
-  ISSN =	{1868-8969},
   year =	{2024},
   volume =	{313},
-  editor =	{Aldrich, Jonathan and Salvaneschi, Guido},
   publisher =	{Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
   address =	{Dagstuhl, Germany},
   URL =		{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECOOP.2024.28},
@@ -437,6 +349,7 @@
   title    = "Algebraic data types for high-performance computing",
   author   = "Baudon, Thaïs",
   editor   = "Henrio, Ludovic",
+  address  = "Lyon, France",
   school   = {Universit{\'e} de Lyon},
   year     =  2024,
   language = "en"
@@ -447,7 +360,7 @@
   author    = "Vollmer, Michael and Koparkar, Chaitanya and Rainey, Mike and
                Sakka, Laith and Kulkarni, Milind and Newton, Ryan R",
   booktitle = "Proceedings of the 40th ACM SIGPLAN Conference on Programming
-               Language Design and Implementation",
+               Language Design and Implementation ({PLDI} '19)",
   publisher = "ACM",
   address   = "New York, NY, USA",
   pages     = "48--62",
@@ -732,7 +645,7 @@
   author    = "Ureche, Vlad and Biboudis, Aggelos and Smaragdakis, Yannis and
                Odersky, Martin",
   booktitle = "Proceedings of the 2015 ACM SIGPLAN International Conference on
-               Object-Oriented Programming, Systems, Languages, and Applications",
+               Object-Oriented Programming, Systems, Languages, and Applications ({OOPSLA} 2015)",
   publisher = "ACM",
   address   = "New York, NY, USA",
   pages     = "801--820",
@@ -917,7 +830,7 @@
   author    = "Westrick, Sam and Rainey, Mike and Anderson, Daniel and Blelloch,
                Guy E",
   booktitle = "Proceedings of the 27th ACM SIGPLAN Symposium on Principles and
-               Practice of Parallel Programming",
+               Practice of Parallel Programming ({PPoPP} '22)",
   publisher = "ACM",
   address   = "New York, NY, USA",
   pages     = "61--75",

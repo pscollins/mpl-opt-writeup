@@ -196,7 +196,10 @@ def plot_sweep_grid(records: list[dict], out_prefix: Path) -> None:
             yspan = (max(all_ys) - min(all_ys)) if all_ys else 1.0
             decimals = 0 if yspan >= 4.0 else 1
             ax.yaxis.set_major_formatter(ticker.PercentFormatter(decimals=decimals))
-            ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, integer=(decimals == 0)))
+            if decimals == 0:
+                ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, integer=True))
+            else:
+                ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
             ax.tick_params(axis="x", labelsize=6.8, length=2.5, pad=1.5)
             ax.tick_params(axis="y", labelsize=6.8, length=2.5, pad=1.5)
             ax.grid(True, linestyle=":", alpha=0.5, zorder=0)
