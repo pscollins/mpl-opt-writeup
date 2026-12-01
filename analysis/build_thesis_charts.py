@@ -236,10 +236,21 @@ def find_best_badge_corner(vals_arr, los_arr, his_arr, xlim_lo, xlim_hi, min_cle
     return corner, xlim_lo, xlim_hi
 
 
+def _fmt_signed_pct(val: float, decimals: int = 1, bold: bool = False) -> str:
+    """Format a signed percentage in LaTeX math mode (proper minus sign, unsigned zero)."""
+    if round(float(val), decimals) == 0:
+        body = f"0.{'0' * decimals}" if decimals > 0 else "0"
+    else:
+        body = f"{val:+.{decimals}f}"
+    if bold:
+        return fr"$\mathbf{{{body}\%}}$"
+    return fr"${body}\%$"
+
+
 def place_geomean_badge(ax, geomean_pct, corner="lower right", fontsize=7.2):
     if pd.isna(geomean_pct):
         return
-    textstr = fr"Geomean: {geomean_pct:+.1f}\%"
+    textstr = fr"Geomean: {_fmt_signed_pct(geomean_pct, decimals=1)}"
     pos_map = {
         "upper right": (0.96, 0.96, "top", "right"),
         "lower right": (0.96, 0.04, "bottom", "right"),
@@ -325,7 +336,7 @@ def draw_clipped_hbar_panel(
                 zorder=12,
                 clip_on=False,
             )
-            lbl = fr"\textbf{{{v:+.1f}\%}}"
+            lbl = _fmt_signed_pct(v, decimals=1, bold=True)
             ax.text(
                 xlim_hi - 0.05 * span,
                 y,
@@ -347,7 +358,7 @@ def draw_clipped_hbar_panel(
                 zorder=12,
                 clip_on=False,
             )
-            lbl = fr"\textbf{{{v:+.1f}\%}}"
+            lbl = _fmt_signed_pct(v, decimals=1, bold=True)
             ax.text(
                 xlim_lo + 0.05 * span,
                 y,
@@ -371,7 +382,7 @@ def draw_clipped_hbar_panel(
                 ax.text(
                     xlim_lo + 0.04 * span,
                     y,
-                    fr"{lo:+.0f}\%",
+                    _fmt_signed_pct(lo, decimals=0),
                     va="center",
                     ha="left",
                     fontsize=annotate_fontsize - 0.5,
@@ -385,7 +396,7 @@ def draw_clipped_hbar_panel(
                 ax.text(
                     xlim_hi - 0.04 * span,
                     y,
-                    fr"{hi:+.0f}\%",
+                    _fmt_signed_pct(hi, decimals=0),
                     va="center",
                     ha="right",
                     fontsize=annotate_fontsize - 0.5,
@@ -455,21 +466,21 @@ def annotate_clipped_line_panel(ax, series_data_list, ylim_lo, ylim_hi, fontsize
         v_max, p_max, hi_max = max_over_val
         hi_all = max(hi_max, max_over_ci or hi_max)
         if hi_all > v_max + 1.0:
-            notes.append(fr"{p_max}c: ${v_max:+.0f}\%$" + "\n" + fr"(CI ${hi_all:+.0f}\%$)")
+            notes.append(fr"{p_max}c: {_fmt_signed_pct(v_max, decimals=0)}" + "\n" + fr"(CI {_fmt_signed_pct(hi_all, decimals=0)})")
         else:
-            notes.append(fr"{p_max}c: ${v_max:+.0f}\%$")
+            notes.append(fr"{p_max}c: {_fmt_signed_pct(v_max, decimals=0)}")
     elif max_over_ci is not None:
-        notes.append(fr"CI up to ${max_over_ci:+.0f}\%$")
+        notes.append(fr"CI up to {_fmt_signed_pct(max_over_ci, decimals=0)}")
 
     if min_under_val is not None:
         v_min, p_min, lo_min = min_under_val
         lo_all = min(lo_min, min_under_ci or lo_min)
         if lo_all < v_min - 1.0:
-            notes.append(fr"{p_min}c: ${v_min:+.0f}\%$" + "\n" + fr"(CI ${lo_all:+.0f}\%$)")
+            notes.append(fr"{p_min}c: {_fmt_signed_pct(v_min, decimals=0)}" + "\n" + fr"(CI {_fmt_signed_pct(lo_all, decimals=0)})")
         else:
-            notes.append(fr"{p_min}c: ${v_min:+.0f}\%$")
+            notes.append(fr"{p_min}c: {_fmt_signed_pct(v_min, decimals=0)}")
     elif min_under_ci is not None:
-        notes.append(fr"CI to ${min_under_ci:+.0f}\%$")
+        notes.append(fr"CI to {_fmt_signed_pct(min_under_ci, decimals=0)}")
 
     if notes:
         text = "\n".join(notes[:2])
@@ -1503,7 +1514,7 @@ def plot_thesis_compare_bars(
 
             lbl = latex_escape_text(name)
             if pd.notna(geomean_pct):
-                lbl = fr"{lbl} (geomean: {geomean_pct:+.1f}\%)"
+                lbl = fr"{lbl} (geomean: {_fmt_signed_pct(geomean_pct, decimals=1)})"
 
             draw_clipped_hbar_panel(
                 ax,
@@ -1540,9 +1551,7 @@ def _signed_pct_formatter(span: float):
     decimals = 0 if span >= 12.0 else 1
 
     def _fmt(x, _pos):
-        if abs(x) < 1e-9:
-            return r"0\%" if decimals == 0 else r"0.0\%"
-        return fr"{x:+.{decimals}f}\%"
+        return _fmt_signed_pct(x, decimals=decimals)
 
     return ticker.FuncFormatter(_fmt)
 
@@ -1792,7 +1801,7 @@ def plot_runtime_compare_vert(
 
             lbl = latex_escape_text(name)
             if pd.notna(geomean_pct):
-                lbl = fr"{lbl} (geomean: {geomean_pct:+.1f}\%)"
+                lbl = fr"{lbl} (geomean: {_fmt_signed_pct(geomean_pct, decimals=1)})"
 
             draw_vals = np.clip(vals, ylim_lo + margin, ylim_hi - margin)
             ax.bar(

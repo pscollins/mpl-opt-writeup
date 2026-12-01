@@ -177,9 +177,9 @@ All 39 cited references in `solution.bbl` were checked against the primary liter
 
 4. ~~**Misleading Rounded Y-Axis Ticks on `aos_chunkify_one_focus.pdf` (Fig. 5.23a) and `o1_instability_sweep.pdf` (Fig. 5.29):**~~ *(Resolved via `#46`.)*
 
-5. **Minor Chart Formatting Polish (`build_charts_lib.py` / `build_thesis_charts.py`):**
-   - **ASCII hyphen `-` vs. mathematical minus `−` (`\u2212`):** Charts using custom string formatting (`Figs. 5.2, 5.7, 5.8, 5.10, 5.11, 5.14, 5.15, 5.24, 5.25, 5.28` and `"Geomean: -1.0%"` badges) render ASCII hyphens `-`, whereas charts using Matplotlib's `PercentFormatter` render mathematical minus `−`.
-   - **Signed `-0.0%`:** Appears in ~~Table 5.2 row 2 (`simple`, `-0.0%` at [evaluation.tex:225](../latex/chapters/evaluation.tex#L225))~~ *(changed to `$0.0\%$` at `evaluation.tex:218`)* and three Appendix binary-size geomean badges (`Figs. A.18b, A.22b, A.24b`).
+5. ~~**Minor Chart Formatting Polish (`build_charts_lib.py` / `build_thesis_charts.py`):**~~ *(Resolved via `_fmt_signed_pct` in `analysis/build_thesis_charts.py`, regenerated all thesis charts, verified `0` ASCII-hyphen percentages and `0` signed-zero percentages across `analysis/charts/thesis/*.pdf`, and rebuilt `latex/solution.pdf`.)*
+   - ~~**ASCII hyphen `-` vs. mathematical minus `−` (`\u2212`):** Charts using custom string formatting (`Figs. 5.2, 5.7, 5.8, 5.10, 5.11, 5.14, 5.15, 5.24, 5.25, 5.28` and `"Geomean: -1.0%"` badges) render ASCII hyphens `-`, whereas charts using Matplotlib's `PercentFormatter` render mathematical minus `−`.~~
+   - ~~**Signed `-0.0%`:** Appears in Table 5.2 row 2 (`simple`, `-0.0%` at [evaluation.tex:225](../latex/chapters/evaluation.tex#L225)) and three Appendix binary-size geomean badges (`Figs. A.18b, A.22b, A.24b`).~~
 
 6. **Single-Line Widow Page at End of Chapter 6 (`solution.pdf` p. 116 / numbered p. 104, [related_work.tex:260-261](../latex/chapters/related_work.tex#L260-L261)):**
    - Numbered page 104 contains only 7 words (`investigation in this area for both MPL and MLton.`). Tightening a paragraph in Chapter 6 by ~1 line (or adding `\looseness=-1` on one of the multi-line paragraphs on page 103) pulls Chapter 6 cleanly onto page 103 and eliminates the near-blank page.
