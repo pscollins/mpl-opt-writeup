@@ -56,8 +56,7 @@ If triaging before final submission, the **highest-priority items** are:
 
 7. ~~**Unsupported `ShallowFlatten` Primitives Crash with `Option.valOf NONE` ([shallowflatten.tex:972-976](../latex/chapters/shallowflatten.tex#L972-L976)):**~~ *(Skipped via `#26`.)*
 
-8. **Heterogeneous vs. Homogeneous AoS Qualification ([shallowflatten.tex:1241-1242](../latex/chapters/shallowflatten.tex#L1241-L1242)):**
-   - Lines `1241-1242` state: *"the `SSA` IR today is insufficiently expressive to implement the AoS transformation."* Since homogeneous AoS *is* implemented in `SSA` in this chapter, insert *"general"* or *"heterogeneous"* (*"implement the **general** AoS transformation"*).
+8. ~~**Heterogeneous vs. Homogeneous AoS Qualification ([shallowflatten.tex:1241-1242](../latex/chapters/shallowflatten.tex#L1241-L1242)):**~~ *(Resolved via `#28`.)*
 
 9. **Max Flattened Tuple Width `W = 3` vs. `W = 4` on MLton Suite ([evaluation.tex:1001, 1837](../latex/chapters/evaluation.tex#L1001)):**
    - Prose states `ShallowFlatten` flattens homogeneous/arbitrary tuples of **at most three elements** (`maxWidthSameType:3`). While all `parallel-ml-bench` configs (`mpl-{aos,soa}.json`, `mlton-{aos,soa}.json`) used `maxWidthSameType:3`, the MLton sequential suite datasets in [analysis/config.json:10-11](../analysis/config.json#L10-L11) (`test_{aos,soa}_flatten_test_o3`) were run with `maxWidthSameType:4` (verified against `test_{aos,soa}_flatten_set_width_3` in `analysis/data/` to impact only `flat-array`, a 2-tuple benchmark, producing identical binaries). A 5-word parenthetical (*"(`maxWidthSameType:4` on the MLton suite, which yields identical binaries)"*) makes the provenance airtight.
@@ -127,8 +126,7 @@ If triaging before final submission, the **highest-priority items** are:
 
 ### 2.2 `SSA` Grammar (`fig:ssa_grammar`) & Code Snippet Compliance
 
-1. **SSA Single-Assignment & Dominator-Scoping Violations in `fig:soa_eq_orig` and `fig:soa_eq_bad` ([shallowflatten.tex:1147-1151, 1186-1191](../latex/chapters/shallowflatten.tex#L1147-L1191)):**
-   - In both Figure 4.11b (`lines 1147-1151`) and Figure 4.11c (`lines 1186-1191`), `bb0` binds `eq: bool = prim MLton_eq[...](a, b)`, jumps via `goto join(eq)`, and dominated `block join(eq: bool):` **re-binds `eq`**, violating SSA single-assignment and dominator scoping (`background.tex:166-170`). Rename `bb0`'s local variable to `eq0` (matching Figure 4.11d at `lines 1208, 1223`).
+1. ~~**SSA Single-Assignment & Dominator-Scoping Violations in `fig:soa_eq_orig` and `fig:soa_eq_bad` ([shallowflatten.tex:1147-1151, 1186-1191](../latex/chapters/shallowflatten.tex#L1147-L1191)):**~~ *(Resolved via `#27`.)*
 
 2. ~~**Duplicate Variable Binder Between `case` Pattern and Target Block Parameter ([background.tex:2486, 2488](../latex/chapters/background.tex#L2486-L2488)):**~~ *(Resolved via `#17`.)*
 
@@ -257,8 +255,8 @@ The checklist below orders every actionable item above sequentially from front m
 - [x] **[#24]** ~~[shallowflatten.tex:41](../latex/chapters/shallowflatten.tex#L41) — Standardize `vs` $\to$ `vs.`.~~ *(Changed `vs` to `vs.\` at `shallowflatten.tex:41`.)*
 - [x] **[#25]** ~~[shallowflatten.tex:836-848, 869, 894](../latex/chapters/shallowflatten.tex#L836-L894) — Add `\tau_0\;\mathtt{ref}` recursive descent to $`[\![\, \tau \,]\!]_\Phi`$ in Figure 4.7, generalize function return type `-> \tau` to `-> \vec{\tau}'`, and add concise `[Short title]`s to Figures 4.7 (`line 869`) and 4.8 (`line 894`) for `solution.lof`.~~ *(Added `\sembrack{\tau_0}_\Phi\;\mathtt{ref}` at `shallowflatten.tex:846` and `[Short title]`s at `lines 870, 895`; skipped `-> \vec{\tau}'` because `ShallowFlatten` runs before `Flatten`.)*
 - [x] **[#26]** ~~[shallowflatten.tex:972-976](../latex/chapters/shallowflatten.tex#L972-L976) — Clarify that unsupported container `prim`s abort compilation (`Option` exception in prototype) and state in Figure 4.7's caption that input programs are assumed free of unsupported container `prim`s on flattenable types.~~ *(Intentionally skipped.)*
-- [ ] **[#27]** [shallowflatten.tex:1147-1151, 1186-1191](../latex/chapters/shallowflatten.tex#L1147-L1191) — Rename `eq: bool` in `bb0` of Figures 4.11b (`fig:soa_eq_orig`) and 4.11c (`fig:soa_eq_bad`) to `eq0` so dominated `block join(eq: bool):` does not re-bind `eq`.
-- [ ] **[#28]** [shallowflatten.tex:1230, 1241-1242](../latex/chapters/shallowflatten.tex#L1230) — ~~Hyphenate `SoA-\texttt{ShallowFlatten}` in Figure 4.11's caption (`line 1230`)~~ *(hyphenated at `shallowflatten.tex:1230`)*, and qualify *"implement the **general** (or **heterogeneous**) AoS transformation"* at `lines 1241-1242`.
+- [x] **[#27]** ~~[shallowflatten.tex:1147-1151, 1186-1191](../latex/chapters/shallowflatten.tex#L1147-L1191) — Rename `eq: bool` in `bb0` of Figures 4.11b (`fig:soa_eq_orig`) and 4.11c (`fig:soa_eq_bad`) to `eq0` so dominated `block join(eq: bool):` does not re-bind `eq`.~~ *(Renamed `eq` $\to$ `eq0` in `bb0` at `shallowflatten.tex:1148-1150, 1187-1190`.)*
+- [x] **[#28]** ~~[shallowflatten.tex:1230, 1241-1242](../latex/chapters/shallowflatten.tex#L1230) — Hyphenate `SoA-\texttt{ShallowFlatten}` in Figure 4.11's caption (`line 1230`), and qualify *"implement the **general** (or **heterogeneous**) AoS transformation"* at `lines 1241-1242`.~~ *(Hyphenated `SoA-\texttt{ShallowFlatten}` at `shallowflatten.tex:1231` and updated to `"the (general, heterogeneous) AoS transformation"` at `line 1243`.)*
 
 ### Chapter 5 (`evaluation.tex`)
 - [x] **[#29]** ~~[evaluation.tex:108](../latex/chapters/evaluation.tex#L108) — Break `--` ligature in `\texttt{-{}-delay=-1 -{}-control=fifo}` so PDF page 53 renders `--` instead of en-dashes `–`.~~ *(Updated to `\texttt{-{}-delay=-1 -{}-control=fifo}` at `evaluation.tex:108`.)*

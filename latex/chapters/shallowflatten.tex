@@ -1145,9 +1145,9 @@ block bb0():
       (int * int) array](aa, 0)
 
   # SML array `=` lowered to MLton_eq
-  eq: bool =
+  eq0: bool =
     prim MLton_eq[(int * int) array](a, b)
-  goto join(eq)
+  goto join(eq0)
 
 block join(eq: bool):
   # `eq` is true
@@ -1184,10 +1184,10 @@ block bb0():
   b: int array * int array = tuple(b_x, b_y)
 
   # Compares wrapper `tuple` identity -> false
-  eq: bool =
+  eq0: bool =
     prim MLton_eq[
       int array * int array](a, b)
-  goto join(eq)
+  goto join(eq0)
 
 block join(eq: bool):
   # `eq` is false
@@ -1240,7 +1240,8 @@ is the restriction to tuples of uniform types. This is an intentional tradeoff
 for the sake of exploration, allowing us to better leverage the
 existing \texttt{Flatten} pass without a substantial re-architecture of the
 compiler -- the \texttt{SSA} IR today is insufficiently expressive to implement
-the AoS transformation. Future work could remove this restriction by
-extending \texttt{SSA} as necessary, or by re-implementing \texttt{Flatten} to
-run (again, perhaps) in later stages of the compilation pipeline.
+the (general, heterogeneous) AoS transformation. Future work could remove this
+restriction by extending \texttt{SSA} as necessary, or by
+re-implementing \texttt{Flatten} to run (again, perhaps) in later stages of the
+compilation pipeline.
 
