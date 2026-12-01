@@ -1913,11 +1913,11 @@ def plot_mpl_run_dots(
         ax_bot = fig.add_subplot(gs[1, 0])
         cax = fig.add_subplot(gs[1, 1])
 
-        # Top panel: geomean across core counts (evenly spaced core ticks)
-        x_procs = np.arange(n_p, dtype=float)
+        # Top panel: geomean across core counts (log2 core-count spacing)
+        is_log = len(unique_procs) > 2 and all(p > 0 for p in unique_procs) and max(unique_procs) / min(unique_procs) >= 8
         ax_top.axhline(0.0, color="0.4", linestyle="--", linewidth=0.75, zorder=2)
         ax_top.plot(
-            x_procs,
+            unique_procs,
             geo_vals,
             color="black",
             marker="D",
@@ -1925,9 +1925,11 @@ def plot_mpl_run_dots(
             markersize=4.4,
             zorder=5,
         )
-        ax_top.set_xticks(x_procs)
-        ax_top.set_xticklabels([str(p) for p in unique_procs], fontsize=7.6)
-        ax_top.set_xlim(-0.45, max(0, n_p - 1) + 0.45)
+        if is_log:
+            ax_top.set_xscale("log", base=2)
+        ax_top.set_xticks(unique_procs)
+        ax_top.get_xaxis().set_major_formatter(ticker.ScalarFormatter())
+        ax_top.tick_params(axis="x", labelsize=7.4)
         ax_top.grid(True, linestyle=":", alpha=0.55, zorder=0)
         top_lo = min(0.0, float(np.nanmin(geo_vals)))
         top_hi = max(0.0, float(np.nanmax(geo_vals)))

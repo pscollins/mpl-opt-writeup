@@ -46,11 +46,7 @@ If triaging before final submission, the **highest-priority items** are:
 
 2. ~~**`CoreML`, `XML`, `SSA`, and `SSA2` Pipeline Descriptions ([background.tex:59-68](../latex/chapters/background.tex#L59-L68)):**~~ *(Resolved via `#3`.)*
 
-3. **Self-Contradiction on What `SXML` Removes ([background.tex:2308-2311](../latex/chapters/background.tex#L2308-L2311) vs. [background.tex:63-64](../latex/chapters/background.tex#L63-L64)):**
-   - Lines `2309-2311` state that in `SXML`, *"all that has been removed are the `module` constructs, which are irrelevant from the perspective of performance."*
-   - By the time `Polyvariance` runs (`mlton/xml/sxml-simplify.fun:39`), `Monomorphise` (`XML -> SXML`) has **removed all parametric polymorphism** (as stated on line `63`), `Defunctorize` (`CoreML -> XML`) has compiled nested pattern matching and records, and `ImplementExceptions` (`sxml-simplify.fun:35`) has **eliminated exceptions**.
-   - **Suggested fix:** Change the parenthetical to *"(polymorphism, modules, and exceptions have already been eliminated, so we can represent `SXML` snippets as monomorphic SML)."*
-   - *(Note: We verified [background.tex:2589-2592](../latex/chapters/background.tex#L2589-L2592) against `mlton/xml/polyvariance.fun:254-264, 313-318, 398-417` — your claim that `Polyvariance` emits a fresh clone per callsite even when two calls pass the identical higher-order function argument is **100% accurate**.)*
+3. ~~**Self-Contradiction on What `SXML` Removes ([background.tex:2308-2311](../latex/chapters/background.tex#L2308-L2311) vs. [background.tex:63-64](../latex/chapters/background.tex#L63-L64)):**~~ *(Resolved via `#16`.)*
 
 4. ~~**`DeepFlatten` Poisoning Example ([background.tex:2251-2255](../latex/chapters/background.tex#L2251-L2255)):**~~ *(Resolved via `#15`.)*
 
@@ -227,7 +223,7 @@ All 39 cited references in `solution.bbl` were checked against the primary liter
    - **[related_work.tex:29](../latex/chapters/related_work.tex#L29):** Article typo `an parallel dialect of SML` $\to$ `a parallel dialect of SML`.
    - ~~**[introduction.tex:23-24](../latex/chapters/introduction.tex#L23-L24):** Missing closing comma after appositive parenthetical: `The second, \texttt{ShallowFlatten} (building on top of \texttt{DeepFlatten}) transforms...` $\to$ add `,` after `)` to match lines `20-21` (`the first, \texttt{CallFlatten} (building on top of \texttt{Flatten}), specializes...`).~~ *(Resolved via `#1`.)*
    - ~~**[background.tex:1011-1013, 1097-1099](../latex/chapters/background.tex#L1011-L1013):** Comma splices in captions of Figures 2.11 and 2.12 (`"...payload, fields/metadata are accessed..."` and `"...element, elements/metadata are accessed..."` $\to$ replace `,` with `;`).~~ *(Resolved via `#10`.)*
-   - **[background.tex:2320](../latex/chapters/background.tex#L2320):** Extraneous `the` in `lowering from the \texttt{SXML} to \texttt{SSA}` $\to$ `lowering from \texttt{SXML} to \texttt{SSA}`.
+   - ~~**[background.tex:2320](../latex/chapters/background.tex#L2320):** Extraneous `the` in `lowering from the \texttt{SXML} to \texttt{SSA}` $\to$ `lowering from \texttt{SXML} to \texttt{SSA}`.~~ *(Resolved via `#16`.)*
    - **[preflatten.tex:281](../latex/chapters/preflatten.tex#L281):** `\texttt{jump}` is formatted as an `SSA` keyword (`fig:ssa_grammar` uses `goto`); write plain `static jump` or `direct \texttt{goto}`.
    - **[preflatten.tex:780](../latex/chapters/preflatten.tex#L780):** `flattening a \texttt{ConApp} yields a single argument` $\to$ `flattening such a \texttt{ConApp}` (since line `778` restricts to non-nullary constructors; nullary constructors yield 0 arguments, as noted on line `824`).
    - **[evaluation.tex:2332](../latex/chapters/evaluation.tex#L2332):** `(up to $\sim$1.5x)` uses text `x` instead of math `(up to $\sim 1.5\times$)` (compare `$1.5\times$` on line `2120`).
@@ -264,7 +260,7 @@ The checklist below orders every actionable item above sequentially from front m
 - [x] **[#13]** ~~[background.tex:1992-1993, 2139-2140](../latex/chapters/background.tex#L1992-L1993) — Qualify `std::vector` in C++ snippets to match `shallowflatten.tex`.~~ *(Qualified `std::vector` at `background.tex:1992-1993, 2139-2140`.)*
 - [x] **[#14]** ~~[background.tex:2024, 2035, 2069, 2089](../latex/chapters/background.tex#L2035) — Clarify `8B` unused gap labels in Figure 2.20b (`lines 2035, 2069`) and standardize `cacheline` vs. `cache line`.~~ *(Standardized `cacheline(s)` $\to$ `cache line(s)` at `background.tex:2089-2118`; skipped Figure 2.20b `8B` label edit.)*
 - [x] **[#15]** ~~[background.tex:2251-2255](../latex/chapters/background.tex#L2251-L2255) — Replace *"copying `tuple` objects between two containers"* (which `DeepFlatten` actually flattens cleanly!) with *"passing a `tuple` element as a basic-block or function argument"*.~~ *(Updated to `"passing a \texttt{tuple} as an argument to an unflattenable function"` at `background.tex:2253-2254`.)*
-- [ ] **[#16]** [background.tex:2308-2320](../latex/chapters/background.tex#L2308-L2320) — Fix false `SXML` parenthetical (*"all that has been removed are the `module` constructs"* — polymorphism, pattern matching, and exceptions are also gone), hyphenate `higher-order functions` (`lines 2309, 2314`), and drop `the` in `from the \texttt{SXML} to \texttt{SSA}` (`line 2320`).
+- [x] **[#16]** ~~[background.tex:2308-2320](../latex/chapters/background.tex#L2308-L2320) — Fix false `SXML` parenthetical (*"all that has been removed are the `module` constructs"* — polymorphism, pattern matching, and exceptions are also gone), hyphenate `higher-order functions` (`lines 2309, 2314`), and drop `the` in `from the \texttt{SXML} to \texttt{SSA}` (`line 2320`).~~ *(Dropped the `SXML` parenthetical, hyphenated `higher-order functions` at `background.tex:2309, 2313`, and dropped `the` at `background.tex:2319`.)*
 - [ ] **[#17]** [background.tex:2486, 2488](../latex/chapters/background.tex#L2486-L2488) — Rename `xEnv_AddBias(bias)` pattern binder to `bias0` (`| xEnv_AddBias(bias0) => goto bb3(bias0)`) so `bias` is not bound twice in `doOp`.
 
 ### Chapter 3 (`preflatten.tex`)
