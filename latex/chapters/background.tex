@@ -57,14 +57,15 @@ The MLton compilation pipeline passes through 8 distinct IRs
 \begin{itemize}
 \item \texttt{AST}: isomorphic to the source
 \item \texttt{CoreML}: removes module constructs (\texttt{structure}, \texttt{signature},
-  \texttt{functor}) from \texttt{AST}
-\item \texttt{XML} (``eXplicitly typed ML''): adds explicit typing to \texttt{CoreML} (but retains
-  polymorphism)
+  \texttt{functor}) from \texttt{AST} and makes all types explicit
+\item \texttt{XML} (``eXplicitly typed ML''): removes records and nested
+  patterns (but retains polymorphism)
 \item \texttt{SXML} (``Simply typed \texttt{XML}''): removes polymorphism (but
   retains higher-order functions)
-\item \texttt{SSA} (``Single Static Assignment''): removes higher-order functions,
+\item \texttt{SSA} (``Static Single Assignment''): removes higher-order functions,
   guarantees the usual SSA properties (as described by e.g. \citet{ssa-paper})
-\item \texttt{SSA2}: optimizes representations of \texttt{ref}s and container types
+\item \texttt{SSA2}: distinguishes between inline and out-of-line
+  representations for \texttt{ref}s and \texttt{tuple}s
 \item \texttt{RSSA}: introduces explicit memory layouts
 \item \texttt{Machine}: 1:1 with generated code
 \end{itemize}
