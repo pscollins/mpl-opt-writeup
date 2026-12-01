@@ -21,7 +21,7 @@ In this document, we will explore two novel ``flattening'' strategies: the
 first, \texttt{CallFlatten} (building on top of \texttt{Flatten}), specializes
 functions in order to enable more aggressive elimination of heap allocations at
 callsites. The second, \texttt{ShallowFlatten} (building on top of
-\texttt{DeepFlatten}) transforms layouts of containers in order to eliminate
+\texttt{DeepFlatten}), transforms layouts of containers in order to eliminate
 pointers.
 
 Our \texttt{CallFlatten} pass implements two distinct concrete optimizations,
@@ -88,10 +88,10 @@ geomean latency reductions of up to 49.3\% across impacted benchmarks.
 Apart from the optimizations developed for this document, our evaluation also
 identifies a source of severe performance noise that impacts all benchmark data
 collected from MLton-derived compilers using the C backend with its default C
-toolchain configuration: no-op changes to end-stage MLton IR can result in
-performance swings as large as 50\%. We trace this instability back to the
-choice of \texttt{-O1}, and provide empirical evidence to support the use
-of higher optimization levels in future work.
+toolchain configuration: no-op perturbations to code layout can result in
+performance swings of up to 56\%. We trace this instability back to the choice
+of \texttt{-O1}, and provide empirical evidence to support the use of higher
+optimization levels in future work.
 
 \section{Contributions}
 
