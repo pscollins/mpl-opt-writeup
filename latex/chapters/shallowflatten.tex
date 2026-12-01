@@ -38,7 +38,7 @@ accepting a restriction to tuples of homogeneous types ($\texttt{(a * a)
 array} \to \texttt{a array}$ with array length $n \to 2n$).
 
 These two representation choices correspond to the familiar
-struct-of-arrays (SoA) vs array-of-structs (AoS) layouts: the AoS layout is the
+struct-of-arrays (SoA) vs.\ array-of-structs (AoS) layouts: the AoS layout is the
 natural default for a C++ programmer, where a composite type is embedded
 directly into the container (\cref{fig:cpp_aos_diagram}); the SoA layout is the
 natural default for SIMD programming, since it makes it simple to load
@@ -1227,7 +1227,7 @@ block join(eq: bool):
   \end{subfigure}
 
   \caption{Interaction between SML \texttt{array} equality and
-  SoA \texttt{ShallowFlatten}.}
+  SoA-\texttt{ShallowFlatten}.}
   
   \label{fig:soa_eq_lower}
 \end{figure}

@@ -105,7 +105,7 @@ collected using the standard Linux \texttt{perf} tool (version 7.0.14).
 
 All \texttt{perf} measurements are carefully controlled for a number of effects.
 First, we exclude initialization, warmup, and teardown work by invoking the tool
-under \texttt{--delay=-1 --control=fifo} mode, and using a Python script to toggle
+under \texttt{-{}-delay=-1 -{}-control=fifo} mode, and using a Python script to toggle
 collection based on the benchmark binary's \texttt{stdout} output
 (\texttt{parallel-ml-bench} benchmarks use a standardized output format that
 signals the end of the warmup phase and the end of the test phase). Second, we
@@ -215,7 +215,7 @@ We can summarize the results at a high level as follows:
     \multicolumn{5}{@{}l}{\textit{MLton / \texttt{mlton}}} \\
     \addlinespace[2pt]
     \hspace{0.6em}\texttt{tuple} & \texttt{default} & $-0.4\%$ & $-4.4\%$ (\texttt{count-graphs}) & $+2.3\%$ (\texttt{hamlet}) \\
-    \hspace{0.6em}\texttt{tuple} & \texttt{chunkify\_one} & $+1.0\%$ & $-0.0\%$ (\texttt{simple}) & \begin{tabular}[t]{@{}l@{}}$+2.8\%$\\[-1pt](\texttt{model-elimination})\end{tabular} \\
+    \hspace{0.6em}\texttt{tuple} & \texttt{chunkify\_one} & $+1.0\%$ & $0.0\%$ (\texttt{simple}) & \begin{tabular}[t]{@{}l@{}}$+2.8\%$\\[-1pt](\texttt{model-elimination})\end{tabular} \\
     \addlinespace[3pt]
     \hspace{0.6em}\texttt{con} & \texttt{default} & $-1.0\%$ & $-22.3\%$ (\texttt{wc-input1}) & $+8.8\%$ (\texttt{logic}) \\
     \hspace{0.6em}\texttt{con} & \texttt{chunkify\_one} & $+0.4\%$ & $-3.3\%$ (\texttt{count-graphs}) & $+12.7\%$ (\texttt{logic}) \\
@@ -640,7 +640,7 @@ to pass data across chunk boundaries.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{../analysis/charts/thesis/tuple_standouts_only.pdf}
-  \caption[Relative run-time changes for \texttt{bfs} and \texttt{delaunay} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{bfs} and \texttt{delaunay} (MPL) under three configurations: default (\texttt{tuple}-vs-\texttt{tuple}), \texttt{baseline\_fixup}, and \texttt{-chunkify one}.}
+  \caption[Relative run-time changes for \texttt{bfs} and \texttt{delaunay} across control configurations]{Comparison of relative run-time changes across core counts for \texttt{bfs} and \texttt{delaunay} (MPL) under three configurations: default, \texttt{baseline\_fixup}, and \texttt{-chunkify one}.}
   \label{fig:tuple_standouts_only}
 \end{figure}
 
@@ -2106,7 +2106,7 @@ regression observed in \cref{tab:uarch_soa_delaunay}.
 
 \FloatBarrier
 
-\section{Benchmark noise under \texttt{-O1}} \label{sec:mlton_noise}
+\section{Benchmark Noise Under \texttt{-O1}} \label{sec:mlton_noise}
 We complete our evaluation with a short investigation of the performance
 instability observed under \texttt{-O1} (described in \cref{sec:methodology}) so
 as to motivate our choice of \texttt{-O3 -march=native} for the sections above.
@@ -2329,7 +2329,7 @@ effects), except for \texttt{checksum}, which exhibits swings of 9\% at
 (suggesting a missed fallthrough optimization).
 
 This confirms that trivial compiler changes can drive large performance swings
-(up to $\sim$1.5x) under the default C toolchain settings due to incidental
+(up to $\sim 1.5\times$) under the default C toolchain settings due to incidental
 code alignment effects, and justifies our use of \texttt{O3} as the benchmark
 configuration throughout this document.
 

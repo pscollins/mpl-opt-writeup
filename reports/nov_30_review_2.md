@@ -183,9 +183,7 @@ All 39 cited references in `solution.bbl` were checked against the primary liter
 1. **Stale `latex/solution.pdf` vs. `latex/chapters/conclusion.tex`:**
    - `latex/chapters/conclusion.tex` (`2026-11-30 18:56`) was modified 8 minutes after `latex/solution.pdf` (`18:48`) was last built, so page 105 (`solution.pdf` p. 117) still shows pre-edit text (`"grows monotonically"`, `"in order to enable"`, and the earlier opening paragraph). Re-run `make` in `latex/` before submission.
 
-2. **En-Dash Ligature Bug on CLI Flags (`\texttt{--delay=-1 --control=fifo}`, [evaluation.tex:108](../latex/chapters/evaluation.tex#L108)):**
-   - On `solution.pdf` p. 65 (numbered p. 53), `\texttt{--delay=-1 --control=fifo}` renders as **`–delay=-1 –control=fifo`** (single en-dashes) because `lmtt` (`defs.tex:50`) applies TeX `--` ligatures in `T1` encoding. (Verified via `grep` to be the only `\texttt{...--...}` in `latex/`.)
-   - **Fix:** Write `\texttt{-{}-delay=-1 -{}-control=fifo}`.
+2. ~~**En-Dash Ligature Bug on CLI Flags (`\texttt{--delay=-1 --control=fifo}`, [evaluation.tex:108](../latex/chapters/evaluation.tex#L108)):**~~ *(Resolved via `#29`.)*
 
 3. ~~**`64`/`80` X-Tick Label Overlap on 5-Column Appendix Trellis Plots (`solution.pdf` pp. 120, 123, 127, 131 — Figures A.3, A.7, A.11, A.15):**~~ *(Resolved via `#46`.)*
 
@@ -193,7 +191,7 @@ All 39 cited references in `solution.bbl` were checked against the primary liter
 
 5. **Minor Chart Formatting Polish (`build_charts_lib.py` / `build_thesis_charts.py`):**
    - **ASCII hyphen `-` vs. mathematical minus `−` (`\u2212`):** Charts using custom string formatting (`Figs. 5.2, 5.7, 5.8, 5.10, 5.11, 5.14, 5.15, 5.24, 5.25, 5.28` and `"Geomean: -1.0%"` badges) render ASCII hyphens `-`, whereas charts using Matplotlib's `PercentFormatter` render mathematical minus `−`.
-   - **Signed `-0.0%`:** Appears in Table 5.2 row 2 (`simple`, `-0.0%` at [evaluation.tex:225](../latex/chapters/evaluation.tex#L225)) and three Appendix binary-size geomean badges (`Figs. A.18b, A.22b, A.24b`).
+   - **Signed `-0.0%`:** Appears in ~~Table 5.2 row 2 (`simple`, `-0.0%` at [evaluation.tex:225](../latex/chapters/evaluation.tex#L225))~~ *(changed to `$0.0\%$` at `evaluation.tex:218`)* and three Appendix binary-size geomean badges (`Figs. A.18b, A.22b, A.24b`).
 
 6. **Single-Line Widow Page at End of Chapter 6 (`solution.pdf` p. 116 / numbered p. 104, [related_work.tex:260-261](../latex/chapters/related_work.tex#L260-L261)):**
    - Numbered page 104 contains only 7 words (`investigation in this area for both MPL and MLton.`). Tightening a paragraph in Chapter 6 by ~1 line (or adding `\looseness=-1` on one of the multi-line paragraphs on page 103) pulls Chapter 6 cleanly onto page 103 and eliminates the near-blank page.
@@ -202,9 +200,9 @@ All 39 cited references in `solution.bbl` were checked against the primary liter
    - In Figure 2.20b (`fig:pointer_chasing_bad_mem`), the 1-slot trailing gaps in Cache Line 0 (`line 2035`) and Cache Line 3 (`line 2069`) are labeled `8B`, whereas all wider gaps in the same figure say `16B unused`, `40B unused`, `48B unused`, `32B unused`. If space is too tight for `8B unused`, noting in the caption or using hatching/consistent styling avoids misreading `8B` as an occupied metadata slot.
 
 8. **Captions & List of Figures (`solution.lof`) Polish:**
-   - **Stale chart-legend name in caption ([evaluation.tex:643](../latex/chapters/evaluation.tex#L643), `fig:tuple_standouts_only`):** Reads `default (\texttt{tuple}-vs-\texttt{tuple})`, whereas the legend in `tuple_standouts_only.pdf` was renamed to `Default`. Drop `(\texttt{tuple}-vs-\texttt{tuple})`.
+   - ~~**Stale chart-legend name in caption ([evaluation.tex:643](../latex/chapters/evaluation.tex#L643), `fig:tuple_standouts_only`):** Reads `default (\texttt{tuple}-vs-\texttt{tuple})`, whereas the legend in `tuple_standouts_only.pdf` was renamed to `Default`. Drop `(\texttt{tuple}-vs-\texttt{tuple})`.~~ *(Resolved via `#33`.)*
    - **Missing `[Short title]` on math-heavy captions ([shallowflatten.tex:869, 894](../latex/chapters/shallowflatten.tex#L869)):** Figure 4.7 (`line 869`) dumps 23 words + $`[\![\, P \,]\!]_\Phi^*`$, $`\kappa \in \{\mathtt{array}, \mathtt{vector}\}`$, $`[\![\, \vec{\tau} \,]\!]_\Phi`$ across 3 lines in `solution.lof` (`solution.pdf` p. viii); Figure 4.8 (`line 894`) also lacks a `[Short title]`.
-   - **Missing hyphen in caption ([shallowflatten.tex:1230](../latex/chapters/shallowflatten.tex#L1230)):** Writes `SoA \texttt{ShallowFlatten}` instead of `SoA-\texttt{ShallowFlatten}` (unlike `lines 98, 240, 1829, 1941, 2025`).
+   - ~~**Missing hyphen in caption ([shallowflatten.tex:1230](../latex/chapters/shallowflatten.tex#L1230)):** Writes `SoA \texttt{ShallowFlatten}` instead of `SoA-\texttt{ShallowFlatten}` (unlike `lines 98, 240, 1829, 1941, 2025`).~~ *(Resolved via `#28`.)*
    - **LOF trailing-period & nested-`\cref` consistency:** In `solution.lof`, 30/32 Chapter 5 entries omit trailing periods, except [evaluation.tex:370](../latex/chapters/evaluation.tex#L370) (Fig. 5.3) and [evaluation.tex:837](../latex/chapters/evaluation.tex#L837) (Fig. 5.9), which lack `[Short title]`s and inherit `.` (while Chapters 2–4 end with `.` and Chapter 5 / Appendix A / `solution.lot` omit `.`). Also, captions at `background.tex:411, 442, 485, 526, 1444` and `preflatten.tex:1156` put `\cref{...}` into `solution.lof`, creating nested hyperlinks in the List of Figures.
 
 ---
@@ -214,21 +212,21 @@ All 39 cited references in `solution.bbl` were checked against the primary liter
 1. **Concrete Spelling, Grammar, & Punctuation Bugs:**
    - ~~**[preflatten.tex:13](../latex/chapters/preflatten.tex#L13):** Typo `slighly` $\to$ `slightly` (and `; with examples` inside the parenthetical reads cleaner as `, with examples`).~~ *(Resolved via `#18`.)*
    - ~~**[preflatten.tex:824-825](../latex/chapters/preflatten.tex#L824-L825):** Standalone sentence fragment `\cref{fig:preflatten_fix_call}.` (`"...at most a single argument). \cref{fig:preflatten_fix_call}."` renders as `"Figure 3.11d."`; compare `, \cref{...}.` on lines `800, 807, 814`).~~ *(Resolved via `#21`.)*
-   - **[related_work.tex:29](../latex/chapters/related_work.tex#L29):** Article typo `an parallel dialect of SML` $\to$ `a parallel dialect of SML`.
+   - ~~**[related_work.tex:29](../latex/chapters/related_work.tex#L29):** Article typo `an parallel dialect of SML` $\to$ `a parallel dialect of SML`.~~ *(Resolved via `#41`.)*
    - ~~**[introduction.tex:23-24](../latex/chapters/introduction.tex#L23-L24):** Missing closing comma after appositive parenthetical: `The second, \texttt{ShallowFlatten} (building on top of \texttt{DeepFlatten}) transforms...` $\to$ add `,` after `)` to match lines `20-21` (`the first, \texttt{CallFlatten} (building on top of \texttt{Flatten}), specializes...`).~~ *(Resolved via `#1`.)*
    - ~~**[background.tex:1011-1013, 1097-1099](../latex/chapters/background.tex#L1011-L1013):** Comma splices in captions of Figures 2.11 and 2.12 (`"...payload, fields/metadata are accessed..."` and `"...element, elements/metadata are accessed..."` $\to$ replace `,` with `;`).~~ *(Resolved via `#10`.)*
    - ~~**[background.tex:2320](../latex/chapters/background.tex#L2320):** Extraneous `the` in `lowering from the \texttt{SXML} to \texttt{SSA}` $\to$ `lowering from \texttt{SXML} to \texttt{SSA}`.~~ *(Resolved via `#16`.)*
    - ~~**[preflatten.tex:281](../latex/chapters/preflatten.tex#L281):** `\texttt{jump}` is formatted as an `SSA` keyword (`fig:ssa_grammar` uses `goto`); write plain `static jump` or `direct \texttt{goto}`.~~ *(Resolved via `#19`.)*
    - ~~**[preflatten.tex:780](../latex/chapters/preflatten.tex#L780):** `flattening a \texttt{ConApp} yields a single argument` $\to$ `flattening such a \texttt{ConApp}` (since line `778` restricts to non-nullary constructors; nullary constructors yield 0 arguments, as noted on line `824`).~~ *(Resolved via `#21`.)*
-   - **[evaluation.tex:2332](../latex/chapters/evaluation.tex#L2332):** `(up to $\sim$1.5x)` uses text `x` instead of math `(up to $\sim 1.5\times$)` (compare `$1.5\times$` on line `2120`).
+   - ~~**[evaluation.tex:2332](../latex/chapters/evaluation.tex#L2332):** `(up to $\sim$1.5x)` uses text `x` instead of math `(up to $\sim 1.5\times$)` (compare `$1.5\times$` on line `2120`).~~ *(Resolved via `#39`.)*
    - **[conclusion.tex:28-30](../latex/chapters/conclusion.tex#L28-L30):** Missing conjunction `or` between parallel clauses: `(perhaps moving \texttt{Flatten} ..., perhaps expanding \texttt{SSA})` $\to$ `, or perhaps expanding \texttt{SSA})`.
 
 2. **Document-Wide Style & Formatting Consistency:**
    - **`higher order functions` vs. `higher-order functions`:** Unhyphenated at [background.tex:2309, 2314](../latex/chapters/background.tex#L2309); hyphenated everywhere else (`background.tex:64, 2316, 2365, 2376, 2441`, `related_work.tex:21, 28, 74`).
-   - **`vs` vs. `vs.`:** Undotted `vs` at `background.tex:303`, `shallowflatten.tex:41`, `evaluation.tex:40, 41, 985, 1735, 1909, 1929, 2316` vs. dotted `vs.` at `evaluation.tex:1981-1985, 2097-2099` and throughout `appendix_evaluation.tex`.
+   - **`vs` vs. `vs.`:** Undotted `vs` at ~~`background.tex:303`~~, ~~`shallowflatten.tex:41`~~, `evaluation.tex:40, 41, 985, 1735, 1909, 1929, 2316` vs. dotted `vs.` at `evaluation.tex:1981-1985, 2097-2099` and throughout `appendix_evaluation.tex`.
    - **`cacheline(s)` vs. `cache line(s)`:** One word at `background.tex:2089, 2099, 2111, 2118`, `evaluation.tex:2068, 2136` vs. two words at `background.tex:2024, 2079, 2183`, `shallowflatten.tex:90`.
    - **Hyphens after `-ly` adverbs:** `newly-created` (`preflatten.tex:844`), `newly-emitted`, `newly-allocated` vs. unhyphenated `newly specialized` / `newly flattened` elsewhere.
-   - **Section heading case:** Almost all `\section` headings use Title Case, except [background.tex:871](../latex/chapters/background.tex#L871) (`\section{Flattening optimizations}`) and [evaluation.tex:2109](../latex/chapters/evaluation.tex#L2109) (`\section{Benchmark noise under \texttt{-O1}}`).
+   - ~~**Section heading case:** Almost all `\section` headings use Title Case, except [background.tex:871](../latex/chapters/background.tex#L871) (`\section{Flattening optimizations}`) and [evaluation.tex:2109](../latex/chapters/evaluation.tex#L2109) (`\section{Benchmark noise under \texttt{-O1}}`).~~ *(Resolved via `#8` and `#38`.)*
 
 ---
 
@@ -266,28 +264,28 @@ The checklist below orders every actionable item above sequentially from front m
 - [ ] **[#23]** [preflatten.tex:1156](../latex/chapters/preflatten.tex#L1156) — Remove `\cref{...}` from the `[Short title]` of Figure 3.12 so `solution.lof` has no nested link.
 
 ### Chapter 4 (`shallowflatten.tex`)
-- [ ] **[#24]** [shallowflatten.tex:41](../latex/chapters/shallowflatten.tex#L41) — Standardize `vs` $\to$ `vs.`.
+- [x] **[#24]** ~~[shallowflatten.tex:41](../latex/chapters/shallowflatten.tex#L41) — Standardize `vs` $\to$ `vs.`.~~ *(Changed `vs` to `vs.\` at `shallowflatten.tex:41`.)*
 - [ ] **[#25]** [shallowflatten.tex:836-848, 869, 894](../latex/chapters/shallowflatten.tex#L836-L894) — Add `\tau_0\;\mathtt{ref}` recursive descent to $`[\![\, \tau \,]\!]_\Phi`$ in Figure 4.7, generalize function return type `-> \tau` to `-> \vec{\tau}'`, and add concise `[Short title]`s to Figures 4.7 (`line 869`) and 4.8 (`line 894`) for `solution.lof`.
 - [ ] **[#26]** [shallowflatten.tex:972-976](../latex/chapters/shallowflatten.tex#L972-L976) — Clarify that unsupported container `prim`s abort compilation (`Option` exception in prototype) and state in Figure 4.7's caption that input programs are assumed free of unsupported container `prim`s on flattenable types.
 - [ ] **[#27]** [shallowflatten.tex:1147-1151, 1186-1191](../latex/chapters/shallowflatten.tex#L1147-L1191) — Rename `eq: bool` in `bb0` of Figures 4.11b (`fig:soa_eq_orig`) and 4.11c (`fig:soa_eq_bad`) to `eq0` so dominated `block join(eq: bool):` does not re-bind `eq`.
-- [ ] **[#28]** [shallowflatten.tex:1230, 1241-1242](../latex/chapters/shallowflatten.tex#L1230) — Hyphenate `SoA-\texttt{ShallowFlatten}` in Figure 4.11's caption (`line 1230`), and qualify *"implement the **general** (or **heterogeneous**) AoS transformation"* at `lines 1241-1242`.
+- [ ] **[#28]** [shallowflatten.tex:1230, 1241-1242](../latex/chapters/shallowflatten.tex#L1230) — ~~Hyphenate `SoA-\texttt{ShallowFlatten}` in Figure 4.11's caption (`line 1230`)~~ *(hyphenated at `shallowflatten.tex:1230`)*, and qualify *"implement the **general** (or **heterogeneous**) AoS transformation"* at `lines 1241-1242`.
 
 ### Chapter 5 (`evaluation.tex`)
-- [ ] **[#29]** [evaluation.tex:108](../latex/chapters/evaluation.tex#L108) — Break `--` ligature in `\texttt{-{}-delay=-1 -{}-control=fifo}` so PDF page 53 renders `--` instead of en-dashes `–`.
+- [x] **[#29]** ~~[evaluation.tex:108](../latex/chapters/evaluation.tex#L108) — Break `--` ligature in `\texttt{-{}-delay=-1 -{}-control=fifo}` so PDF page 53 renders `--` instead of en-dashes `–`.~~ *(Updated to `\texttt{-{}-delay=-1 -{}-control=fifo}` at `evaluation.tex:108`.)*
 - [ ] **[#30]** [evaluation.tex:173](../latex/chapters/evaluation.tex#L173) — Refine `-chunkify one` `ConApp` summary (*"a small win (on the order of 1%)"* $\to$ *"broadly neutral, with a small 2.9% win on MLton `parallel-ml-bench`"*).
 - [ ] **[#31]** [evaluation.tex:370, 837](../latex/chapters/evaluation.tex#L370) — Add `[Short title]`s without trailing periods to Figures 5.3 and 5.9 to match the other 30 Chapter 5 LOF entries.
 - [ ] **[#32]** [evaluation.tex:379-390, 445-446](../latex/chapters/evaluation.tex#L379-L390) — Clarify that `delaunay` and `bfs` parallelize via fork-join divide-and-conquer and use CAS to resolve target-vertex conflicts; fix `makeTreeBounded` description (`lines 389-390`: runs inside the timed region during early quadtree rebuilds $\le n/10$, not outside it); change *"identical to `parfor`"* (`line 445`) to *"analogous to `parfor`"*.
-- [ ] **[#33]** [evaluation.tex:643](../latex/chapters/evaluation.tex#L643) — Remove stale `(\texttt{tuple}-vs-\texttt{tuple})` from `fig:tuple_standouts_only` caption to match the chart's `Default` legend.
+- [x] **[#33]** ~~[evaluation.tex:643](../latex/chapters/evaluation.tex#L643) — Remove stale `(\texttt{tuple}-vs-\texttt{tuple})` from `fig:tuple_standouts_only` caption to match the chart's `Default` legend.~~ *(Removed `(\texttt{tuple}-vs-\texttt{tuple})` at `evaluation.tex:643`.)*
 - [ ] **[#34]** [evaluation.tex:1001, 1837](../latex/chapters/evaluation.tex#L1001) — Note that MLton sequential benchmark runs in `analysis/config.json` used `maxWidthSameType:4` (yielding identical binaries to `3`).
 - [ ] **[#35]** [evaluation.tex:1082-1088](../latex/chapters/evaluation.tex#L1082-L1088) — Mention that `quickhull`'s `parSplit` also allocates temporary `(int * int) array` scan buffers flattened by `ShallowFlatten` (matching `lines 1205-1208`).
 - [ ] **[#36]** [evaluation.tex:1297](../latex/chapters/evaluation.tex#L1297) — Qualify `Array.tabulate` in `fig:linearrec_after` (and optionally standardize undotted `vs` at `evaluation.tex:40, 41, 985, 1735, 1909, 1929, 2316`).
 - [ ] **[#37]** [evaluation.tex:1751-1753, 1783-1790, 1802](../latex/chapters/evaluation.tex#L1751-L1802) — Change *"automatic GC"* to *"concurrent GC"* (`lines 1751, 1802`, matching `line 154`), and change *"full-suite geomean impact"* (`line 1783`) to *"impacted-benchmark geomean"* (optionally adding `(11/34 impacted)` to `line 1790`).
-- [ ] **[#38]** [evaluation.tex:2102-2105, 2109](../latex/chapters/evaluation.tex#L2102-L2109) — Add *"at low core counts"* to the `sync_gc` `delaunay` AoS-vs-SoA remark (`line 2103`), and optionally Title Case `\section{Benchmark Noise Under \texttt{-O1}}` (`line 2109`).
-- [ ] **[#39]** [evaluation.tex:2115, 2246, 2319, 2322, 2332](../latex/chapters/evaluation.tex#L2115) — Change `50\%` $\to$ `56\%` (`line 2115`), align `Chunkify` stage wording (`line 2246` with `line 2232`), fix double-rounding `7.3\%` $\to$ `7.2\%` (`line 2319`, exact `7.248%`) and `7.5\%` $\to$ `7.4\%` (`line 2322`, exact `7.446%`), and typeset `(up to $\sim 1.5\times$)` (`line 2332`).
+- [ ] **[#38]** [evaluation.tex:2102-2105, 2109](../latex/chapters/evaluation.tex#L2102-L2109) — Add *"at low core counts"* to the `sync_gc` `delaunay` AoS-vs-SoA remark (`line 2103`), and ~~optionally Title Case `\section{Benchmark Noise Under \texttt{-O1}}` (`line 2109`)~~ *(capitalized at `evaluation.tex:2109`)*.
+- [ ] **[#39]** [evaluation.tex:2115, 2246, 2319, 2322, 2332](../latex/chapters/evaluation.tex#L2115) — Change `50\%` $\to$ `56\%` (`line 2115`), align `Chunkify` stage wording (`line 2246` with `line 2232`), fix double-rounding `7.3\%` $\to$ `7.2\%` (`line 2319`, exact `7.248%`) and `7.5\%` $\to$ `7.4\%` (`line 2322`, exact `7.446%`), and ~~typeset `(up to $\sim 1.5\times$)` (`line 2332`)~~ *(updated at `evaluation.tex:2332`)*.
 
 ### Chapter 6 (`related_work.tex`), Chapter 7 (`conclusion.tex`), Bibliography, Charts, & Build
 - [ ] **[#40]** [related_work.tex:4-5](../latex/chapters/related_work.tex#L4-L5) — Change `"the original Flatten transformation of \citet{flat-paper}"` $\to$ `"formalized by \citet{flat-paper}"`.
-- [ ] **[#41]** [related_work.tex:29](../latex/chapters/related_work.tex#L29) — Fix typo `an parallel dialect` $\to$ `a parallel dialect`.
+- [x] **[#41]** ~~[related_work.tex:29](../latex/chapters/related_work.tex#L29) — Fix typo `an parallel dialect` $\to$ `a parallel dialect`.~~ *(Fixed at `related_work.tex:29`.)*
 - [ ] **[#42]** [related_work.tex:42-45, 99-100, 106-108, 218-223](../latex/chapters/related_work.tex#L218-L223) — Resolve singular-verb / plural-pronoun shifts on single-author `\citet` citations (especially `Titzer [33] explores ... they choose ... they remark` at `lines 218-223`).
 - [ ] **[#43]** [related_work.tex:246-248, 260-261](../latex/chapters/related_work.tex#L246-L261) — Change `"proposed"` $\to$ `"popularized"` for `\citep{nesl-paper}` on `quickhull`/`linearrec` (`line 247`), and tighten Chapter 6 by ~1 line to eliminate the 7-word widow page 104 (`solution.pdf` p. 116).
 - [ ] **[#44]** [conclusion.tex:28-30](../latex/chapters/conclusion.tex#L28-L30) — Insert `or` before `perhaps expanding \texttt{SSA})`.
