@@ -223,15 +223,15 @@ SoA and AoS ``[d]epending on the compilation target.'' In line with our
 observations above, the author remarks that extreme flattening can be harmful
 for large tuples.
 
-\citet{automating-adhoc-paper} propose a generic mechanism (in the context of
-the Scala compiler) to allow programmers to annotate regions of code with representation
+\citet{automating-adhoc-paper} propose a generic mechanism (for the Scala
+compiler) allowing programmers to annotate code regions with representation
 decisions (e.g. all arrays within a particular region use an SoA representation,
 or all 32-bit complex numbers use a packed 64-bit representation). Their
 approach is similar to ours in that their transformation inserts ``coercion''
-operations at the boundary of such regions in order to ensure the correct
-representations (analogously to our inserted pack/unpack sequences); their
-approach is different in that both the transformation heuristic and the data
-representations are provided by the programmer.
+operations at region boundaries to ensure the correct representations
+(analogously to our inserted pack/unpack sequences); their approach differs in
+that both the transformation heuristic and the data representations are provided
+by the programmer.
 
 \citet{object-inlining} address the problem of the MLton \texttt{DeepFlatten}
 pass in the context of object-oriented languages, proposing a mechanism to
