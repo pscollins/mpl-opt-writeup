@@ -199,7 +199,7 @@ def plot_sweep_grid(records: list[dict], out_prefix: Path) -> None:
             if decimals == 0:
                 ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, integer=True))
             else:
-                ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
+                ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, steps=[1, 2, 3, 5, 10]))
             ax.tick_params(axis="x", labelsize=6.8, length=2.5, pad=1.5)
             ax.tick_params(axis="y", labelsize=6.8, length=2.5, pad=1.5)
             ax.grid(True, linestyle=":", alpha=0.5, zorder=0)

@@ -2250,7 +2250,7 @@ The most salient feature of the \texttt{DeepFlatten} analysis for our purposes
 is that it never inserts coercion pack/unpack sequences around
 container-of-tuple operations: any program construct that operates on the
 container's elements as \texttt{tuple} objects rather than accessing their
-fields (for example, passing a \texttt{tuple} as an an argument to an
+fields (for example, passing a \texttt{tuple} as an argument to an
 unflattenable function, or capturing a \texttt{tuple} in a closure environment)
 ``poisons'' an entire connected component of the dataflow graph, preventing
 flattening. This is a maximally conservative strategy, and as we will see below,
@@ -2306,18 +2306,17 @@ it seems to miss substantial performance opportunities in practice.
 Although not strictly a flattening optimization, the MLton \texttt{Polyvariance}
 pass is also relevant to the optimizations we will explore here.
 \texttt{Polyvariance} runs on the \texttt{SXML} IR, where the representation
-still has higher order functions and implicit closure captures (all that has
-been removed are the \texttt{module} constructs, which are irrelevant from the
-perspective of performance). Here, we will represent \texttt{SXML} IR as plain
-SML, since the two are identical for our purposes.
+still has higher order functions and implicit closure captures. Here, we will
+represent \texttt{SXML} IR as plain SML, since the two are identical for our
+purposes.
 
-The \texttt{Polyvariance} pass duplicates higher order functions at their
+The \texttt{Polyvariance} pass duplicates higher-order functions at their
 callsites, as depicted in \cref{fig:polyvar_sml_example}. Whether or not it
 chooses to duplicate the definition of a particular higher-order function is
 controlled by a heuristic cost model based on the product of how many times the
 function is called and how large the function body is. The benefit of this
 transformation is its impact on closure conversion, which takes place as part of
-the lowering from the \texttt{SXML} to \texttt{SSA}.
+the lowering from \texttt{SXML} to \texttt{SSA}.
 
 %% The benefit of this pass that is relevant to our discussion here is the impact
 %% on closure conversion, which takes places as part of the $\texttt{SXML}
