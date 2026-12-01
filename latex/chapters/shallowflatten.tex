@@ -843,6 +843,7 @@ final result of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
       &= \begin{cases}
            \Phi(\tau) & \text{if } 2 \le w_c^\Phi(\tau) \le W \\
            \sembrack{\tau_0}_\Phi\;\kappa & \text{if } \tau = \tau_0\;\kappa \text{ and } \neg(2 \le w_c^\Phi(\tau) \le W) \\
+           \sembrack{\tau_0}_\Phi\;\mathtt{ref} & \text{if } \tau = \tau_0\;\mathtt{ref} \\
            \sembrack{\tau_1}_\Phi * \cdots * \sembrack{\tau_n}_\Phi & \text{if } \tau = \tau_1 * \cdots * \tau_n \\
            \tau & \text{otherwise}
          \end{cases} \\
@@ -866,7 +867,7 @@ final result of the pass is the fixed-point $\sembrack{P}_\Phi^*$.
          \end{cases}
   \end{aligned}
   \]
-  \caption{Top-level AST traversal, recursive type descent, fixed-point closure $\sembrack{P}_\Phi^*$, and unflattenable statement rules for \texttt{ShallowFlatten} ($\kappa \in \{\mathtt{array}, \mathtt{vector}\}$, with $\sembrack{\vec{\tau}}_\Phi$ applied elementwise).}
+  \caption[Top-level AST traversal and fixed-point closure for \texttt{ShallowFlatten}.]{Top-level AST traversal, recursive type descent, fixed-point closure $\sembrack{P}_\Phi^*$, and unflattenable statement rules for \texttt{ShallowFlatten} ($\kappa \in \{\mathtt{array}, \mathtt{vector}\}$, with $\sembrack{\vec{\tau}}_\Phi$ applied elementwise).}
   \label{fig:shallow_flat_toplevel}
 \end{figure}
 
@@ -891,7 +892,7 @@ See \cref{fig:shallow_flat_types} for a formalization.
       &= \tau\;\kappa
   \end{aligned}
   \]
-  \caption{Flavor-dependent type transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $\kappa \in \{\mathtt{array}, \mathtt{vector}\}$ and $n \ge 2$.}
+  \caption[Flavor-dependent type transformations for \texttt{ShallowFlatten}.]{Flavor-dependent type transformations $\Phi_{\texttt{SoA}}$ and $\Phi_{\texttt{AoS}}$ for $\kappa \in \{\mathtt{array}, \mathtt{vector}\}$ and $n \ge 2$.}
   \label{fig:shallow_flat_types}
 \end{figure}
 
