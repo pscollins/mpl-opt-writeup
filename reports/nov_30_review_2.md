@@ -145,8 +145,7 @@ If triaging before final submission, the **highest-priority items** are:
 1. **SSA Single-Assignment & Dominator-Scoping Violations in `fig:soa_eq_orig` and `fig:soa_eq_bad` ([shallowflatten.tex:1147-1151, 1186-1191](../latex/chapters/shallowflatten.tex#L1147-L1191)):**
    - In both Figure 4.11b (`lines 1147-1151`) and Figure 4.11c (`lines 1186-1191`), `bb0` binds `eq: bool = prim MLton_eq[...](a, b)`, jumps via `goto join(eq)`, and dominated `block join(eq: bool):` **re-binds `eq`**, violating SSA single-assignment and dominator scoping (`background.tex:166-170`). Rename `bb0`'s local variable to `eq0` (matching Figure 4.11d at `lines 1208, 1223`).
 
-2. **Duplicate Variable Binder Between `case` Pattern and Target Block Parameter ([background.tex:2486, 2488](../latex/chapters/background.tex#L2486-L2488)):**
-   - In `fig:hofo_env_example_ssa`, `| xEnv_AddBias(bias) => goto bb3(bias)` binds pattern variable `bias` in `bb0` and `block bb3(bias: int):` re-binds `bias` in the same function `doOp`. Rename the pattern binder to `bias0` (matching `Env1(t0) => goto bb1(t0)` / `block bb1(t1: a * b)` at `preflatten.tex:359, 362`).
+2. ~~**Duplicate Variable Binder Between `case` Pattern and Target Block Parameter ([background.tex:2486, 2488](../latex/chapters/background.tex#L2486-L2488)):**~~ *(Resolved via `#17`.)*
 
 3. ~~**Uncommented Prose Placeholder Inside `{python}` Block ([background.tex:146](../latex/chapters/background.tex#L146)):**~~ *(Resolved via `#4`.)*
 
@@ -261,7 +260,7 @@ The checklist below orders every actionable item above sequentially from front m
 - [x] **[#14]** ~~[background.tex:2024, 2035, 2069, 2089](../latex/chapters/background.tex#L2035) — Clarify `8B` unused gap labels in Figure 2.20b (`lines 2035, 2069`) and standardize `cacheline` vs. `cache line`.~~ *(Standardized `cacheline(s)` $\to$ `cache line(s)` at `background.tex:2089-2118`; skipped Figure 2.20b `8B` label edit.)*
 - [x] **[#15]** ~~[background.tex:2251-2255](../latex/chapters/background.tex#L2251-L2255) — Replace *"copying `tuple` objects between two containers"* (which `DeepFlatten` actually flattens cleanly!) with *"passing a `tuple` element as a basic-block or function argument"*.~~ *(Updated to `"passing a \texttt{tuple} as an argument to an unflattenable function"` at `background.tex:2253-2254`.)*
 - [x] **[#16]** ~~[background.tex:2308-2320](../latex/chapters/background.tex#L2308-L2320) — Fix false `SXML` parenthetical (*"all that has been removed are the `module` constructs"* — polymorphism, pattern matching, and exceptions are also gone), hyphenate `higher-order functions` (`lines 2309, 2314`), and drop `the` in `from the \texttt{SXML} to \texttt{SSA}` (`line 2320`).~~ *(Dropped the `SXML` parenthetical, hyphenated `higher-order functions` at `background.tex:2309, 2313`, and dropped `the` at `background.tex:2319`.)*
-- [ ] **[#17]** [background.tex:2486, 2488](../latex/chapters/background.tex#L2486-L2488) — Rename `xEnv_AddBias(bias)` pattern binder to `bias0` (`| xEnv_AddBias(bias0) => goto bb3(bias0)`) so `bias` is not bound twice in `doOp`.
+- [x] **[#17]** ~~[background.tex:2486, 2488](../latex/chapters/background.tex#L2486-L2488) — Rename `xEnv_AddBias(bias)` pattern binder to `bias0` (`| xEnv_AddBias(bias0) => goto bb3(bias0)`) so `bias` is not bound twice in `doOp`.~~ *(Renamed pattern binder to `bias0` at `background.tex:2485`.)*
 
 ### Chapter 3 (`preflatten.tex`)
 - [ ] **[#18]** [preflatten.tex:13](../latex/chapters/preflatten.tex#L13) — Fix typo `slighly` $\to$ `slightly` (and `; with` $\to$ `, with`).

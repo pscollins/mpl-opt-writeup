@@ -2482,7 +2482,7 @@ def doOp(l: int, r: int, env: lambda1) -> int:
     case env of
       xEnv_add => goto bb1()
     | xEnv_sub => goto bb2()
-    | xEnv_AddBias(bias) => goto bb3(bias)
+    | xEnv_AddBias(bias0) => goto bb3(bias0)
   # ... bb1, bb2 as above ...
   block bb3(bias: int):
     t: int = prim Word32_add (l, r)
