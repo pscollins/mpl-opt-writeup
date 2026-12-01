@@ -815,13 +815,13 @@ entry block of the function, \cref{fig:preflatten_rebind_block}.
 
 
 \item For each caller \texttt{callN} of a function \texttt{f}\footnote{
-Here, \texttt{f} ranges over \textit{all} functions in the program -- both
-``original'' functions and newly-emitted specialization, recursively
-re-directing all flattenable calls in the new specializations as they are
+Here, \texttt{callN} ranges over callsites in \textit{all} functions in the
+program -- both ``original'' functions and newly emitted specializations,
+redirecting all flattenable calls in the new specializations as they are
 created, so as to solve the case of \cref{fig:good_flat_rec_func_ssa}.
 Convergence is guaranteed in a single step because $\sigma$ only
-contains \texttt{Flatten} decisions for \texttt{callN} labels in the original
-program: consequently, our recursive rewrite step must run \textit{before}
+contains flattening decisions for \texttt{callN} labels in the original
+program: consequently, this rewrite step must run \textit{before}
 alpha-renaming for correctness.}, for each argument with the
 decision \texttt{Flatten} or $\texttt{Flatten}_C$, we elide the access to the
 temporary \texttt{tuple} or \texttt{datatype} object (respectively), relying on
@@ -832,10 +832,9 @@ arguments directly (which, prior to \texttt{Flatten}, is at most a single
 argument), \cref{fig:preflatten_fix_call}.
 
 
-\item Finally, we combine the rewritten original functions and their specializations
-(\cref{fig:preflatten_recurse}) and assign fresh variable and block names in
-newly created functions to restore the SSA
-property, \cref{fig:preflatten_recurse}.
+\item Finally, we combine the rewritten original functions and their
+specializations and assign fresh variable and block names in newly created
+functions to restore the SSA property, \cref{fig:preflatten_recurse}.
 
 \end{itemize}
 
