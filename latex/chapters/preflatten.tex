@@ -10,7 +10,7 @@ definitions.
 The basic intuition is: whenever a \texttt{tuple} allocation feeds directly into
 a function call, we can eliminate the \texttt{tuple} from the function signature
 by moving the allocation from the caller to the callee (depicted
-in \cref{fig:pre_flatten_example}; with examples in this section slighly
+in \cref{fig:pre_flatten_example}, with examples in this section slightly
 simplified for brevity). So long as the arguments to the flattened function can
 pass in registers, this should be no more expensive than the original call; we
 have simply delayed copying the tuple members from registers into memory.
@@ -278,7 +278,7 @@ eliminating it entirely in case it is now dead.
 
 \item \texttt{KnownCase}: when a \texttt{ConApp} constructor call is pushed all
 the way down to the \texttt{case} statement that consumes it, \texttt{KnownCase}
-replaces the \texttt{case} statement with a static \texttt{jump}
+replaces the \texttt{case} statement with a static \texttt{goto}
 (\cref{fig:simplify_known_case}).
 
 \item \texttt{Flatten}: if \texttt{CallFlatten} runs before \texttt{Flatten}, then
@@ -776,7 +776,7 @@ copy rather than simply leaving data resident in registers across a call
 boundary. Tail calls, by contrast, are more likely to pass data in registers.
 For the \texttt{ConApp} case, no such tradeoff exists: prior to
 the \texttt{Flatten} pass, all non-nullary \texttt{datatype} constructors are
-unary (with either a scalar payload or a tuple payload), and so flattening
+unary (with either a scalar payload or a tuple payload), and so flattening such
 a \texttt{ConApp} yields a single argument that is no more expensive to pass
 than the original \texttt{datatype} object.
 
@@ -821,8 +821,7 @@ elide the access to the temporary \texttt{tuple} or \texttt{datatype} object
 allocation itself: \texttt{Flatten} passes the arguments to the \texttt{tuple}
 as a flat sequence of variables, while $\texttt{Flatten}_C$ passes
 the \texttt{ConApp} arguments directly (which, prior to \texttt{Flatten}, is
-at most a single argument).
-\cref{fig:preflatten_fix_call}.
+at most a single argument), \cref{fig:preflatten_fix_call}.
 
 
 %% \item We emit fresh, globally unique names for all
@@ -841,7 +840,7 @@ at most a single argument).
 Finally, if no new specializations were emitted ($\mathcal{N} = \emptyset$), or
 if we have reached a user-configurable iteration limit, the transformation
 terminates (at which point we assign fresh variable and block names in
-newly-created functions to restore the SSA property).
+newly created functions to restore the SSA property).
 Otherwise, it is recursively applied under the same decision $\sigma$ to the
 sub-program composed only of new function definitions
 (\cref{fig:preflatten_recurse}), enabling the flattening of recursive calls as
