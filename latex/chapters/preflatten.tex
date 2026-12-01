@@ -837,14 +837,14 @@ at most a single argument), \cref{fig:preflatten_fix_call}.
 %% skip talking completely about the renaming?}
 
 \item
-Finally, if no new specializations were emitted ($\mathcal{N} = \emptyset$), or
-if we have reached a user-configurable iteration limit, the transformation
-terminates (at which point we assign fresh variable and block names in
-newly created functions to restore the SSA property).
-Otherwise, it is recursively applied under the same decision $\sigma$ to the
-sub-program composed only of new function definitions
-(\cref{fig:preflatten_recurse}), enabling the flattening of recursive calls as
-illustrated in \cref{fig:good_flat_rec_func_ssa}.
+Finally, we combine the rewritten original functions and their specializations
+(\cref{fig:preflatten_recurse}) and assign fresh variable and block names in
+newly created functions to restore the SSA property. Because
+$\flatsem{F_j}^{\vec{d}}$ also rewrites the blocks $B_0 \cdots B_k$ under
+$\sigma$, recursive calls inside specialized functions are redirected as well
+(as in \cref{fig:good_flat_rec_func_ssa}). In our implementation, newly emitted
+specializations are rewritten iteratively up to a configurable step bound
+(aborting on non-convergence) before alpha-renaming.
 
 %% Finally, we extend $\sigma$ with the result of applying the analysis to each
 %% newly emitted flat function $\texttt{f}_{\vec{d}}$ to obtain a (perhaps larger)
@@ -913,12 +913,12 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
         &= \mathtt{def}\ f_j(x_1{:}\tau_1, \dots, x_n{:}\tau_n) \mathrel{\texttt{->}} \tau : \flatsem{B_0} \cdots \flatsem{B_k} \\
       \flatsem{F_j}^{\vec{d}}
         &= \mathtt{def}\ f_{j,\vec{d}}\big(\pi(x_1{:}\tau_1, d_1), \dots, \pi(x_n{:}\tau_n, d_n)\big) \mathrel{\texttt{->}} \tau : \\
-        &\qquad \mathtt{bbBind}_{\vec{d}}\ B_0 \cdots B_k
+        &\qquad \mathtt{bbBind}_{\vec{d}}\ \flatsem{B_0} \cdots \flatsem{B_k}
            \qquad (\vec{d} \neq \texttt{Preserve}^n) \\
       \pi(x{:}\tau, \texttt{Preserve}) &= x{:}\tau \\
       \pi(x{:}\tau_1 * \cdots * \tau_k, \texttt{Flatten}) &= x^{(1)}{:}\tau_1, \dots, x^{(k)}{:}\tau_k \\
       \pi(x{:}T, \texttt{Flatten}_C) &= x^{(1)}{:}\tau_1, \dots, x^{(k)}{:}\tau_k
-        \qquad \text{where } C\ [\mathtt{of}\ \tau_1, \dots, \tau_k] \text{ in } T\; (k \ge 0)
+        \qquad \text{where } C\ [\mathtt{of}\ \tau_1, \dots, \tau_k] \text{ in } T
     \end{aligned}
     \]
   \end{subfigure}
@@ -961,25 +961,20 @@ $\texttt{Preserve}^n$ corresponds to the original, unspecialized function.
   \end{subfigure}
 
   \begin{subfigure}{\textwidth}
-    \caption{Recursively transforming newly emitted specializations}
+    \caption{Assembling rewritten original and specialized functions}
     \label{fig:preflatten_recurse}
     \[
     \begin{aligned}
       \mathcal{D}(F_j)
         &= \big\{\, \sigma(f_j, \texttt{callN}) \;\big|\; \texttt{callN} \text{ is a call to } f_j \,\big\}
            \setminus \{ \texttt{Preserve}^{n_j} \} \\
-      \mathcal{N}
-        &= \textstyle\bigcup_{F_j \in \mathcal{F}}
-             \left\{ \flatsem{F_j}^{\vec{d}} \;\middle|\; \vec{d} \in \mathcal{D}(F_j) \right\} \\
       \flatsem{\mathcal{F}}
-        &= \textstyle\bigcup_{F_j \in \mathcal{F}} \left\{ \flatsem{F_j}^{\texttt{Preserve}^{n_j}} \right\}
-           \cup
-           \begin{cases}
-             \mathcal{N}
-               & \text{if } \mathcal{N} = \emptyset \text{ or limit reached} \\
-             \flatsem{\mathcal{N}}
-               & \text{otherwise}
-           \end{cases} \\
+        &= \textstyle\bigcup_{F_j \in \mathcal{F}}
+           \Big(\,
+             \big\{ \flatsem{F_j}^{\texttt{Preserve}^{n_j}} \big\}
+             \cup
+             \big\{ \flatsem{F_j}^{\vec{d}} \;\big|\; \vec{d} \in \mathcal{D}(F_j) \big\}
+           \,\Big) \\
       \flatsem{D^*\; s^*\; \mathcal{F}}
         &= D^*\; s^*\; \flatsem{\mathcal{F}}
     \end{aligned}

@@ -37,8 +37,8 @@ All benchmarks use the C backend of MLton/MPL for codegen, calling into GCC
 compile the benchmarks under \texttt{-O3} (rather than the MLton default of
 \texttt{-O1}) so as to obtain stable, interpretable performance data: with
 \texttt{-O1}, we observed that the same compiler configuration would yield
-dramatically different results on similar host CPUs (Intel Ice Lake vs AMD Ryzen
-9), e.g. a 40\% slowdown on Intel vs a 10\% speedup on AMD. These differences
+dramatically different results on similar host CPUs (Intel Ice Lake vs.\ AMD Ryzen
+9), e.g. a 40\% slowdown on Intel vs.\ a 10\% speedup on AMD. These differences
 went away after supplying C compiler flags that controlled low-level code layout
 options, e.g. \texttt{-falign-loops}, which are enabled by default at
 \texttt{-O2} and above. We also chose to enable \texttt{-march=native} because
@@ -982,7 +982,7 @@ counts.
 We also note that, while \texttt{logic} still displays an enormous 676\%
 increase in binary size (up from 565\%), we do not see clear evidence of
 corresponding superlinear growth in overall compile times (up 250\% with
-\texttt{-chunkify one}, vs 193\% in the default configuration). This suggests
+\texttt{-chunkify one}, vs.\ 193\% in the default configuration). This suggests
 that with modern C compilers at high optimization levels, MLton can likely
 target significantly larger chunk sizes without inducing prohibitively long
 compile times.
@@ -1732,7 +1732,7 @@ $9.3\times$ increase in expected idle threads.
 
 In broad strokes, this simple model matches what we see in
 \cref{fig:aos_scatter_plot}. For clarity, we extract distributions of
-\texttt{linearrec} runtimes for the base vs test configurations across a variety
+\texttt{linearrec} runtimes for the base vs.\ test configurations across a variety
 of core counts into \cref{fig:linearrec_distributions}, where we can see
 exactly the signature that we expect -- at the highest core counts, the test
 \texttt{ShallowFlatten} side has ``fast runs'' that are consistently faster than
@@ -1906,7 +1906,7 @@ MLton on \texttt{parallel-ml-bench}:
 \end{itemize}
 
 
-See \cref{fig:soa_mlton_aos_vs_soa} for a side-by-side comparison of AoS vs SoA
+See \cref{fig:soa_mlton_aos_vs_soa} for a side-by-side comparison of AoS vs.\ SoA
 performance under MLton on \texttt{parallel-ml-bench}. We choose to focus here
 on MLton rather than MPL simply for completeness, since
 \cref{subsec:quickhull_vs_linearrec} already includes ``deep dives'' into MPL
@@ -1926,7 +1926,7 @@ performance under \texttt{ShallowFlatten}.
 \FloatBarrier
 \subsubsection{\texttt{linearrec} vs.\ \texttt{delaunay} (MLton)}
 Next, we investigate microarchitectural causes for the diverging AoS-vs-SoA
-behavior observed for \texttt{linearrec} (matches between AoS and SoA) vs
+behavior observed for \texttt{linearrec} (matches between AoS and SoA) vs.\
 \texttt{delaunay} (win for AoS, loss for SoA).
 
 \paragraph{Microarchitectural effects: \texttt{linearrec}}
@@ -2065,7 +2065,7 @@ already \texttt{DeepFlatten}ed, SoA saves no indirections in the innermost loop
 array accesses (hence $+1.1$\,pp LLC load miss rate rather than a savings).
 Furthermore, random tuple accesses have worse cache efficiency in SoA layouts
 than AoS: for a two-element tuple, most random AoS accesses will read two
-successive tuple members on the same cacheline, but a random SoA access will
+successive tuple members on the same cache line, but a random SoA access will
 incur a separate cache miss for each member (hence $+5.1$\,pp L1D miss rate),
 and moreover each parallel array spans a separate range of memory pages, placing
 corresponding tuple elements on distant pages (hence $+2.9$\,pp dTLB load miss
@@ -2133,7 +2133,7 @@ collected via \texttt{perf stat}. Our MLton compiler is configured as in
 
 For the first experiment, we pass the flag
 \texttt{-fpatchable-function-entry=N,0} for $N \in \{0, 4, 8, \dots, 60\}$
-(covering all possible 4-byte offsets within a 64-byte cacheline), which causes
+(covering all possible 4-byte offsets within a 64-byte cache line), which causes
 GCC to insert $N$ bytes worth of \texttt{NOP} instructions at the entry point
 for each function in the generated C. At \texttt{-O1}, GCC enforces no code
 alignment constraints, so perturbing this \texttt{NOP}-padding width $N$ is
@@ -2313,7 +2313,7 @@ choice of random seed (with seed 0 corresponding to the default ordering), and
 \cref{tab:compare_shuffled_cycles} shows the same best-to-worst percentage
 increase in this metric as in \cref{tab:compare_o1_cycles}. Under \texttt{O1},
 we see broadly the same results as for the \texttt{-fpatchable-function-entry}
-experiments -- large performance swings (here, 41.6\% vs 56\% above). For the
+experiments -- large performance swings (here, 41.6\% vs.\ 56\% above). For the
 measured benchmarks, we see that \texttt{O1\_align} largely resolves the
 measured regressions, reducing the worst-observed case to 7.7\% (on
 \texttt{checksum}, alongside a 7.3\% spike on \texttt{dense-matmul} at seed~7).
